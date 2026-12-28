@@ -16,7 +16,6 @@ use super::{GpuSource, HardwareSource, SystemSource};
 mod network;
 mod processes;
 pub(crate) use network::NetworkSource;
-pub use network::{SocketOwnersFn, set_socket_owners_fn};
 pub use processes::{HelperProcess, HelperProcessFn, LinuxProcessSource, set_helper_process_fn};
 
 fn logical_cpus() -> u32 {

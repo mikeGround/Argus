@@ -301,54 +301,28 @@ pub use native::*;
 
 #[cfg(target_os = "linux")]
 mod native {
-    use std::collections::HashMap;
     use std::net::{Ipv4Addr, Ipv6Addr};
 
     use super::Connection;
     use crate::actions::ActionError;
 
     pub fn list() -> Vec<Connection> {
-        let mut out = Vec::new();
-        let owners = socket_owners();
-        parse_table("/proc/net/tcp", "tcp", false, &owners, &mut out);
-        parse_table("/proc/net/tcp6", "tcp", true, &owners, &mut out);
-        parse_table("/proc/net/udp", "udp", false, &owners, &mut out);
-        parse_table("/proc/net/udp6", "udp", true, &owners, &mut out);
-        out
-    }
-
-    /// socket inode -> owning pid, from the `/proc/<pid>/fd` symlinks
-    /// (`socket:[inode]`). Processes we may not read (other users')
-    /// are skipped, leaving pid 0 (the kernel), as the Windows
-    /// tables report an unknown owner.
-    fn socket_owners() -> HashMap<u64, u32> {
-        let mut out: HashMap<u64, u32> = HashMap::new();
-        let Ok(read) = std::fs::read_dir("/proc") else {
-            return out;
-        };
-        for entry in read.flatten() {
-            let Ok(pid) = entry.file_name().to_string_lossy().parse::<u32>() else {
-                continue;
-            };
-            let Ok(fds) = std::fs::read_dir(format!("/proc/{pid}/fd")) else {
-                continue;
-            };
-            for fd in fds.flatten() {
-                let Ok(target) = std::fs::read_link(fd.path()) else {
-                    continue;
-                };
-                let text = target.to_string_lossy();
-                let Some(inode) = text
-                    .strip_prefix("socket:[")
-                    .and_then(|rest| rest.strip_suffix(']'))
-                    .and_then(|digits| digits.parse::<u64>().ok())
-                else {
-                    continue;
-                };
-                out.entry(inode).or_insert(pid);
-            }
-        }
-        out
+        let mut found = Vec::new();
+        parse_table("/proc/net/tcp", "tcp", false, &mut found);
+        parse_table("/proc/net/tcp6", "tcp", true, &mut found);
+        parse_table("/proc/net/udp", "udp", false, &mut found);
+        parse_table("/proc/net/udp6", "udp", true, &mut found);
+        // A closed connection's inode is 0. A socket without a known process
+        // keeps pid 0, as the Windows tables report an unknown owner.
+        let inodes = found.iter().map(|(inode, _)| *inode);
+        let owners = crate::socket_owners::find(inodes.filter(|inode| *inode != 0).collect());
+        found
+            .into_iter()
+            .map(|(inode, mut connection)| {
+                connection.pid = owners.get(&inode).copied().unwrap_or(0);
+                connection
+            })
+            .collect()
     }
 
     /// IPv4 hex in `/proc/net` is host-endian bytes as one hex word
@@ -401,8 +375,7 @@ mod native {
         path: &str,
         protocol: &'static str,
         ipv6: bool,
-        owners: &HashMap<u64, u32>,
-        out: &mut Vec<Connection>,
+        out: &mut Vec<(u64, Connection)>,
     ) {
         let Ok(text) = std::fs::read_to_string(path) else {
             return;
@@ -422,7 +395,7 @@ mod native {
             };
             let listening = protocol == "tcp" && fields[3] == "0A";
             let inode: u64 = fields[9].parse().unwrap_or(0);
-            out.push(Connection {
+            let connection = Connection {
                 protocol,
                 ipv6,
                 local_address: hex_address(local_hex, ipv6),
@@ -431,8 +404,9 @@ mod native {
                     .then(|| hex_address(remote_hex, ipv6)),
                 remote_port: (!listening && protocol == "tcp").then(|| hex_port(remote_port_hex)),
                 state: (protocol == "tcp").then(|| tcp_state(fields[3])),
-                pid: owners.get(&inode).copied().unwrap_or(0),
-            });
+                pid: 0,
+            };
+            out.push((inode, connection));
         }
     }
 

@@ -15,7 +15,7 @@ mod kernel_sensors;
 #[cfg(target_os = "linux")]
 pub(crate) mod linux;
 #[cfg(target_os = "linux")]
-pub use linux::{DmiTableFn, set_dmi_table_fn};
+pub use linux::{DmiTableFn, EnergyFn, EnergyReading, EnergyZone, set_dmi_table_fn, set_energy_fn};
 mod memory;
 mod net;
 mod npu;

@@ -120,6 +120,15 @@
           "memoryDetailDesc": "Pamięć zadeklarowana, podręczna, skompresowana"
         }
       }
+    },
+    "privilege": {
+      "desc": "Pozwala Argusowi widzieć procesy innych użytkowników i nimi zarządzać oraz odczytywać moc procesora i dane modułów pamięci.",
+      "install": {
+        "body": "Usługa uruchamia się razem z systemem i działa jako root. Pozwala Argusowi bez dodatkowej zgody:\n· kończyć, wstrzymywać i wznawiać procesy dowolnego użytkownika oraz zmieniać ich priorytet;\n· widzieć ścieżkę programu, operacje dyskowe i połączenia sieciowe procesów innych użytkowników;\n· odczytywać moc procesora i dane modułów pamięci.\n\nUsługa sprawdza tylko konto: może z niej korzystać każdy program działający na tym koncie, nie tylko Argus. Instaluj ją wyłącznie na koncie osobistym. Instalacja wymaga zgody administratora. Usługę można odinstalować w Ustawieniach."
+      },
+      "repair": {
+        "body": "Naprawa ponownie instaluje pliki usługi i upoważnia bieżące konto. Wymaga uprawnień administratora."
+      }
     }
   },
   "onboarding": {
@@ -127,8 +136,12 @@
       "hotkeyTaken": "Kombinacja {shortcut} jest używana przez Linux lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację w Ustawieniach."
     },
     "privilege": {
-      "risk": "Uprawnienie należy do bieżącego konta Linux: każdy program działający na tym koncie może korzystać z tych funkcji, co odpowiada częściowym uprawnieniom administratora. Instaluj ją tylko na koncie, z którego korzystasz sam.",
-      "body": "Domyślnie Argus działa jako zwykły użytkownik, więc nie może odczytać informacji o niektórych procesach systemowych ani ich kończyć czy zmieniać. Opcjonalna usługa uprzywilejowana działa w tle jako root. Dzięki niej Argus może:"
+      "body": "Domyślnie Argus działa jako zwykły użytkownik, więc nie może odczytać informacji o niektórych procesach systemowych ani ich kończyć czy zmieniać. Opcjonalna usługa uprzywilejowana działa w tle jako root. Dzięki niej Argus może:",
+      "risk": "Usługa sprawdza tylko konto: każdy program działający na tym koncie może z niej korzystać bez dodatkowej zgody. Instaluj ją wyłącznie na koncie osobistym.",
+      "features": {
+        "tune": "Podnosić priorytet procesów i zmieniać priorytet procesów innych użytkowników",
+        "inspect": "Widzieć ścieżkę programu, operacje dyskowe i sieciowe procesów innych użytkowników, moc procesora i moduły pamięci"
+      }
     },
     "components": {
       "body": "Stan systemu bez otwierania okna: zasobnik i pulpit mogą pokazywać bieżące odczyty."

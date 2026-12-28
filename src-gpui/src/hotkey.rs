@@ -122,12 +122,15 @@ pub(crate) fn character_key(text: &str) -> Option<(String, bool)> {
     Some((code, shifted))
 }
 
+#[cfg(not(windows))]
+type TypingFn = for<'a> fn(char, &[&'a str]) -> Option<(&'a str, bool)>;
+
 /// The active keyboard layout, as the shell reads it over its connection to
 /// the X server.
 #[cfg(not(windows))]
 pub(crate) struct KeyboardLayout {
     /// Which of the offered keys types a character, and whether with Shift.
-    pub typing: for<'a> fn(char, &[&'a str]) -> Option<(&'a str, bool)>,
+    pub typing: TypingFn,
     /// What a key prints.
     pub printed: fn(&str) -> Option<char>,
 }

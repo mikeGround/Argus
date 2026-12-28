@@ -886,6 +886,7 @@ impl Desktop {
                             ["end", "tune", "inspect", "control", "sensors"]
                                 .into_iter()
                                 .filter(|f| sensors_supported || *f != "sensors")
+                                .filter(|f| cfg!(windows) || *f != "control")
                                 .map(|f| {
                                     label(&format!("onboarding.privilege.features.{f}"))
                                         .into_any_element()

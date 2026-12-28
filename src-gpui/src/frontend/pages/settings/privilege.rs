@@ -1238,6 +1238,8 @@ fn service_update_key(
 /// as it is. Unread, it says what is done in either case.
 fn uninstall_lead(replacement: Option<TaskmgrState>) -> &'static str {
     match replacement {
+        // Without a Task Manager to replace there is none to restore.
+        _ if !cfg!(windows) => "settings.privilege.uninstall.leadNative",
         Some(TaskmgrState::Enabled | TaskmgrState::RecoveryNeeded) => {
             "settings.privilege.uninstall.leadRestore"
         }
@@ -1310,6 +1312,7 @@ mod tests {
         }
     }
 
+    #[cfg(windows)]
     #[test]
     fn the_removal_says_what_becomes_of_the_task_manager_entry() {
         use argus_service::taskmgr::TaskmgrState::*;

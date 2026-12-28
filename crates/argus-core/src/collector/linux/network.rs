@@ -4,7 +4,6 @@
 
 use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::sync::OnceLock;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -20,16 +19,6 @@ const STATES: u32 = 1 << 1 | 1 << 4 | 1 << 5 | 1 << 8 | 1 << 9 | 1 << 11;
 const SEARCH_EVERY: Duration = Duration::from_secs(1);
 /// A connection nobody was found for is looked for again after this.
 const RETRY_AFTER: Duration = Duration::from_secs(15);
-
-/// Finds the processes of sockets that belong to other accounts, by inode.
-/// Installed by the host; none while the privileged helper is absent.
-pub type SocketOwnersFn = fn(&[u64]) -> HashMap<u64, u32>;
-static SOCKET_OWNERS_FN: OnceLock<SocketOwnersFn> = OnceLock::new();
-
-/// Installs the reader. Only the first installation counts.
-pub fn set_socket_owners_fn(f: SocketOwnersFn) {
-    let _ = SOCKET_OWNERS_FN.set(f);
-}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Bytes {
@@ -90,46 +79,6 @@ fn connections(netlink: &mut Netlink) -> std::io::Result<Vec<Connection>> {
     Ok(out)
 }
 
-/// The processes of the sockets with these inodes: the first of each, in the
-/// order of `/proc`.
-fn find_owners(mut wanted: HashSet<u64>) -> HashMap<u64, u32> {
-    let mut found = HashMap::new();
-    for process in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
-        if wanted.is_empty() {
-            return found;
-        }
-        let Some(pid) = process
-            .file_name()
-            .to_str()
-            .and_then(|pid| pid.parse().ok())
-        else {
-            continue;
-        };
-        for file in std::fs::read_dir(process.path().join("fd"))
-            .into_iter()
-            .flatten()
-            .flatten()
-        {
-            let inode = std::fs::read_link(file.path()).ok().and_then(|link| {
-                let number = link.to_str()?.strip_prefix("socket:[")?.strip_suffix(']')?;
-                number.parse::<u64>().ok()
-            });
-            if let Some(inode) = inode
-                && wanted.remove(&inode)
-            {
-                found.insert(inode, pid);
-            }
-        }
-    }
-    if !wanted.is_empty()
-        && let Some(owners) = SOCKET_OWNERS_FN.get()
-    {
-        let rest: Vec<u64> = wanted.into_iter().collect();
-        found.extend(owners(&rest));
-    }
-    found
-}
-
 /// Searches on a thread of its own: it takes tens of milliseconds.
 struct Search {
     request: mpsc::SyncSender<HashSet<u64>>,
@@ -144,7 +93,7 @@ impl Search {
             .name("argus-sockets".into())
             .spawn(move || {
                 while let Ok(wanted) = requests.recv() {
-                    if found.send(find_owners(wanted)).is_err() {
+                    if found.send(crate::socket_owners::find(wanted)).is_err() {
                         break;
                     }
                 }

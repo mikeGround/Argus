@@ -45,9 +45,7 @@ pub(crate) mod linux;
 #[cfg(target_os = "linux")]
 pub(crate) mod linux_icons;
 #[cfg(target_os = "linux")]
-pub use linux::{
-    HelperProcess, HelperProcessFn, SocketOwnersFn, set_helper_process_fn, set_socket_owners_fn,
-};
+pub use linux::{HelperProcess, HelperProcessFn, set_helper_process_fn};
 
 /// Source of host-wide system metrics, sessions, and memory compression counters.
 pub trait SystemSource {

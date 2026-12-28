@@ -15,9 +15,11 @@ mod disks;
 pub(crate) mod gpu;
 mod nics;
 mod npu;
+mod power;
 mod sensors;
 pub use cpu::cpu_info;
 pub(crate) use cpu::{cpu_list, processor_place};
+pub use power::{EnergyFn, EnergyReading, EnergyZone, set_energy_fn};
 
 /// The modules arrive once the privileged helper is installed.
 const MEMORY_RETRY: Duration = Duration::from_secs(60);
@@ -236,6 +238,7 @@ pub(crate) struct LinuxHardwareTracker {
     npus: npu::Npus,
     batteries: battery::Batteries,
     sensors: sensors::Sensors,
+    power: power::Power,
 }
 
 impl LinuxHardwareTracker {
@@ -249,6 +252,7 @@ impl LinuxHardwareTracker {
             npus: npu::Npus::new(),
             batteries: Default::default(),
             sensors: Default::default(),
+            power: Default::default(),
         }
     }
 
@@ -259,7 +263,7 @@ impl LinuxHardwareTracker {
         }
         let (cpu_mhz, core_mhz) = sensors::clocks(&self.cpu);
         let (cpu_sensors, memory_sensors) = self.sensors.sample();
-        Hardware {
+        let mut hardware = Hardware {
             cpu: self.cpu.clone(),
             cpu_mhz,
             core_mhz,
@@ -271,8 +275,23 @@ impl LinuxHardwareTracker {
             gpus: gpu::GpuReader::shared().last().gpus.clone(),
             npus: self.npus.sample(),
             batteries: self.batteries.sample(),
+            power: self.power.sample(),
             ..Default::default()
+        };
+        // The processor's own graphics are one of its domains.
+        if let Some(watts) = hardware.power.graphics {
+            for gpu in hardware
+                .gpus
+                .iter_mut()
+                .filter(|gpu| gpu.info.intel_integrated)
+            {
+                if gpu.board_power.is_none() {
+                    gpu.board_power = Some(watts);
+                    gpu.power_source = Some(super::GpuPowerSource::Rapl);
+                }
+            }
         }
+        hardware
     }
 }
 

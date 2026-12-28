@@ -120,6 +120,15 @@
           "memoryDetailDesc": "Kaydedilen, önbellekteki, sıkıştırılmış"
         }
       }
+    },
+    "privilege": {
+      "desc": "Argus'un diğer kullanıcıların işlemlerini görmesini ve yönetmesini, işlemci gücünü ve bellek modülü bilgilerini okumasını sağlar.",
+      "install": {
+        "body": "Hizmet sistemle birlikte başlar ve root olarak çalışır. Argus'un ek onay olmadan şunları yapmasını sağlar:\n· herhangi bir kullanıcının işlemlerini sonlandırma, askıya alma veya sürdürme ve önceliklerini değiştirme;\n· diğer kullanıcıların işlemlerinin program yolunu, disk etkinliğini ve ağ bağlantılarını görme;\n· işlemci gücünü ve bellek modülü bilgilerini okuma.\n\nHizmet yalnızca hesabı denetler: yalnızca Argus değil, bu hesapla çalışan her program onu kullanabilir. Yalnızca kişisel bir hesaba yükleyin. Yükleme yönetici onayı gerektirir. Ayarlar'dan kaldırabilirsiniz."
+      },
+      "repair": {
+        "body": "Onarma, hizmet dosyalarını yeniden yükler ve geçerli hesaba yetki verir. Yönetici izni gerektirir."
+      }
     }
   },
   "onboarding": {
@@ -127,8 +136,12 @@
       "hotkeyTaken": "{shortcut}, Linux veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Ayarlar'dan farklı bir tuş bileşimi seçin."
     },
     "privilege": {
-      "risk": "Hizmeti yalnızca bu Linux hesabında çalışan doğrulanmış Argus kopyaları kullanabilir. Yeniden onay gerektirmeyen bu işlemler güvenlik yazılımlarını veya yedeklemeleri aksatabilir. Argus’u güvenilir bir kaynaktan indirin.",
-      "body": "Argus varsayılan olarak standart kullanıcı olarak çalışır; bu yüzden bazı sistem işlemlerinin bilgilerini okuyamaz, onları sonlandıramaz veya ayarlayamaz. İsteğe bağlı ayrıcalıklı hizmet arka planda root olarak çalışır. Bu hizmetle Argus şunları yapabilir:"
+      "body": "Argus varsayılan olarak standart kullanıcı olarak çalışır; bu yüzden bazı sistem işlemlerinin bilgilerini okuyamaz, onları sonlandıramaz veya ayarlayamaz. İsteğe bağlı ayrıcalıklı hizmet arka planda root olarak çalışır. Bu hizmetle Argus şunları yapabilir:",
+      "risk": "Hizmet yalnızca hesabı denetler: bu hesapla çalışan her program onu ek onay olmadan kullanabilir. Yalnızca kişisel bir hesaba yükleyin.",
+      "features": {
+        "tune": "İşlemlerin önceliğini yükseltme ve diğer kullanıcıların işlemlerinin önceliğini değiştirme",
+        "inspect": "Diğer kullanıcıların işlemlerinin program yolunu, disk ve ağ etkinliğini, işlemci gücünü ve bellek modüllerini görme"
+      }
     },
     "components": {
       "body": "Pencereyi açmadan sistemin durumunu görün: sistem tepsisi ve masaüstü canlı değerler gösterebilir."

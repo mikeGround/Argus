@@ -120,6 +120,15 @@
           "memoryDetailDesc": "Zugesichert, im Cache, komprimiert"
         }
       }
+    },
+    "privilege": {
+      "desc": "Damit kann Argus Prozesse anderer Benutzer anzeigen und verwalten sowie die Prozessorleistung und Angaben zu den Speichermodulen lesen.",
+      "install": {
+        "body": "Der Dienst startet mit dem System und läuft als root. Argus kann damit ohne weitere Genehmigung:\n· Prozesse aller Benutzer beenden, anhalten oder fortsetzen und ihre Priorität ändern;\n· Programmpfad, Datenträgeraktivität und Netzwerkverbindungen der Prozesse anderer Benutzer anzeigen;\n· die Prozessorleistung und Angaben zu den Speichermodulen lesen.\n\nDer Dienst prüft nur das Konto: Jedes Programm, das unter diesem Konto läuft, kann ihn verwenden, nicht nur Argus. Installieren Sie ihn nur in einem persönlichen Konto. Die Installation erfordert die Genehmigung eines Administrators. In den Einstellungen können Sie ihn deinstallieren."
+      },
+      "repair": {
+        "body": "Die Reparatur installiert die Dienstdateien neu und autorisiert das aktuelle Konto. Dafür sind Administratorrechte erforderlich."
+      }
     }
   },
   "onboarding": {
@@ -127,8 +136,12 @@
       "hotkeyTaken": "{shortcut} wird von Linux oder einer anderen Anwendung verwendet, möglicherweise von einer weiteren Argus-Instanz. In den Einstellungen eine andere Kombination wählen."
     },
     "privilege": {
-      "risk": "Nur geprüfte Argus-Kopien in diesem Linux-Konto können den Dienst nutzen. Diese Aktionen erfordern keine erneute Freigabe und können Schutzprogramme oder Backups stören. Argus nur aus vertrauenswürdigen Quellen beziehen.",
-      "body": "Argus läuft mit Standardrechten. Einige Systemprozesse lassen sich damit nicht auslesen, beenden oder anpassen. Der optionale privilegierte Dienst läuft im Hintergrund als root und ermöglicht:"
+      "body": "Argus läuft mit Standardrechten. Einige Systemprozesse lassen sich damit nicht auslesen, beenden oder anpassen. Der optionale privilegierte Dienst läuft im Hintergrund als root und ermöglicht:",
+      "risk": "Der Dienst prüft nur das Konto: Jedes Programm, das unter diesem Konto läuft, kann ihn ohne weitere Genehmigung verwenden. Installieren Sie ihn nur in einem persönlichen Konto.",
+      "features": {
+        "tune": "Die Priorität von Prozessen erhöhen und die der Prozesse anderer Benutzer ändern",
+        "inspect": "Programmpfad, Datenträger- und Netzwerkaktivität der Prozesse anderer Benutzer sowie Prozessorleistung und Speichermodule anzeigen"
+      }
     },
     "components": {
       "body": "Den Systemzustand ohne Fenster im Blick: Infobereich und Desktop können aktuelle Werte zeigen."

@@ -120,6 +120,15 @@
           "memoryDetailDesc": "Committed, cached, compressed"
         }
       }
+    },
+    "privilege": {
+      "desc": "Lets Argus see and manage other users' processes, and read processor power and memory module information.",
+      "install": {
+        "body": "The service starts with the system and runs as root. It lets Argus, without further approval:\n· end, suspend or resume any user's processes and change their priority;\n· see the program path, disk activity and network connections of other users' processes;\n· read processor power and memory module information.\n\nThe service checks only the account: any program running under this account can use it, not just Argus. Install it only on a personal account. Installation requires administrator approval. You can uninstall it in Settings."
+      },
+      "repair": {
+        "body": "Repair reinstalls the service files and authorizes the current account. Requires administrator permission."
+      }
     }
   },
   "onboarding": {
@@ -127,8 +136,12 @@
       "hotkeyTaken": "{shortcut} is in use by Linux or another app (possibly another running Argus). Choose a different combination in Settings."
     },
     "privilege": {
-      "risk": "Only verified copies of Argus running under this Linux account can use the service. These actions need no further approval and can disrupt security software or backups. Use Argus from a trusted source.",
-      "body": "By default, Argus runs as a standard user, so it can't read information about some system processes or end or adjust them. The optional privileged service runs in the background as root. With it, Argus can:"
+      "body": "By default, Argus runs as a standard user, so it can't read information about some system processes or end or adjust them. The optional privileged service runs in the background as root. With it, Argus can:",
+      "risk": "The service checks only the account: any program running under this account can use it, without further approval. Install it only on a personal account.",
+      "features": {
+        "tune": "Raise process priority, and change the priority of other users' processes",
+        "inspect": "View the program path, disk and network activity of other users' processes, processor power and memory modules"
+      }
     },
     "components": {
       "body": "See how the system is doing without opening the window: the tray and the desktop can both show live readings."

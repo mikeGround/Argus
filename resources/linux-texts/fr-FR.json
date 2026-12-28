@@ -120,6 +120,15 @@
           "memoryDetailDesc": "Validée, en cache, compressée"
         }
       }
+    },
+    "privilege": {
+      "desc": "Permet à Argus de voir et de gérer les processus des autres utilisateurs, et de lire la puissance du processeur et les informations des modules de mémoire.",
+      "install": {
+        "body": "Le service démarre avec le système et s'exécute en tant que root. Il permet à Argus, sans autre autorisation :\n· de terminer, suspendre ou reprendre les processus de tout utilisateur et de modifier leur priorité ;\n· de voir le chemin du programme, l'activité disque et les connexions réseau des processus des autres utilisateurs ;\n· de lire la puissance du processeur et les informations des modules de mémoire.\n\nLe service ne vérifie que le compte : tout programme exécuté sous ce compte peut l'utiliser, pas seulement Argus. Installez-le uniquement sur un compte personnel. L'installation nécessite l'accord d'un administrateur. Vous pouvez le désinstaller dans les Paramètres."
+      },
+      "repair": {
+        "body": "La réparation réinstalle les fichiers du service et autorise le compte actuel. Elle nécessite l'autorisation d'un administrateur."
+      }
     }
   },
   "onboarding": {
@@ -127,8 +136,12 @@
       "hotkeyTaken": "{shortcut} est utilisé par Linux ou une autre application, éventuellement une autre instance d’Argus. Choisissez une autre combinaison dans les paramètres."
     },
     "privilege": {
-      "risk": "Seules les copies vérifiées d’Argus de ce compte Linux peuvent utiliser le service. Ces actions sans nouvelle confirmation peuvent perturber l’antivirus ou les sauvegardes. Téléchargez Argus depuis une source fiable.",
-      "body": "Argus fonctionne avec des droits standard, qui limitent la lecture, l’arrêt ou le réglage de certains processus système. Le service privilégié facultatif s’exécute en arrière-plan sous root et permet de :"
+      "body": "Argus fonctionne avec des droits standard, qui limitent la lecture, l’arrêt ou le réglage de certains processus système. Le service privilégié facultatif s’exécute en arrière-plan sous root et permet de :",
+      "risk": "Le service ne vérifie que le compte : tout programme exécuté sous ce compte peut l'utiliser, sans autre autorisation. Installez-le uniquement sur un compte personnel.",
+      "features": {
+        "tune": "Augmenter la priorité des processus et modifier celle des processus des autres utilisateurs",
+        "inspect": "Voir le chemin du programme et l'activité disque et réseau des processus des autres utilisateurs, la puissance du processeur et les modules de mémoire"
+      }
     },
     "components": {
       "body": "Suivez l’état du système sans ouvrir la fenêtre : la zone de notification et le bureau peuvent afficher des relevés en direct."

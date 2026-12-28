@@ -10,13 +10,14 @@
 //! the next try, so an absent helper costs the sampler no more than a
 //! `stat`.
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use argus_core::hardware::{EnergyReading, EnergyZone};
 use argus_helper_linux::{BINARY_NAME, INSTALL_BIN, PROTOCOL_VERSION, SOCKET_PATH, UNIT_NAME};
 use serde_json::{Value, json};
 
@@ -32,11 +33,18 @@ struct Link {
     failed_at: Option<Instant>,
 }
 
-static LINK: Mutex<Link> = Mutex::new(Link {
-    stream: None,
-    failed_at: None,
-});
-static CONNECTED: AtomicBool = AtomicBool::new(false);
+impl Link {
+    const fn new() -> Mutex<Self> {
+        Mutex::new(Self {
+            stream: None,
+            failed_at: None,
+        })
+    }
+}
+
+static LINK: Mutex<Link> = Link::new();
+/// Finding sockets takes the helper a while; the sampler does not wait for it.
+static SEARCHES: Mutex<Link> = Link::new();
 
 fn connect() -> std::io::Result<BufReader<UnixStream>> {
     let stream = UnixStream::connect(SOCKET_PATH)?;
@@ -47,12 +55,15 @@ fn connect() -> std::io::Result<BufReader<UnixStream>> {
 
 /// One request and its reply; none when the helper is absent or fails.
 fn request(message: &Value) -> Option<Value> {
-    let mut link = LINK.lock().unwrap_or_else(|e| e.into_inner());
+    request_over(&LINK, message)
+}
+
+fn request_over(link: &Mutex<Link>, message: &Value) -> Option<Value> {
+    let mut link = link.lock().unwrap_or_else(|e| e.into_inner());
     if link.stream.is_none() {
         if link.failed_at.is_some_and(|at| at.elapsed() < RETRY)
             || !std::path::Path::new(SOCKET_PATH).exists()
         {
-            CONNECTED.store(false, Ordering::Relaxed);
             return None;
         }
         match connect() {
@@ -60,7 +71,6 @@ fn request(message: &Value) -> Option<Value> {
             Err(error) => {
                 log::debug!("privileged helper: cannot connect: {error}");
                 link.failed_at = Some(Instant::now());
-                CONNECTED.store(false, Ordering::Relaxed);
                 return None;
             }
         }
@@ -78,15 +88,16 @@ fn request(message: &Value) -> Option<Value> {
         link.stream = None;
         link.failed_at = Some(Instant::now());
     }
-    CONNECTED.store(parsed.is_some(), Ordering::Relaxed);
     parsed
 }
 
 /// Forgets a failed connection, so the next request tries at once.
 fn reset() {
-    let mut link = LINK.lock().unwrap_or_else(|e| e.into_inner());
-    link.stream = None;
-    link.failed_at = None;
+    for link in [&LINK, &SEARCHES] {
+        let mut link = link.lock().unwrap_or_else(|e| e.into_inner());
+        link.stream = None;
+        link.failed_at = None;
+    }
 }
 
 /// The helper's protocol version and build, when it answers.
@@ -153,6 +164,37 @@ fn setpriority_hook(pid: u32, nice: i64) -> bool {
     done
 }
 
+fn sockets_hook(inodes: &[u64]) -> HashMap<u64, u32> {
+    request_over(&SEARCHES, &json!({ "op": "sockets", "inodes": inodes }))
+        .and_then(|reply| {
+            serde_json::from_value::<Vec<(u64, u32)>>(reply.get("owners")?.clone()).ok()
+        })
+        .unwrap_or_default()
+        .into_iter()
+        .collect()
+}
+
+fn energy(reply: &Value) -> Option<EnergyReading> {
+    let zones = reply.get("zones")?.as_array()?.iter().map(|zone| {
+        let text = |key: &str| Some(zone.get(key)?.as_str()?.to_owned());
+        let number = |key: &str| zone.get(key)?.as_u64();
+        Some(EnergyZone {
+            zone: text("zone")?,
+            name: text("name")?,
+            millijoules: number("millijoules")?,
+            range: number("range")?,
+        })
+    });
+    Some(EnergyReading {
+        micros: reply.get("micros")?.as_u64()?,
+        zones: zones.collect::<Option<Vec<_>>>()?,
+    })
+}
+
+fn energy_hook() -> Option<EnergyReading> {
+    energy(&request(&json!({ "op": "energy" }))?)
+}
+
 fn dmi_hook() -> Option<Vec<u8>> {
     let reply = request(&json!({ "op": "dmi" }))?;
     let hex = reply.get("hex")?.as_str()?;
@@ -168,6 +210,8 @@ pub fn startup() -> bool {
     argus_core::actions::set_privilege_signal_hook(signal_hook);
     argus_core::actions::set_privilege_setpriority_hook(setpriority_hook);
     argus_core::hardware::set_dmi_table_fn(dmi_hook);
+    argus_core::hardware::set_energy_fn(energy_hook);
+    argus_core::socket_owners::set_socket_owners_fn(sockets_hook);
     match ping() {
         Some((version, build)) => {
             log::info!("privileged helper: connected; protocol={version}; build={build}");
@@ -250,6 +294,60 @@ fn bundled_binary() -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
+/// The helper's program where root can start it. An AppImage is mounted for
+/// this account alone, not even for root: from there it is a copy that lasts
+/// as long as this value.
+struct Program {
+    path: PathBuf,
+    copy: Option<PathBuf>,
+}
+
+impl Program {
+    fn bundled() -> Result<Self, ServiceIssue> {
+        let path = bundled_binary().ok_or_else(|| {
+            issue(argus_core::tr!(
+                "service.linux.helperMissing",
+                name = BINARY_NAME
+            ))
+        })?;
+        if std::env::var_os("APPIMAGE").is_none() {
+            return Ok(Self { path, copy: None });
+        }
+        Self::copied(&path).map_err(|error| {
+            log::warn!("privileged helper: cannot copy the program: {error}");
+            issue(argus_core::tr!("service.linux.failed", code = "copy"))
+        })
+    }
+
+    fn copied(from: &std::path::Path) -> std::io::Result<Self> {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        let cache = std::env::var_os("XDG_CACHE_HOME")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".cache")))
+            .ok_or(std::io::ErrorKind::NotFound)?;
+        std::fs::create_dir_all(&cache)?;
+        let folder = cache.join(format!("argus-helper-{}", std::process::id()));
+        std::fs::DirBuilder::new().mode(0o700).create(&folder)?;
+        let program = Self {
+            path: folder.join(BINARY_NAME),
+            copy: Some(folder),
+        };
+        std::fs::copy(from, &program.path)?;
+        std::fs::set_permissions(&program.path, std::fs::Permissions::from_mode(0o700))?;
+        Ok(program)
+    }
+}
+
+impl Drop for Program {
+    fn drop(&mut self) {
+        if let Some(folder) = &self.copy {
+            let _ = std::fs::remove_file(&self.path);
+            let _ = std::fs::remove_dir(folder);
+        }
+    }
+}
+
 fn issue(message: String) -> ServiceIssue {
     ServiceIssue::Text { message }
 }
@@ -293,28 +391,21 @@ pub fn manage(
     use crate::service_state::ManageServiceAction as Action;
     match action {
         Action::Install | Action::Update | Action::Repair => {
-            let binary = bundled_binary().ok_or_else(|| {
-                issue(argus_core::tr!(
-                    "service.linux.helperMissing",
-                    name = BINARY_NAME
-                ))
-            })?;
-            pkexec(&binary.to_string_lossy(), &["install"])?;
+            let program = Program::bundled()?;
+            pkexec(&program.path.to_string_lossy(), &["install"])?;
         }
         Action::Start => pkexec("systemctl", &["start", UNIT_NAME])?,
         Action::Uninstall => {
             let installed = std::path::Path::new(INSTALL_BIN);
-            let binary = if installed.is_file() {
-                installed.to_path_buf()
+            let program = if installed.is_file() {
+                Program {
+                    path: installed.to_path_buf(),
+                    copy: None,
+                }
             } else {
-                bundled_binary().ok_or_else(|| {
-                    issue(argus_core::tr!(
-                        "service.linux.helperMissing",
-                        name = BINARY_NAME
-                    ))
-                })?
+                Program::bundled()?
             };
-            pkexec(&binary.to_string_lossy(), &["uninstall"])?;
+            pkexec(&program.path.to_string_lossy(), &["uninstall"])?;
         }
     }
     // The service starts in the background: wait briefly for it to answer.
@@ -335,5 +426,34 @@ pub fn manage(
             return Ok(status);
         }
         std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Program, energy};
+    use serde_json::json;
+
+    #[test]
+    fn an_energy_reply_is_read_whole_or_not_at_all() {
+        let zone = json!({"zone":"intel-rapl:0","name":"package-0","millijoules":7,"range":9});
+        let reading = energy(&json!({"ok":true,"micros":5,"zones":[zone]})).unwrap();
+        assert_eq!((reading.micros, reading.zones[0].millijoules), (5, 7));
+        assert!(energy(&json!({"ok":true,"micros":5,"zones":[{"zone":"x"}]})).is_none());
+        // What a helper of the first protocol answers.
+        assert!(energy(&json!({"ok":false,"error":"invalid"})).is_none());
+    }
+
+    #[test]
+    fn the_copy_for_root_goes_away_with_its_use() {
+        let source = std::env::current_exe().unwrap();
+        let program = Program::copied(&source).unwrap();
+        let folder = program.copy.clone().unwrap();
+        assert_eq!(
+            std::fs::metadata(&program.path).unwrap().len(),
+            std::fs::metadata(&source).unwrap().len()
+        );
+        drop(program);
+        assert!(!folder.exists());
     }
 }

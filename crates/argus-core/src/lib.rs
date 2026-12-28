@@ -60,6 +60,8 @@ mod serde_intern;
 pub mod services;
 pub mod sessions;
 pub mod signatures;
+#[cfg(target_os = "linux")]
+pub mod socket_owners;
 #[cfg(windows)]
 pub mod standby;
 pub mod startup;
