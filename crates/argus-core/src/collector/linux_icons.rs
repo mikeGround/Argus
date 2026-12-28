@@ -98,7 +98,8 @@ impl AppIcons {
         } = &mut *shared;
         let mut live = HashSet::with_capacity(rows.len());
         // Row indices of each app's processes.
-        let mut apps: HashMap<Arc<str>, (Arc<App>, Vec<(usize, bool)>)> = HashMap::new();
+        type Rows = Vec<(usize, bool)>;
+        let mut apps: HashMap<Arc<str>, (Arc<App>, Rows)> = HashMap::new();
         for (index, row) in rows.iter_mut().enumerate() {
             let key = (row.pid, row.create_time.0);
             live.insert(key);

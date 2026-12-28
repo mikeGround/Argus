@@ -1645,7 +1645,10 @@ impl Desktop {
                 )
                 .icon("TrashIcon")
                 .danger();
-                let delete = if item.location == "package" {
+                let delete = if item.location == "package"
+                    // A timer belongs to the package that brought it, too.
+                    || (cfg!(target_os = "linux") && item.location.ends_with("Task"))
+                {
                     delete
                         .disabled(true)
                         .detail(label("startup.delete.disableOnly"))
@@ -2178,6 +2181,11 @@ impl Desktop {
             ("manual", StartType::Manual),
             ("disabled", StartType::Disabled),
         ] {
+            if start_type == StartType::AutoDelayed
+                && !argus_view_logic::platform::SERVICE_DELAYED_START
+            {
+                continue;
+            }
             items.push(
                 MenuItem::new(
                     // `type` is a keyword, so the placeholder is passed by name.
@@ -2221,25 +2229,29 @@ impl Desktop {
                 FrontendAction::Copy(name.into(), "services.copied.name"),
             )
             .icon("CopyIcon"),
-            MenuItem::separator(),
-            // Asks first. Argus's own service goes with its uninstall.
-            MenuItem::new(
-                label("common.delete"),
-                FrontendAction::Dialog(
-                    "deleteService".into(),
-                    json!({
-                        "name": name,
-                        "title": display,
-                        "path": command,
-                        "state": state,
-                    }),
-                ),
-            )
-            .icon("TrashIcon")
-            .danger()
-            .disabled(is_own_service(name)),
-            MenuItem::separator(),
         ]);
+        if argus_view_logic::platform::SERVICE_DELETE {
+            items.extend([
+                MenuItem::separator(),
+                // Asks first. Argus's own service goes with its uninstall.
+                MenuItem::new(
+                    label("common.delete"),
+                    FrontendAction::Dialog(
+                        "deleteService".into(),
+                        json!({
+                            "name": name,
+                            "title": display,
+                            "path": command,
+                            "state": state,
+                        }),
+                    ),
+                )
+                .icon("TrashIcon")
+                .danger()
+                .disabled(is_own_service(name)),
+            ]);
+        }
+        items.push(MenuItem::separator());
         items
     }
     fn connection_menu(&self, row: &Row) -> Vec<MenuItem> {

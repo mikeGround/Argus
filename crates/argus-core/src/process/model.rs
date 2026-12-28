@@ -838,8 +838,7 @@ impl ExtraCounters {
         }
     }
 
-    #[cfg(any(windows, test))]
-    pub(super) fn covers(&self, pid: u32) -> bool {
+    pub(crate) fn covers(&self, pid: u32) -> bool {
         match self {
             Self::Off => false,
             Self::Processes(pids) => pids.binary_search(&pid).is_ok(),

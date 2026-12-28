@@ -61,6 +61,16 @@ pub struct NvmeHealth {
     pub thermal_management: Option<NvmeThermalManagement>,
 }
 
+impl NvmeHealth {
+    /// The scope of a log that came by way of UDisks, which leaves out how
+    /// many commands the host sent.
+    pub const UDISKS: &str = "udisks";
+
+    pub fn counts_commands(&self) -> bool {
+        self.scope != Self::UDISKS
+    }
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NvmeTemperature {

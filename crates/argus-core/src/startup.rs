@@ -6,6 +6,10 @@
 mod packaged;
 #[cfg(windows)]
 mod scheduled;
+#[cfg(target_os = "linux")]
+mod timers;
+#[cfg(target_os = "linux")]
+mod trash;
 
 use serde::{Deserialize, Serialize};
 
@@ -1191,6 +1195,7 @@ mod linux_native {
                 false,
             ));
         }
+        out.extend(super::timers::list());
         out
     }
 
@@ -1275,6 +1280,9 @@ mod linux_native {
     }
 
     pub fn set_enabled(id: &str, enabled: bool) -> Result<(), ActionError> {
+        if let Some(result) = super::timers::set_enabled(id, enabled) {
+            return result;
+        }
         let (_machine, user_file, system_file) = locate(id)?;
         let user_masked = is_masked(&user_file);
         let user_exists = std::fs::symlink_metadata(&user_file).is_ok();
@@ -1334,7 +1342,7 @@ mod linux_native {
         // entry un-shadows that entry; deleting a system-only entry
         // needs administrator rights.
         if std::fs::symlink_metadata(&user_file).is_ok() {
-            return std::fs::remove_file(&user_file).map_err(|e| io_error(&e));
+            return super::trash::put(&user_file).map_err(|e| io_error(&e));
         }
         if system_file.is_file() {
             return Err(ActionError::AccessDenied);

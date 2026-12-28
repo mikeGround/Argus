@@ -11,7 +11,9 @@ pub(super) fn disk_title(info: &argus_core::hardware::DiskInfo) -> String {
         tr!(
             "performance.disk.titleVolumes",
             index = info.index,
-            volumes = info.volumes.join(" ")
+            volumes = info
+                .volumes
+                .join(argus_view_logic::platform::VOLUME_SEPARATOR)
         )
     }
 }
@@ -147,7 +149,9 @@ impl Desktop {
             ));
         }
         let plain = |value: String| div().child(value).into_any_element();
-        let volumes = info.volumes.join(" ");
+        let volumes = info
+            .volumes
+            .join(argus_view_logic::platform::VOLUME_SEPARATOR);
         let kind = disk_kind(info);
         let mut rows = vec![
             (

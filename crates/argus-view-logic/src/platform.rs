@@ -26,6 +26,11 @@ pub const MEMORY_DUMPS: bool = WINDOWS;
 pub const MEMORY_TRIMMING: bool = WINDOWS;
 /// The kernel's paged and non-paged memory pools.
 pub const KERNEL_POOLS: bool = WINDOWS;
+/// Picking a program by its window: the desktops on Wayland do not tell whose
+/// window lies under the pointer.
+pub const WINDOW_PICKER: bool = WINDOWS;
+/// A service that starts a while after the system does.
+pub const SERVICE_DELAYED_START: bool = WINDOWS;
 /// Removing a service.
 pub const SERVICE_DELETE: bool = WINDOWS;
 /// Updates installed by Argus itself.
@@ -44,3 +49,7 @@ pub const TASK_IDENTITIES: &[&str] = if WINDOWS {
 } else {
     &["standard", "administrator"]
 };
+
+/// Between the volumes of a disk: drive letters need no more than a space,
+/// names and paths can have spaces of their own.
+pub const VOLUME_SEPARATOR: &str = if WINDOWS { " " } else { ", " };

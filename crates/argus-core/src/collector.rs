@@ -45,7 +45,9 @@ pub(crate) mod linux;
 #[cfg(target_os = "linux")]
 pub(crate) mod linux_icons;
 #[cfg(target_os = "linux")]
-pub use linux::{HelperProcessFn, HelperProcessRow, set_helper_process_fn};
+pub use linux::{
+    HelperProcess, HelperProcessFn, SocketOwnersFn, set_helper_process_fn, set_socket_owners_fn,
+};
 
 /// Source of host-wide system metrics, sessions, and memory compression counters.
 pub trait SystemSource {
@@ -481,6 +483,8 @@ pub struct CollectorWith<S, P, G, H> {
     gpus_enumerated: Option<Instant>,
     #[cfg(windows)]
     network: LocalNetwork,
+    #[cfg(target_os = "linux")]
+    network: linux::NetworkSource,
     /// `GPU 0 - 3D` labels by adapter LUID and engine, shared by every process.
     engine_labels: HashMap<(u64, Arc<str>), Arc<str>>,
     engine_ids: HashMap<(u64, u32, u32), Arc<str>>,
@@ -614,6 +618,8 @@ where
             gpus_enumerated: None,
             #[cfg(windows)]
             network: LocalNetwork::new(),
+            #[cfg(target_os = "linux")]
+            network: linux::NetworkSource::new(),
             engine_labels: HashMap::new(),
             engine_ids: HashMap::new(),
             gpu_index: Vec::new(),
@@ -712,8 +718,11 @@ where
             let visible = self.network.sample(&mut processes, Instant::now());
             (visible, self.network.state)
         };
-        #[cfg(not(windows))]
-        let (process_network, local_network) = (false, LocalNetworkState::Unknown);
+        #[cfg(target_os = "linux")]
+        let (process_network, local_network) = match self.network.sample(&mut processes) {
+            true => (true, LocalNetworkState::Running),
+            false => (false, LocalNetworkState::Stopped),
+        };
 
         let sessions = self.system.sessions();
 

@@ -1904,7 +1904,8 @@ impl Desktop {
                         String::new()
                     },
                     disk_kind(info),
-                    info.volumes.join(" "),
+                    info.volumes
+                        .join(argus_view_logic::platform::VOLUME_SEPARATOR),
                 ]),
             });
         }

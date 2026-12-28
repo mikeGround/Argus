@@ -38,6 +38,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 #[cfg(any(windows, target_os = "linux"))]
+#[cfg(windows)]
 use crate::gpu_process::GpuAdapters;
 use serde::{Deserialize, Serialize};
 
@@ -321,10 +322,6 @@ impl Default for HardwareTracker {
     }
 }
 
-/// Linux counterpart of the macOS tracker above: same `Hardware`
-/// model, filled only with what `/proc` and `/sys` report (see
-/// `linux.rs`). CPU package temperature, fans, and CPU power have no
-/// `/sys` source here and stay unknown.
 #[cfg(target_os = "linux")]
 #[doc(hidden)]
 pub struct HardwareTracker {
@@ -348,28 +345,5 @@ impl HardwareTracker {
 impl Default for HardwareTracker {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-/// The Linux hardware source the collector adopts: sampling delegates
-/// here, and no adapter LUIDs exist to report (GPU data is
-/// name/util/memory only), mirroring the macOS source above.
-#[cfg(target_os = "linux")]
-impl crate::collector::HardwareSource for HardwareTracker {
-    fn sample(&mut self, _busy_gpus: &[u64]) -> Hardware {
-        HardwareTracker::sample(self)
-    }
-
-    fn gpu_node_engine(&self, _luid: u64, _node: u32) -> Option<usize> {
-        None
-    }
-
-    fn refresh_gpus(&mut self, _unknown: &std::collections::HashSet<u64>) {
-        // ponytail: `/sys/class/drm` is re-read every sample, so a
-        // hot-plugged adapter appears without an explicit refresh.
-    }
-
-    fn gpu_adapters(&self) -> GpuAdapters {
-        GpuAdapters::default()
     }
 }

@@ -200,10 +200,10 @@ impl Locale {
     #[cfg(not(windows))]
     pub fn system() -> Locale {
         let set = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
-        if let Some(list) = set("LANGUAGE") {
-            if let Some(locale) = list.split(':').find_map(Self::from_posix) {
-                return locale;
-            }
+        if let Some(list) = set("LANGUAGE")
+            && let Some(locale) = list.split(':').find_map(Self::from_posix)
+        {
+            return locale;
         }
         ["LC_ALL", "LC_MESSAGES", "LANG"]
             .into_iter()

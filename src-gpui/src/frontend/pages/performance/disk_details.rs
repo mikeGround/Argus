@@ -740,7 +740,9 @@ impl Desktop {
                 )
             })
             .unwrap_or_else(missing);
-        let volumes = details.volumes.join(" ");
+        let volumes = details
+            .volumes
+            .join(argus_view_logic::platform::VOLUME_SEPARATOR);
         let identity_rows = vec![
             (
                 label("performance.disk.model"),

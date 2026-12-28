@@ -1,17 +1,5 @@
-//! Linux sampling sources over `/proc`.
-//!
-//! Only values `/proc` actually reports are filled in; every other model
-//! field keeps its unknown default. The semantics mirror
-//! `collector::macos`: cumulative counters per (pid, birth) instance,
-//! CPU and I/O rates from interval deltas, `counter_pending` for rows
-//! whose counters could not be read, and sessions built from the
-//! roster uids in roster order (system accounts belong to session 0).
-//!
-//! Permission reality: `/proc/<pid>/stat` and `/proc/<pid>/status`
-//! answer for every process on a default mount, while
-//! `/proc/<pid>/io` and the `exe` symlink refuse other users'
-//! processes. Those fields then stay unknown instead of failing the
-//! row.
+//! What the collector samples on Linux, from `/proc` and `/sys`. Only what
+//! they report is filled in; everything else keeps its unknown default.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -19,12 +7,17 @@ use std::time::Instant;
 
 use crate::gpu_process::{GpuAdapters, ProcessGpu};
 use crate::hardware::Hardware;
-use crate::identity::ProcessBirthMs;
-use crate::process::{ProcessCounters, ProcessRow};
+use crate::hardware::linux::gpu::{GpuReader, GpuReading};
 use crate::sessions::LogonSession;
-use crate::system::{CompressionStore, CycleUsage, SystemStats};
+use crate::system::{CompressionStore, MemoryLists, PageFileUsage, SystemStats};
 
-use super::{GpuSource, HardwareSource, ProcessSource, SystemSource};
+use super::{GpuSource, HardwareSource, SystemSource};
+
+mod network;
+mod processes;
+pub(crate) use network::NetworkSource;
+pub use network::{SocketOwnersFn, set_socket_owners_fn};
+pub use processes::{HelperProcess, HelperProcessFn, LinuxProcessSource, set_helper_process_fn};
 
 /// `USER_HZ` from `sysconf(_SC_CLK_TCK)`, cached; 100 is the x86_64
 /// default when the call fails.
@@ -181,6 +174,66 @@ fn uptime_ms() -> u64 {
         .map_or(0, |secs| (secs * 1000.0) as u64)
 }
 
+/// The files the whole system has open.
+fn open_files() -> Option<u32> {
+    let text = std::fs::read_to_string("/proc/sys/fs/file-nr").ok()?;
+    text.split_whitespace().next()?.parse().ok()
+}
+
+fn memory(mem: &HashMap<String, u64>, stats: &mut SystemStats) {
+    let of = |key: &str| mem.get(key).copied().unwrap_or(0);
+    stats.mem_total = of("MemTotal");
+    stats.mem_available = of("MemAvailable").min(stats.mem_total);
+    stats.mem_used = stats.mem_total - stats.mem_available;
+    // Shared memory counts as cached, but no memory can be had from it.
+    stats.cached = (of("Cached") + of("Buffers") + of("SReclaimable")).saturating_sub(of("Shmem"));
+    // What programs were promised, against what there is to keep it: Linux
+    // promises more than that by default.
+    stats.commit_used = of("Committed_AS");
+    stats.commit_limit = stats.mem_total + of("SwapTotal");
+    let free = of("MemFree").min(stats.mem_available);
+    stats.memory_lists = Some(MemoryLists {
+        modified: (of("Dirty") + of("Writeback")).min(stats.mem_used),
+        standby: stats.mem_available - free,
+        free,
+    });
+    let swap = of("SwapTotal");
+    stats.page_file = (swap > 0).then(|| PageFileUsage {
+        size: swap,
+        in_use: swap.saturating_sub(of("SwapFree")),
+        peak: 0,
+    });
+}
+
+/// Pages kept compressed in memory instead of being swapped out: zswap, or
+/// swap on a zram device.
+fn compression(mem: &HashMap<String, u64>) -> Option<CompressionStore> {
+    let of = |key: &str| mem.get(key).copied().unwrap_or(0);
+    let (mut stored, mut resident) = (of("Zswapped"), of("Zswap"));
+    for device in std::fs::read_dir("/sys/block")
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        if !device.file_name().to_string_lossy().starts_with("zram") {
+            continue;
+        }
+        // orig_data_size compr_data_size mem_used_total ...
+        let text = std::fs::read_to_string(device.path().join("mm_stat")).unwrap_or_default();
+        let mut fields = text
+            .split_whitespace()
+            .map(|field| field.parse().unwrap_or(0));
+        stored += fields.next().unwrap_or(0);
+        resident += fields.nth(1).unwrap_or(0);
+    }
+    (stored > 0).then_some(CompressionStore {
+        pid: 0,
+        working_set: resident,
+        data: stored,
+        compressed: resident,
+    })
+}
+
 pub struct LinuxSystemSource {
     logical: u32,
     previous: Option<Vec<[u64; 4]>>,
@@ -189,6 +242,7 @@ pub struct LinuxSystemSource {
     /// interval instead of resetting the totals to 0.
     prev_cpu: f32,
     prev_cpu_kernel: f32,
+    compression: Option<CompressionStore>,
 }
 
 impl LinuxSystemSource {
@@ -201,6 +255,7 @@ impl LinuxSystemSource {
             precise_idle_fraction: None,
             prev_cpu: 0.,
             prev_cpu_kernel: 0.,
+            compression: None,
         }
     }
 }
@@ -214,26 +269,16 @@ impl Default for LinuxSystemSource {
 impl SystemSource for LinuxSystemSource {
     fn sample(&mut self) -> SystemStats {
         let mem = meminfo();
-        let mem_total = mem.get("MemTotal").copied().unwrap_or(0);
-        let mem_available = mem.get("MemAvailable").copied().unwrap_or(0);
         let mut stats = SystemStats {
             logical_cpus: self.logical,
-            mem_total,
-            mem_available: if mem_total > 0 {
-                mem_available.min(mem_total)
-            } else {
-                mem_available
-            },
-            mem_used: mem_total.saturating_sub(mem_available),
-            cached: mem.get("Cached").copied().unwrap_or(0)
-                + mem.get("SReclaimable").copied().unwrap_or(0),
             uptime_ms: uptime_ms(),
+            handle_count: open_files().unwrap_or(0),
             ..Default::default()
         };
+        memory(&mem, &mut stats);
+        self.compression = compression(&mem);
         self.precise_idle_fraction = None;
 
-        // CPU ticks: deltas against the previous reading give per-core
-        // usage, exactly like the macOS source.
         let now = cpu_ticks();
         match (&self.previous, &now) {
             (Some(prev), Some(cur)) if prev.len() == cur.len() && !cur.is_empty() => {
@@ -296,616 +341,50 @@ impl SystemSource for LinuxSystemSource {
     }
 
     fn compression_store(&self) -> Option<CompressionStore> {
-        // ponytail: Linux has no single compression-store process to
-        // name (zram/swapcache are kernel-owned), so there is no pid +
-        // resident + stored triple to report. None stays honest.
-        None
+        self.compression
     }
 
     fn sessions(&mut self) -> Vec<LogonSession> {
-        // Built from the roster uids by the process sample that runs
-        // just before this call (the roster publishes them); before
-        // the first sample there is nobody to list.
-        last_sessions()
+        processes::sessions()
     }
 }
 
-struct RosterEntry {
-    pid: u32,
-    ppid: u32,
-    start_ms: i64,
-    state: u8,
-    comm: String,
-    uid: u32,
-    utime: u64,
-    stime: u64,
-    priority: i32,
-    num_threads: u32,
-    minflt: u64,
-    majflt: u64,
-    /// From `/proc/<pid>/status`; `None` when the file would not answer
-    /// (the row is then counters-pending, as on macOS when libproc
-    /// refuses).
-    vm_rss: Option<u64>,
-    /// Resident anonymous pages (`RssAnon`): the process's own memory,
-    /// without the shared libraries, mapped files and shared memory that
-    /// `VmRSS` also counts once in every process mapping them.
-    rss_anon: Option<u64>,
-    vm_hwm: Option<u64>,
-    vm_size: Option<u64>,
-    threads_status: Option<u32>,
-}
-
-/// Regular accounts start at uid 1000 on Linux (`/etc/login.defs`);
-/// lower uids are system accounts and belong to the system group
-/// (session 0), and `nobody` (65534) is not an account either.
-const FIRST_USER_UID: u32 = 1000;
-const NOBODY_UID: u32 = 65534;
-
-/// Sessions published by the latest roster read, read back by
-/// `LinuxSystemSource::sessions` in the same sample. One sampler
-/// thread drives both sources, so a plain mutex hand-off is enough.
-static LAST_SESSIONS: std::sync::OnceLock<std::sync::Mutex<Vec<LogonSession>>> =
-    std::sync::OnceLock::new();
-
-fn last_sessions() -> Vec<LogonSession> {
-    LAST_SESSIONS
-        .get_or_init(|| std::sync::Mutex::new(Vec::new()))
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
-        .clone()
-}
-
-fn publish_sessions(sessions: Vec<LogonSession>) {
-    *LAST_SESSIONS
-        .get_or_init(|| std::sync::Mutex::new(Vec::new()))
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner()) = sessions;
-}
-
-/// Account name for `uid` via `getpwuid`, cached by uid (names do not
-/// change while the process runs). `None` when the account has no
-/// passwd entry; the static buffer is copied before any next call.
-fn user_name_for_uid(uid: u32) -> Option<Arc<str>> {
-    use std::sync::Mutex;
-    static NAMES: std::sync::OnceLock<Mutex<HashMap<u32, Option<Arc<str>>>>> =
-        std::sync::OnceLock::new();
-    let cache = NAMES.get_or_init(|| Mutex::new(HashMap::new()));
-    if let Some(name) = cache
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
-        .get(&uid)
-    {
-        return name.clone();
-    }
-    let name = {
-        let pw = unsafe { libc::getpwuid(uid) };
-        if pw.is_null() {
-            None
-        } else {
-            let text = unsafe { std::ffi::CStr::from_ptr((*pw).pw_name) }
-                .to_string_lossy()
-                .into_owned();
-            (!text.is_empty()).then(|| Arc::from(text.as_str()))
-        }
-    };
-    cache
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
-        .insert(uid, name.clone());
-    name
-}
-
-/// Distinct regular-account uids in roster order. The reserved
-/// `nobody` uid is not an account either.
-fn user_uids(entries: &[RosterEntry]) -> Vec<u32> {
-    let mut out: Vec<u32> = Vec::new();
-    for entry in entries {
-        if entry.uid >= FIRST_USER_UID
-            && entry.uid != NOBODY_UID
-            && entry.uid < u32::MAX - 1
-            && !out.contains(&entry.uid)
-        {
-            out.push(entry.uid);
-        }
-    }
-    out
-}
-
-/// The sessions for `entries`: one per distinct regular-account uid,
-/// ids starting at 1 (0 stays the system group), in roster order.
-fn build_sessions(entries: &[RosterEntry]) -> Vec<LogonSession> {
-    let euid = unsafe { libc::geteuid() };
-    user_uids(entries)
-        .into_iter()
-        .enumerate()
-        .map(|(i, uid)| LogonSession {
-            id: (i + 1) as u32,
-            user: user_name_for_uid(uid).unwrap_or(Arc::from("")),
-            domain: Arc::from(""),
-            current: uid == euid,
-            disconnected: false,
-        })
-        .collect()
-}
-
-/// uid -> session id, the same assignment `build_sessions` makes.
-fn session_index_map(entries: &[RosterEntry]) -> HashMap<u32, u32> {
-    user_uids(entries)
-        .into_iter()
-        .enumerate()
-        .map(|(i, uid)| (uid, (i + 1) as u32))
-        .collect()
-}
-
-fn proc_pids() -> Vec<u32> {
-    let mut out: Vec<u32> = Vec::new();
-    if let Ok(read) = std::fs::read_dir("/proc") {
-        for entry in read.flatten() {
-            if let Ok(pid) = entry.file_name().to_string_lossy().parse::<u32>() {
-                out.push(pid);
-            }
-        }
-    }
-    out.sort_unstable();
-    out
-}
-
-/// `/proc/<pid>/status` readings: real uid, resident and virtual
-/// bytes, thread count. A key is `None` when the file would not
-/// answer for this pid.
-struct Status {
-    uid: u32,
-    vm_rss: Option<u64>,
-    rss_anon: Option<u64>,
-    vm_hwm: Option<u64>,
-    vm_size: Option<u64>,
-    threads: Option<u32>,
-}
-
-/// A `status` size line's value (`VmRSS:   1234 kB`) in bytes.
-fn status_bytes<'a>(mut fields: impl Iterator<Item = &'a str>) -> Option<u64> {
-    fields
-        .next()
-        .and_then(|v| v.parse::<u64>().ok())
-        .map(|kb| kb * 1024)
-}
-
-fn read_status(pid: u32) -> Option<Status> {
-    let text = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
-    Some(parse_status(&text))
-}
-
-fn parse_status(text: &str) -> Status {
-    let mut status = Status {
-        uid: 0,
-        vm_rss: None,
-        rss_anon: None,
-        vm_hwm: None,
-        vm_size: None,
-        threads: None,
-    };
-    for line in text.lines() {
-        let mut fields = line.split_whitespace();
-        match fields.next() {
-            Some("Uid:") => {
-                status.uid = fields.next().and_then(|v| v.parse().ok()).unwrap_or(0);
-            }
-            Some("VmRSS:") => status.vm_rss = status_bytes(fields),
-            Some("RssAnon:") => status.rss_anon = status_bytes(fields),
-            Some("VmHWM:") => status.vm_hwm = status_bytes(fields),
-            Some("VmSize:") => status.vm_size = status_bytes(fields),
-            Some("Threads:") => {
-                status.threads = fields.next().and_then(|v| v.parse().ok());
-            }
-            _ => {}
-        }
-    }
-    status
-}
-
-/// The `/proc/<pid>/stat` + `/proc/<pid>/status` snapshot: every
-/// process, including pid 1 (systemd). Pid 0 does not exist on Linux.
-fn roster() -> Vec<RosterEntry> {
-    let btime = boot_time_secs();
-    let mut out = Vec::new();
-    for pid in proc_pids() {
-        let Ok(text) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
-            continue;
-        };
-        let Some(stat) = parse_stat(&text) else {
-            continue;
-        };
-        let Some(start_ms) = birth_ms(btime, stat.starttime) else {
-            continue;
-        };
-        let status = read_status(pid);
-        out.push(RosterEntry {
-            pid,
-            ppid: stat.ppid,
-            start_ms,
-            state: stat.state,
-            comm: stat.comm,
-            uid: status.as_ref().map_or(0, |s| s.uid),
-            utime: stat.utime,
-            stime: stat.stime,
-            priority: stat.priority,
-            num_threads: stat.num_threads,
-            minflt: stat.minflt,
-            majflt: stat.majflt,
-            vm_rss: status.as_ref().and_then(|s| s.vm_rss),
-            rss_anon: status.as_ref().and_then(|s| s.rss_anon),
-            vm_hwm: status.as_ref().and_then(|s| s.vm_hwm),
-            vm_size: status.as_ref().and_then(|s| s.vm_size),
-            threads_status: status.as_ref().and_then(|s| s.threads),
-        });
-    }
-    publish_sessions(build_sessions(&out));
-    out
-}
-
-fn exe_path(pid: u32) -> Option<Arc<str>> {
-    let target = std::fs::read_link(format!("/proc/{pid}/exe")).ok()?;
-    let text = target.to_string_lossy().into_owned();
-    let text = text.strip_suffix(" (deleted)").map_or(text.as_str(), |t| t);
-    (!text.is_empty()).then(|| Arc::from(text))
-}
-
-/// Cumulative disk bytes from `/proc/<pid>/io` (`read_bytes` /
-/// `write_bytes`); (0, 0) when the file refuses (other users'
-/// processes at standard rights).
-fn disk_io(pid: u32) -> Option<(u64, u64)> {
-    let text = std::fs::read_to_string(format!("/proc/{pid}/io")).ok()?;
-    let (mut read, mut written) = (0u64, 0u64);
-    for line in text.lines() {
-        let mut fields = line.split_whitespace();
-        match (fields.next(), fields.next()) {
-            (Some("read_bytes:"), Some(v)) => read = v.parse().unwrap_or(0),
-            (Some("write_bytes:"), Some(v)) => written = v.parse().unwrap_or(0),
-            _ => {}
-        }
-    }
-    Some((read, written))
-}
-
-/// One row the privileged helper read for a process this account may not:
-/// `(pid, exe path, read bytes, written bytes)`.
-pub type HelperProcessRow = (u32, Option<String>, Option<u64>, Option<u64>);
-
-/// Reads the `exe` link and I/O counters of the given pids through the
-/// privileged helper. Installed by the host; rows the helper cannot read
-/// are left out, and an absent helper answers nothing.
-pub type HelperProcessFn = fn(&[u32]) -> Vec<HelperProcessRow>;
-
-static HELPER_PROCESS_FN: std::sync::OnceLock<HelperProcessFn> = std::sync::OnceLock::new();
-
-/// Installs the privileged process reader. Only the first installation
-/// counts.
-pub fn set_helper_process_fn(f: HelperProcessFn) {
-    let _ = HELPER_PROCESS_FN.set(f);
-}
-
-/// One process's argument list from its NUL-separated
-/// `/proc/<pid>/cmdline`, joined with spaces and capped like the
-/// macOS `cmdline_of`.
-fn cmdline_of(pid: u32) -> Option<Arc<str>> {
-    const MAX_LEN: usize = 2048;
-    let bytes = std::fs::read(format!("/proc/{pid}/cmdline")).ok()?;
-    if bytes.is_empty() || bytes.len() > 512 * 1024 {
-        return None;
-    }
-    let mut args: Vec<String> = Vec::new();
-    for part in bytes.split(|&b| b == 0) {
-        if part.is_empty() {
-            continue;
-        }
-        args.push(String::from_utf8_lossy(part).into_owned());
-        if args.len() >= 256 {
-            break;
-        }
-    }
-    let joined = args.join(" ");
-    if joined.is_empty() {
-        return None;
-    }
-    let capped = if joined.len() > MAX_LEN {
-        let mut end = MAX_LEN;
-        while !joined.is_char_boundary(end) {
-            end -= 1;
-        }
-        joined[..end].to_owned()
-    } else {
-        joined
-    };
-    Some(Arc::from(capped.as_str()))
-}
-
-#[derive(Clone, Copy)]
-struct Previous {
-    user_ns: u64,
-    system_ns: u64,
-    io_read: u64,
-    io_write: u64,
-    at: Instant,
-}
-
-pub struct LinuxProcessSource {
-    previous: HashMap<(u32, i64), Previous>,
-    sample_started: Option<Instant>,
-    extra: crate::ExtraCounters,
-    /// Command lines by (pid, birth), filled only for rows the extra
-    /// counters were asked for and pruned to the live roster each
-    /// sample so a long run cannot grow it without bound.
-    cmdline_cache: HashMap<(u32, i64), Arc<str>>,
-    /// App icons, when the collector was given a metadata store.
-    icons: Option<super::linux_icons::AppIcons>,
-}
-
-impl LinuxProcessSource {
-    pub fn new() -> Self {
-        Self {
-            previous: HashMap::new(),
-            sample_started: None,
-            extra: crate::ExtraCounters::Off,
-            cmdline_cache: HashMap::new(),
-            icons: None,
-        }
-    }
-
-    pub(super) fn set_icons(&mut self, icons: Option<super::linux_icons::AppIcons>) {
-        self.icons = icons;
-    }
-
-    /// Whether `pid` is among the rows the extra counters were asked
-    /// for. (`ExtraCounters::covers` is Windows-gated, so the check
-    /// is spelled out here, as on macOS.)
-    fn extra_covers(&self, pid: u32) -> bool {
-        match &self.extra {
-            crate::ExtraCounters::Off => false,
-            crate::ExtraCounters::All => true,
-            crate::ExtraCounters::Processes(pids) => pids.contains(&pid),
-        }
-    }
-}
-
-impl Default for LinuxProcessSource {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl ProcessSource for LinuxProcessSource {
-    fn sample_started(&self) -> Option<Instant> {
-        self.sample_started
-    }
-
-    fn set_extra_counters(&mut self, rows: crate::ExtraCounters) {
-        // ProcessExtra stays None on Linux for now (as on macOS);
-        // the stored request gates the per-row command line below.
-        self.extra = rows;
-    }
-
-    fn sample(
-        &mut self,
-        logical_cpus: u32,
-        _precise_idle_fraction: Option<f64>,
-    ) -> Vec<ProcessRow> {
-        let now = Instant::now();
-        self.sample_started = Some(now);
-        let logical = f64::from(logical_cpus.max(1));
-        let hz = clock_hz() as u128;
-        let entries = roster();
-        let session_ids = session_index_map(&entries);
-        let mut rows = Vec::with_capacity(entries.len());
-        let mut next: HashMap<(u32, i64), Previous> = HashMap::new();
-        let mut live_keys: HashSet<(u32, i64)> = HashSet::new();
-
-        // Other users' processes refuse the `exe` link and `/proc/<pid>/io`;
-        // the privileged helper, when installed, reads those in one request.
-        let direct: Vec<(Option<Arc<str>>, Option<(u64, u64)>)> = entries
-            .iter()
-            .map(|entry| (exe_path(entry.pid), disk_io(entry.pid)))
-            .collect();
-        let mut helped: HashMap<u32, HelperProcessRow> = HashMap::new();
-        if let Some(read) = HELPER_PROCESS_FN.get().copied() {
-            let missing: Vec<u32> = entries
-                .iter()
-                .zip(&direct)
-                .filter(|(_, (path, io))| path.is_none() || io.is_none())
-                .map(|(entry, _)| entry.pid)
-                .collect();
-            if !missing.is_empty() {
-                helped = read(&missing).into_iter().map(|row| (row.0, row)).collect();
-            }
-        }
-
-        for (entry, (direct_path, direct_io)) in entries.iter().zip(direct) {
-            let help = helped.get(&entry.pid);
-            // Identity: the birth time computed from btime + starttime
-            // is the instance key for every process. Name prefers the
-            // executable's file name from the `exe` symlink
-            // (untruncated), then the stat comm.
-            let path = direct_path.or_else(|| {
-                let text = help?.1.as_deref()?;
-                let text = text.strip_suffix(" (deleted)").unwrap_or(text);
-                (!text.is_empty()).then(|| Arc::from(text))
-            });
-            let name = {
-                let from_path = path.as_ref().and_then(|p| {
-                    let base = p.rsplit('/').next().unwrap_or(p).trim();
-                    (!base.is_empty()).then(|| base.to_owned())
-                });
-                from_path.unwrap_or_else(|| entry.comm.clone())
-            };
-            // ponytail: the stat comm is truncated to 15 bytes by the
-            // kernel (TASK_COMM_LEN). Ceiling: the exe basename above
-            // already covers the common case where the symlink answers.
-            let user_ns = (entry.utime as u128 * 1_000_000_000u128 / hz) as u64;
-            let system_ns = (entry.stime as u128 * 1_000_000_000u128 / hz) as u64;
-            let (io_read_total, io_write_total) = direct_io
-                .or_else(|| help.and_then(|row| Some((row.2?, row.3?))))
-                .unwrap_or((0, 0));
-
-            let key = (entry.pid, entry.start_ms);
-            live_keys.insert(key);
-            let (cpu, io_read, io_write) = match self.previous.get(&key) {
-                Some(prev) => {
-                    let secs = now.duration_since(prev.at).as_secs_f64();
-                    if secs > 0. {
-                        let delta_ns = user_ns
-                            .saturating_add(system_ns)
-                            .saturating_sub(prev.user_ns.saturating_add(prev.system_ns));
-                        let cpu = (delta_ns as f64 / (secs * 1e9 * logical) * 100.).clamp(0., 100.)
-                            as f32;
-                        let read =
-                            (io_read_total.saturating_sub(prev.io_read) as f64 / secs) as u64;
-                        let write =
-                            (io_write_total.saturating_sub(prev.io_write) as f64 / secs) as u64;
-                        (cpu, read, write)
-                    } else {
-                        (0., 0, 0)
-                    }
-                }
-                // First sight of this instance: no interval, so no rate yet.
-                None => (0., 0, 0),
-            };
-            next.insert(
-                key,
-                Previous {
-                    user_ns,
-                    system_ns,
-                    io_read: io_read_total,
-                    io_write: io_write_total,
-                    at: now,
-                },
-            );
-
-            // A row whose memory counters could not be read (status
-            // refused) is pending: the interface shows it as missing
-            // its counters, not as zero.
-            let counters_pending = entry.vm_rss.is_none() && entry.vm_size.is_none();
-            let readable = !counters_pending;
-            let suspended = entry.state == b'T' || entry.state == b't';
-            let mut row = ProcessRow {
-                pid: entry.pid,
-                ppid: entry.ppid,
-                create_time: ProcessBirthMs(entry.start_ms),
-                name: name.into(),
-                user_name: (!counters_pending)
-                    .then(|| user_name_for_uid(entry.uid))
-                    .flatten(),
-                path,
-                cpu,
-                cpu_time: user_ns.saturating_add(system_ns) / 1_000_000,
-                suspended,
-                counters_pending,
-                session_id: session_ids.get(&entry.uid).copied().unwrap_or(0),
-                base_priority: entry.priority,
-                ..Default::default()
-            };
-            if readable {
-                row.counters = ProcessCounters {
-                    cpu_user_time: user_ns / 1_000_000,
-                    cpu_kernel_time: system_ns / 1_000_000,
-                    virtual_size: entry.vm_size.unwrap_or(0),
-                    peak_working_set: entry.vm_hwm.unwrap_or(0),
-                    page_faults: (entry.minflt + entry.majflt) as u32,
-                    io_read_total,
-                    io_write_total,
-                    ..Default::default()
-                };
-                // The Memory column is the private working set: summed
-                // over a group or the whole list it must not exceed the
-                // memory in use, so shared pages stay out. `RssAnon` is
-                // what `status` gives every account (`smaps_rollup`'s
-                // private bytes need ptrace access to the process);
-                // kernels before 4.5 lack it and show the resident size.
-                let resident = entry.vm_rss.unwrap_or(0);
-                row.private_ws = entry.rss_anon.unwrap_or(resident).min(resident);
-                row.working_set = resident;
-                row.threads = entry.threads_status.unwrap_or(entry.num_threads);
-            } else {
-                row.threads = entry.num_threads;
-            }
-            row.io_read = io_read;
-            row.io_write = io_write;
-            if readable && self.extra_covers(entry.pid) {
-                if !self.cmdline_cache.contains_key(&key)
-                    && let Some(line) = cmdline_of(entry.pid)
-                {
-                    self.cmdline_cache.insert(key, line);
-                }
-                if let Some(line) = self.cmdline_cache.get(&key) {
-                    row.facts.command_line = Some(line.clone());
-                }
-            }
-            rows.push(row);
-        }
-        self.cmdline_cache.retain(|key, _| live_keys.contains(key));
-        self.previous = next;
-        if let Some(icons) = &self.icons {
-            icons.assign(&mut rows);
-        }
-        rows
-    }
-
-    fn cycle_usage(&self) -> Option<&CycleUsage> {
-        None
-    }
-
-    fn taskbar_windows(&self) -> Vec<super::TaskbarWindow> {
-        // ponytail: X11/Wayland window ownership is Phase 2; no
-        // process is presented as owning a window it cannot be shown
-        // to own, so every row stays out of the Apps group for now.
-        Vec::new()
-    }
-}
-
-/// Per-process GPU time: no Linux source in this phase (the DRM sysfs
-/// readings are device-wide, in `hardware::linux`). The tracker's
-/// shape matches the macOS stub: empty samples, no adapters, no
-/// memory rows.
+/// Each process's use of the GPUs, as the drivers count it. The reading
+/// taken here is also the one the hardware source shows.
+#[derive(Default)]
 pub struct LinuxGpuSource {
+    reading: Arc<GpuReading>,
     unknown: HashSet<u64>,
 }
 
 impl LinuxGpuSource {
     pub fn new() -> Self {
-        Self {
-            unknown: HashSet::new(),
-        }
-    }
-}
-
-impl Default for LinuxGpuSource {
-    fn default() -> Self {
-        Self::new()
+        Self::default()
     }
 }
 
 impl GpuSource for LinuxGpuSource {
     fn sample(&mut self) -> HashMap<u32, ProcessGpu> {
-        HashMap::new()
+        self.reading = GpuReader::shared().read();
+        self.reading.processes.clone()
+    }
+
+    fn reading_started(&self) -> Option<Instant> {
+        self.reading.started
     }
 
     fn memory_available(&self) -> [bool; 2] {
-        [false, false]
+        self.reading.memory
     }
 
     fn unknown_adapters(&self) -> &HashSet<u64> {
         &self.unknown
     }
 
-    fn set_adapters(&mut self, _adapters: GpuAdapters) {
-        // No adapter LUIDs on Linux in this phase; every sample is
-        // empty, so there is no listed/ignored split to follow.
-    }
+    /// The reader finds the cards itself.
+    fn set_adapters(&mut self, _adapters: GpuAdapters) {}
 }
 
-/// Hardware sampling delegates to the Linux `HardwareTracker` in
-/// `hardware::linux` (through the `hardware` module's tracker type):
-/// CPU identity, memory size, physical disks, NICs, GPU names, and
-/// batteries where `/sys` and `/proc` report them.
 pub struct LinuxHardwareSource {
     tracker: crate::hardware::HardwareTracker,
 }
@@ -926,16 +405,15 @@ impl Default for LinuxHardwareSource {
 
 impl HardwareSource for LinuxHardwareSource {
     fn sample(&mut self, _busy_gpus: &[u64]) -> Hardware {
-        crate::hardware::HardwareTracker::sample(&mut self.tracker)
+        self.tracker.sample()
     }
 
-    fn gpu_node_engine(&self, _luid: u64, _node: u32) -> Option<usize> {
-        None
+    fn gpu_node_engine(&self, _luid: u64, node: u32) -> Option<usize> {
+        Some(node as usize)
     }
 
-    fn refresh_gpus(&mut self, unknown: &HashSet<u64>) {
-        crate::collector::HardwareSource::refresh_gpus(&mut self.tracker, unknown)
-    }
+    /// The GPU reader looks for new cards itself.
+    fn refresh_gpus(&mut self, _unknown: &HashSet<u64>) {}
 
     fn gpu_adapters(&self) -> GpuAdapters {
         GpuAdapters::default()
@@ -947,20 +425,27 @@ mod tests {
     use super::*;
 
     #[test]
-    fn status_reads_private_resident_and_peak_memory() {
-        let status = parse_status(
-            "Name:\tchrome\nUid:\t1000\t1000\t1000\t1000\nVmHWM:\t  400000 kB\n\
-             VmRSS:\t  300000 kB\nRssAnon:\t  100000 kB\nRssFile:\t  190000 kB\n\
-             RssShmem:\t   10000 kB\nVmSize:\t 9000000 kB\nThreads:\t12\n",
-        );
-        assert_eq!(status.uid, 1000);
-        assert_eq!(status.vm_rss, Some(300_000 * 1024));
-        assert_eq!(status.rss_anon, Some(100_000 * 1024));
-        assert_eq!(status.vm_hwm, Some(400_000 * 1024));
-        assert_eq!(status.vm_size, Some(9_000_000 * 1024));
-        assert_eq!(status.threads, Some(12));
-        // A kernel thread has no memory lines at all.
-        let kernel = parse_status("Name:\tkworker/0:1\nUid:\t0\t0\t0\t0\nThreads:\t1\n");
-        assert_eq!((kernel.vm_rss, kernel.rss_anon), (None, None));
+    fn memory_is_split_as_the_kernel_counts_it() {
+        let gb = 1 << 30;
+        let mem = [
+            ("MemTotal", 32),
+            ("MemFree", 4),
+            ("MemAvailable", 20),
+            ("Cached", 17),
+            ("Buffers", 1),
+            ("SReclaimable", 1),
+            ("Shmem", 2),
+            ("Committed_AS", 40),
+            ("SwapTotal", 8),
+            ("SwapFree", 5),
+        ];
+        let mem = mem.map(|(key, value)| (key.to_owned(), value * gb)).into();
+        let mut stats = SystemStats::default();
+        memory(&mem, &mut stats);
+        assert_eq!((stats.mem_used, stats.cached), (12 * gb, 17 * gb));
+        assert_eq!((stats.commit_used, stats.commit_limit), (40 * gb, 40 * gb));
+        let lists = stats.memory_lists.unwrap();
+        assert_eq!((lists.standby, lists.free), (16 * gb, 4 * gb));
+        assert_eq!(stats.page_file.unwrap().in_use, 3 * gb);
     }
 }

@@ -35,14 +35,11 @@ image = { version = "0.25.10", default-features = false, features = ["png"] }
 raw-window-handle = "0.6"
 smol = "2"
 log = { version = "0.4", features = ["std"] }
-argus-update-signature = { path = "../crates/argus-update-signature" }
 base64 = "0.23.1"
-minisign-verify = "0.3.2"
 semver = "1"
 sha2 = "0.11.1"
 url = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
-reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream", "system-proxy"] }
 futures-util = "0.3"
 time = { version = "0.3", features = ["parsing", "local-offset"] }
 rfd = "0.18"
@@ -55,6 +52,10 @@ digest = { version = "0.11", features = ["mac"] }
 # Linux host paths replace these modules (`service`, `platform/*.rs`).
 [target.'cfg(windows)'.dependencies]
 argus-service = { path = "../crates/argus-service" }
+# Updates, which Argus installs itself on Windows only.
+argus-update-signature = { path = "../crates/argus-update-signature" }
+minisign-verify = "0.3.2"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream", "system-proxy"] }
 windows.workspace = true
 # `#[implement]` (the taskbar monitor's DirectWrite text renderer) names it.
 windows-core = "0.101"

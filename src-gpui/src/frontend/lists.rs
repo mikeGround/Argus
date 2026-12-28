@@ -591,7 +591,7 @@ pub(super) const APP_PREFIX: &str = "c:";
 fn startup_location_group(location: &str) -> &'static str {
     match location {
         "hkcuRun" | "hklmRun" | "hklmRun32" => "registry",
-        "userFolder" | "commonFolder" => "folder",
+        "userFolder" | "commonFolder" | "userAutostart" | "systemAutostart" => "folder",
         "package" => "package",
         "userTask" | "commonTask" | "systemTask" | "otherTask" => "task",
         _ => "",

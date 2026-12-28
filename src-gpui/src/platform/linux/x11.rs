@@ -417,9 +417,11 @@ fn filled(rect: Rect) -> bool {
 /// (left, top, width, height one after another) leaves of it.
 fn work_of(rect: Rect, areas: &[u32]) -> Rect {
     areas
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|area| {
-            let [x, y, width, height] = [area[0], area[1], area[2], area[3]].map(|n| n as i32);
+            let [x, y, width, height] = area.map(|n| n as i32);
             overlap(rect, [x, y, x + width, y + height])
         })
         .filter(|work| filled(*work))
@@ -479,56 +481,6 @@ pub(crate) fn screens() -> Vec<Screen> {
         .collect();
     screens.sort_by_key(|screen| !screen.primary);
     screens
-}
-
-/// A window an application shows, as the window manager lists it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Listed {
-    pub window: WindowId,
-    pub pid: u32,
-}
-
-/// The applications' windows, oldest first. Those of Wayland programs are
-/// not among them.
-pub(crate) fn listed() -> Vec<Listed> {
-    let Some(server) = server() else {
-        return Vec::new();
-    };
-    server
-        .numbers(server.root, server.atoms._NET_CLIENT_LIST)
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|window| {
-            let pid = server.numbers(window, server.atoms._NET_WM_PID)?;
-            Some(Listed {
-                window,
-                pid: *pid.first()?,
-            })
-        })
-        .collect()
-}
-
-/// Which program shows the window under the pointer, if X11 has it.
-pub(crate) fn pid_under_pointer() -> Option<u32> {
-    let (x, y) = pointer()?;
-    let server = server()?;
-    // The topmost is the last child of the root under the point; its client
-    // is found by area, for a frame is the window manager's.
-    let tree = server.conn.query_tree(server.root).ok()?.reply().ok()?;
-    let inside =
-        |[left, top, right, bottom]: Rect| x >= left && x < right && y >= top && y < bottom;
-    let top =
-        tree.children.iter().rev().find(|window| {
-            server.mapped(**window) && server.client(**window).is_some_and(inside)
-        })?;
-    if let Some(pid) = server.numbers(*top, server.atoms._NET_WM_PID) {
-        return pid.first().copied();
-    }
-    let below = server.conn.query_tree(*top).ok()?.reply().ok()?;
-    below.children.iter().find_map(|window| {
-        let pid = server.numbers(*window, server.atoms._NET_WM_PID)?;
-        pid.first().copied()
-    })
 }
 
 /// The title a window shows.

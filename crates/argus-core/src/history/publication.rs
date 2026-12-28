@@ -47,10 +47,22 @@ fn lock_directory(dir: &Path) -> io::Result<fs::File> {
 }
 
 /// Takes the advisory lock that stands in for a Windows share mode: a second
-/// holder fails at once. A file system without such locks is used as it is.
+/// holder fails. A file system without such locks is used as it is.
+///
+/// A process being started has copies of every open file until it runs its
+/// own program, and a lock just let go lives on in them: that takes a few
+/// milliseconds, which are waited for.
 #[cfg(not(windows))]
 pub(super) fn lock_sole(file: &fs::File) -> io::Result<()> {
-    match file.try_lock() {
+    let mut locked = file.try_lock();
+    for _ in 0..10 {
+        if !matches!(locked, Err(fs::TryLockError::WouldBlock)) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(3));
+        locked = file.try_lock();
+    }
+    match locked {
         Ok(()) => Ok(()),
         Err(fs::TryLockError::WouldBlock) => Err(io::Error::new(
             io::ErrorKind::WouldBlock,

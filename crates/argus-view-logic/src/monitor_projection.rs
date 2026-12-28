@@ -304,7 +304,7 @@ fn disk_title(info: &argus_core::hardware::DiskInfo) -> String {
     if info.volumes.is_empty() {
         tr!("components.metrics.diskNumber", index = info.index)
     } else {
-        info.volumes.join(" ")
+        info.volumes.join(crate::platform::VOLUME_SEPARATOR)
     }
 }
 

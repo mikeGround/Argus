@@ -554,7 +554,7 @@ pub fn attributes(health: &NvmeHealth, hex: bool) -> Vec<(&'static str, Vec<Attr
             .map(|value| units.size(counter(value)))
             .unwrap_or_else(missing)
     };
-    let usage = vec![
+    let mut usage = vec![
         attribute(
             "dataUnitsRead",
             bytes(health.host_read_bytes),
@@ -565,16 +565,22 @@ pub fn attributes(health: &NvmeHealth, hex: bool) -> Vec<(&'static str, Vec<Attr
             bytes(health.host_written_bytes),
             raw(health.data_units_written),
         ),
-        attribute(
-            "hostReadCommands",
-            grouped(health.host_read_commands.0),
-            raw(health.host_read_commands),
-        ),
-        attribute(
-            "hostWriteCommands",
-            grouped(health.host_write_commands.0),
-            raw(health.host_write_commands),
-        ),
+    ];
+    if health.counts_commands() {
+        usage.extend([
+            attribute(
+                "hostReadCommands",
+                grouped(health.host_read_commands.0),
+                raw(health.host_read_commands),
+            ),
+            attribute(
+                "hostWriteCommands",
+                grouped(health.host_write_commands.0),
+                raw(health.host_write_commands),
+            ),
+        ]);
+    }
+    usage.extend([
         attribute(
             "controllerBusyTime",
             with_unit(grouped(health.controller_busy_minutes.0), "minutes"),
@@ -602,7 +608,7 @@ pub fn attributes(health: &NvmeHealth, hex: bool) -> Vec<(&'static str, Vec<Attr
             grouped(health.error_log_entries.0),
             raw(health.error_log_entries),
         ),
-    ];
+    ]);
     let mut temperature = vec![attribute(
         "compositeTemperature",
         celsius(health.temperature.celsius),

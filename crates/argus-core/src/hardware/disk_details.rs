@@ -17,6 +17,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize, Serializer};
 
+#[cfg(target_os = "linux")]
+pub use super::linux::disk_details::{disk_name, nvme_version, query};
 #[cfg(windows)]
 pub(super) use io::HealthLog;
 

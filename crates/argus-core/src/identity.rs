@@ -30,6 +30,14 @@ impl NtBirthTicks {
     }
 }
 
+#[cfg(target_os = "linux")]
+impl ProcessBirthMs {
+    /// The same moment as `NtBirthTicks`, which `to_birth_ms` undoes.
+    pub(crate) const fn to_ticks(self) -> NtBirthTicks {
+        NtBirthTicks(self.0 * 10_000 + EPOCH_DIFF_100NS)
+    }
+}
+
 /// A strictly positive (`> 0`) Unix-millisecond birth timestamp identifying a
 /// user-mode process instance.
 #[repr(transparent)]

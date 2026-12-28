@@ -131,6 +131,7 @@ pub(crate) fn acquire(id: &str, _args: &[String]) -> Result<Option<Owner>, Failu
         .read(true)
         .write(true)
         .create(true)
+        .truncate(false)
         .open(&path)
         .map_err(|error| failed("open lock file", error))?;
     match file.try_lock() {

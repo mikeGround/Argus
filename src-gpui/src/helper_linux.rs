@@ -112,7 +112,7 @@ fn start_ticks(pid: u32) -> Option<u64> {
     rest.split_whitespace().nth(22 - 3)?.parse().ok()
 }
 
-fn process_hook(pids: &[u32]) -> Vec<argus_core::collector::HelperProcessRow> {
+fn process_hook(pids: &[u32]) -> Vec<argus_core::collector::HelperProcess> {
     let Some(reply) = request(&json!({ "op": "proc", "pids": pids })) else {
         return Vec::new();
     };
@@ -121,11 +121,12 @@ fn process_hook(pids: &[u32]) -> Vec<argus_core::collector::HelperProcessRow> {
     };
     rows.iter()
         .filter_map(|row| {
-            let pid = u32::try_from(row.get("pid")?.as_u64()?).ok()?;
-            let exe = row.get("exe").and_then(Value::as_str).map(str::to_owned);
-            let read = row.get("read").and_then(Value::as_u64);
-            let write = row.get("write").and_then(Value::as_u64);
-            Some((pid, exe, read, write))
+            let text = |key: &str| row.get(key).and_then(Value::as_str).map(str::to_owned);
+            Some(argus_core::collector::HelperProcess {
+                pid: u32::try_from(row.get("pid")?.as_u64()?).ok()?,
+                path: text("exe"),
+                io: text("io"),
+            })
         })
         .collect()
 }

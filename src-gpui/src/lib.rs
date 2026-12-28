@@ -27,6 +27,8 @@ mod diagnostics;
 #[cfg(not(windows))]
 #[path = "diagnostics_linux.rs"]
 mod diagnostics;
+#[cfg(target_os = "linux")]
+mod disk_health_linux;
 mod disk_reads;
 #[cfg(windows)]
 mod errors;

@@ -11,6 +11,8 @@ use arc_swap::ArcSwap;
 use serde::{Deserialize, Serialize};
 pub(super) mod chunks;
 mod identity;
+#[cfg(target_os = "linux")]
+mod instance_linux;
 mod program;
 mod series;
 pub(super) mod store;

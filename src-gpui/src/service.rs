@@ -305,9 +305,10 @@ pub mod taskmgr {
         pub subkeys: Vec<String>,
     }
 
-    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
     #[serde(tag = "kind", rename_all = "camelCase")]
     pub enum TaskmgrDetail {
+        #[default]
         Native,
         Revoked,
         NeedsService,
@@ -332,12 +333,6 @@ pub mod taskmgr {
         Text {
             message: String,
         },
-    }
-
-    impl Default for TaskmgrDetail {
-        fn default() -> Self {
-            Self::Native
-        }
     }
 
     #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -427,8 +422,4 @@ impl RuleRunner {
     }
 }
 
-/// A disk's details are read from its storage driver on Windows only; without
-/// one, the fields stay unknown.
-pub fn disk_details(_index: u32) -> argus_core::hardware::disk_details::DiskDetails {
-    argus_core::hardware::disk_details::DiskDetails::default()
-}
+pub use crate::disk_health_linux::details as disk_details;

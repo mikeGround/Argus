@@ -49,7 +49,11 @@ fn range_arguments() -> Vec<(&'static str, Value)> {
 const TOOLS: &[Tool] = &[
     Tool {
         name: "get_overview",
-        description: "Current state of this Windows computer as Argus measures it: CPU, memory, disks, network adapters, GPUs, NPUs, batteries, process counts, suspected handle or process leaks, and the time range of recorded history. Call it first: it also gives the computer's current local time, which the history tools take times in.",
+        description: if cfg!(windows) {
+            "Current state of this Windows computer as Argus measures it: CPU, memory, disks, network adapters, GPUs, NPUs, batteries, process counts, suspected handle or process leaks, and the time range of recorded history. Call it first: it also gives the computer's current local time, which the history tools take times in."
+        } else {
+            "Current state of this Linux computer as Argus measures it: CPU, memory, disks, network adapters, GPUs, NPUs, batteries, process counts, suspected file descriptor or process leaks, and the time range of recorded history. Call it first: it also gives the computer's current local time, which the history tools take times in."
+        },
         arguments: Vec::new,
         required: &[],
     },
@@ -77,7 +81,11 @@ const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "get_process",
-        description: "Details of one running process by its PID: path, publisher, version and digital signature, parent and children, titles of its taskbar windows, CPU, memory, disk, network, GPU and NPU use, threads, handles, and whether it is elevated, suspended or in efficiency mode. null means not known or not measured, as for a process that has just started.",
+        description: if cfg!(windows) {
+            "Details of one running process by its PID: path, publisher, version and digital signature, parent and children, titles of its taskbar windows, CPU, memory, disk, network, GPU and NPU use, threads, handles, and whether it is elevated, suspended or in efficiency mode. null means not known or not measured, as for a process that has just started."
+        } else {
+            "Details of one running process by its PID: path, parent and children, CPU, memory, disk, network, GPU and NPU use, threads, open file descriptors, and whether it is suspended. null means not known or not measured, as for a process that has just started."
+        },
         arguments: || {
             vec![(
                 "pid",
@@ -141,7 +149,11 @@ const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "get_process_history",
-        description: "How one process's CPU, memory, disk, network, GPU or NPU use changed over a recorded time range, for example whether its memory keeps growing. Takes the PID from list_processes or get_history_processes, also of a process that has ended. A PID that Windows used again gives one entry for each process.",
+        description: if cfg!(windows) {
+            "How one process's CPU, memory, disk, network, GPU or NPU use changed over a recorded time range, for example whether its memory keeps growing. Takes the PID from list_processes or get_history_processes, also of a process that has ended. A PID that Windows used again gives one entry for each process."
+        } else {
+            "How one process's CPU, memory, disk, network, GPU or NPU use changed over a recorded time range, for example whether its memory keeps growing. Takes the PID from list_processes or get_history_processes, also of a process that has ended. A PID that the system used again gives one entry for each process."
+        },
         arguments: || {
             let mut arguments = vec![
                 (
@@ -175,7 +187,11 @@ const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "list_services",
-        description: "Windows services with their state, start type and process ID.",
+        description: if cfg!(windows) {
+            "Windows services with their state, start type and process ID."
+        } else {
+            "systemd services, of the system and of the account (named `user/…`), with their state, start type and process ID."
+        },
         arguments: || {
             vec![
                 (

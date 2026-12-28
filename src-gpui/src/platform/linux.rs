@@ -14,6 +14,7 @@ use crate::{
 };
 
 static STOP_AFTER_INSTALLED: AtomicBool = AtomicBool::new(false);
+static SIGNALS_INSTALLED: AtomicBool = AtomicBool::new(false);
 /// The X11 window id of the main window, as the X server numbers it;
 /// 0 on Wayland (no X11 window) or before `attach_window` has run.
 static X_WINDOW: AtomicU32 = AtomicU32::new(0);
@@ -24,6 +25,7 @@ static TOPMOST: AtomicBool = AtomicBool::new(false);
 pub(crate) mod desktop;
 #[path = "file_picker_linux.rs"]
 pub(crate) mod file_picker;
+mod signals;
 pub(crate) mod x11;
 
 /// The main window's X11 number; 0 when there is none.
@@ -88,6 +90,10 @@ pub(crate) fn attach_window(host: &Host, options: &Options, window: &mut Window,
         false
     });
     install_stop_after(host, options);
+    if !SIGNALS_INSTALLED.swap(true, Ordering::Relaxed) {
+        let host = host.clone();
+        signals::on_end(move || crate::exit_now(&host));
+    }
     if !options.test
         && let Ok(dir) = host.path().app_config_dir()
     {

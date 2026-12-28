@@ -1168,7 +1168,9 @@ impl Desktop {
                 d.child(controls)
                     .child(div().w(px(1.)).h(px(20.)).mx_1().bg(p.stroke))
             })
-            .child(self.window_picker_button(cx))
+            .when(argus_view_logic::platform::WINDOW_PICKER, |bar| {
+                bar.child(self.window_picker_button(cx))
+            })
             .child(self.more_button(cx))
             .child(probe(0));
         let stretch = div()

@@ -37,6 +37,8 @@ pub mod meta;
 pub mod monitors;
 #[cfg(windows)]
 pub mod net_process;
+#[cfg(target_os = "linux")]
+pub(crate) mod netlink;
 #[cfg(windows)]
 mod nt;
 pub mod os_message;
