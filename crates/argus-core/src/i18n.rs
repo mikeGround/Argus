@@ -61,7 +61,7 @@ impl Locale {
     /// The catalog every other one is translated from, and the fallback for a
     /// missing key.
     pub const SOURCE: Locale = Locale::ZhCn;
-    pub const ALL: [Locale; 15] = [
+    pub const ALL: [Locale; 16] = [
         Self::ZhCn,
         Self::ZhTw,
         Self::EnUs,

@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use crate::actions;
 use crate::actions::{ActionError, CoreChange, CoreLimits, IoPriority, MemoryPriority, Priority};
 use crate::hardware::CpuInfo;
@@ -87,9 +87,12 @@ impl RuleActions {
     pub fn of(rule: &ProcessRule, cpu: Option<&CpuInfo>) -> Self {
         Self {
             priority: rule.priority,
-            efficiency: rule.efficiency,
+            // Efficiency mode and memory priorities are Windows' own.
+            efficiency: rule.efficiency.filter(|_| cfg!(not(target_os = "linux"))),
             io_priority: rule.io_priority.filter(|priority| priority.settable()),
-            memory_priority: rule.memory_priority,
+            memory_priority: rule
+                .memory_priority
+                .filter(|_| cfg!(not(target_os = "linux"))),
             cores: rule
                 .cores
                 .as_ref()
@@ -261,7 +264,7 @@ impl RuleEngine {
 /// Carries out everything a rule asks of a process, and returns the cores it
 /// is then kept to if the rule sets them. One thing refused does not keep the
 /// others from being done; the first refusal is what is told.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub fn apply_rule(
     rule: &RuleActions,
     pid: u32,
@@ -329,7 +332,7 @@ mod tests {
         ] {
             let mut engine = RuleEngine::default();
             let rule = ProcessRule {
-                efficiency: Some(true),
+                priority: Some(Priority::High),
                 ..rule(saved)
             };
             engine.set_rules(vec![rule], None);

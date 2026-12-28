@@ -11,6 +11,10 @@ use serde_json::{Value, json};
 
 use crate::explorer::RestartError;
 use crate::hotkey::HotkeyError;
+#[cfg(not(windows))]
+use crate::service as argus_service;
+#[cfg(not(windows))]
+use crate::service::ServiceStatus;
 use crate::settings::{
     DesktopMonitorPatch, GraphicsAdapter, HistoryOptionsPatch, Language, Settings, SettingsView,
     TaskbarMonitorPatch, Theme, ThresholdsPatch, TrayPatch, UpdateChannel, UpdateRoute,
@@ -32,10 +36,6 @@ use argus_core::startup::StartupItem;
 use argus_core::watch::{WatchAction, WatchView};
 #[cfg(windows)]
 use argus_service::ServiceStatus;
-#[cfg(not(windows))]
-use crate::service::ServiceStatus;
-#[cfg(not(windows))]
-use crate::service as argus_service;
 
 pub use core_request::{CoreEdit, CoreReply, CoreRequest};
 
@@ -779,7 +779,6 @@ pub enum AppCommand {
         portable_download: bool,
     },
     OpenSensorDriverPage,
-    OpenHelperApprovalSettings,
     OpenHomepage,
     OpenRepository,
     OpenDownloadPage,
@@ -1265,7 +1264,6 @@ impl AppCommand {
             Self::SetUpdateSettings { .. } => "set_update_settings",
             Self::OpenReleasePage { .. } => "open_release_page",
             Self::OpenSensorDriverPage => "open_sensor_driver_page",
-            Self::OpenHelperApprovalSettings => "open_helper_approval_settings",
             Self::OpenHomepage => "open_homepage",
             Self::OpenRepository => "open_repository",
             Self::OpenDownloadPage => "open_download_page",

@@ -15,4 +15,6 @@ pub(crate) fn page(_page: Page) {}
 
 pub(crate) fn monitors(_desktop: bool, _open: bool, _taskbar: bool) {}
 
+pub(crate) fn window(_state: crate::sampler::WindowState) {}
+
 pub(crate) fn finish() {}

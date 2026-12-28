@@ -356,14 +356,24 @@ mod tests {
                     choice: choice(&layout, &preset),
                 };
                 let limits = limits(&stored, cpu).unwrap();
+                let kept_to = if cfg!(windows) {
+                    &limits.sets
+                } else {
+                    &limits.affinity
+                };
                 assert_eq!(
-                    layout.numbers(&limits.sets),
+                    layout.numbers(kept_to),
                     preset.threads,
                     "processor {at}: {stored:?}"
                 );
                 // And the picker opened on it stores the same again.
                 let picker = Picker::new(layout.clone(), Some(limits));
-                assert_eq!(chosen(&picker, cpu), Some(stored));
+                let again = chosen(&picker, cpu).unwrap();
+                assert_eq!(again.choice, stored.choice);
+                assert_eq!(
+                    again.affinity,
+                    cfg!(not(windows)) && again.choice != CoreChoice::All
+                );
             }
         }
         let larger = &processors()[3];

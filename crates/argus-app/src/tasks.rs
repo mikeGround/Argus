@@ -4,136 +4,21 @@
 mod command_line;
 #[cfg(windows)]
 mod credentials;
+#[cfg(target_os = "linux")]
+mod linux;
 mod options;
 mod tokens;
 #[cfg(windows)]
 mod uac_pipe;
 
 pub use argus_core::command_line::quote;
+#[cfg(target_os = "linux")]
+pub use linux::{launch_with, open};
 pub use options::{SecretString, TaskIdentity, TaskOptions, requires_danger_warning};
+use serde::{Deserialize, Serialize};
 pub use tokens::wide;
 #[cfg(windows)]
 pub use uac_pipe::launch_with;
-/// Splits a command tail into argv tokens with POSIX quoting: single
-/// quotes are literal, double quotes and backslash escapes group
-/// words. No shell expansions ever happen (this is not a shell).
-#[cfg(unix)]
-fn tokenize_tail(tail: &str) -> Result<Vec<String>, TaskError> {
-    let mut out: Vec<String> = Vec::new();
-    let mut current = String::new();
-    let mut started = false;
-    let mut chars = tail.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '\\' => {
-                started = true;
-                match chars.next() {
-                    Some(next) => current.push(next),
-                    None => current.push('\\'),
-                }
-            }
-            '\'' => {
-                started = true;
-                let mut closed = false;
-                for inner in chars.by_ref() {
-                    if inner == '\'' {
-                        closed = true;
-                        break;
-                    }
-                    current.push(inner);
-                }
-                if !closed {
-                    return Err(TaskError::code("quote", 87));
-                }
-            }
-            '"' => {
-                started = true;
-                let mut closed = false;
-                while let Some(inner) = chars.next() {
-                    match inner {
-                        '"' => {
-                            closed = true;
-                            break;
-                        }
-                        '\\' => match chars.next() {
-                            Some(next @ ('"' | '\\')) => current.push(next),
-                            Some(next) => {
-                                current.push('\\');
-                                current.push(next);
-                            }
-                            None => current.push('\\'),
-                        },
-                        _ => current.push(inner),
-                    }
-                }
-                if !closed {
-                    return Err(TaskError::code("quote", 87));
-                }
-            }
-            c if c.is_whitespace() => {
-                if started {
-                    out.push(std::mem::take(&mut current));
-                    started = false;
-                }
-            }
-            _ => {
-                started = true;
-                current.push(c);
-            }
-        }
-    }
-    if started {
-        out.push(current);
-    }
-    Ok(out)
-}
-
-/// Unix launch: parse with the shared command splitter, then spawn
-/// the program directly (no shell). The child is not waited for and
-/// does not inherit this process's standard streams.
-#[cfg(unix)]
-fn spawn_command(command: &str) -> Result<(), TaskError> {
-    let (program, tail) = split_command(command, |path| {
-        std::fs::metadata(path).ok().map(|meta| {
-            if meta.is_file() {
-                Existing::File
-            } else {
-                Existing::Other
-            }
-        })
-    })?;
-    let args = tokenize_tail(tail)?;
-    std::process::Command::new(program)
-        .args(&args)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .map(|_| ())
-        .map_err(|error| {
-            TaskError::code(
-                "spawn",
-                error.raw_os_error().unwrap_or(50).max(0) as u32,
-            )
-        })
-}
-
-/// Unix run-task: only the standard identity can be honored. Any
-/// other identity (and "all privileges") is refused with the
-/// not-supported code rather than silently launched as this user.
-#[cfg(unix)]
-pub fn launch_with(_owner: usize, options: TaskOptions) -> Result<(), TaskError> {
-    if options.effective_identity() != TaskIdentity::Standard {
-        return Err(TaskError::code("unsupported identity", 50));
-    }
-    spawn_command(&options.command)
-}
-
-#[cfg(not(any(windows, unix)))]
-pub fn launch_with(_owner: usize, _options: TaskOptions) -> Result<(), TaskError> {
-    Err(TaskError::code("unsupported", 50))
-}
-use serde::{Deserialize, Serialize};
 
 #[cfg(any(windows, target_os = "linux", test))]
 const MAX_COMMAND: usize = 8192;
@@ -173,6 +58,19 @@ impl Default for TaskError {
     }
 }
 
+#[cfg(target_os = "linux")]
+impl From<TaskError> for std::io::Error {
+    fn from(error: TaskError) -> Self {
+        match error.kind {
+            _ if error.code != 0 && error.kind != ErrorKind::NoAssociation => {
+                Self::from_raw_os_error(error.code as i32)
+            }
+            ErrorKind::Invalid => std::io::ErrorKind::InvalidInput.into(),
+            _ => std::io::ErrorKind::Unsupported.into(),
+        }
+    }
+}
+
 impl TaskError {
     pub(crate) fn code(stage: &'static str, code: u32) -> Self {
         let kind = match code {
@@ -198,11 +96,11 @@ fn valid(command: &str) -> bool {
 
 #[cfg(any(windows, target_os = "linux", test))]
 #[derive(PartialEq)]
-#[allow(dead_code)]
 enum Existing {
     File,
     Other,
     /// Refused to this account, there or not: another identity may open it.
+    #[cfg(windows)]
     Denied,
 }
 
@@ -256,23 +154,6 @@ fn split_command(
         return Err(TaskError::code("unresolved program path", 2));
     }
     Ok((file, command[end..].trim_start()))
-}
-
-
-#[cfg(not(windows))]
-pub fn launch_installed(_command: String) -> Result<(), TaskError> {
-    Err(TaskError::code("unsupported", 50))
-}
-
-
-#[cfg(not(windows))]
-pub fn launch(_owner: usize, _command: String, _elevated: bool) -> Result<(), TaskError> {
-    Err(TaskError::code("unsupported", 50))
-}
-
-#[cfg(not(windows))]
-pub fn run_mode() -> Option<i32> {
-    None
 }
 
 #[cfg(windows)]
@@ -1009,7 +890,6 @@ mod tests {
             assert!(split_command(bad, |_| None).is_err());
         }
     }
-
 
     #[cfg(windows)]
     #[test]

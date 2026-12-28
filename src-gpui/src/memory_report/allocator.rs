@@ -29,6 +29,7 @@ pub struct CountingAllocator {
     peak: AtomicUsize,
 }
 
+#[cfg(any(windows, test))]
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct Live {
     pub bytes: usize,
@@ -36,6 +37,7 @@ pub(super) struct Live {
     pub peak: usize,
 }
 
+#[cfg(any(windows, test))]
 pub(super) fn live() -> Option<Live> {
     REGISTERED.get().map(|allocator| allocator.snapshot())
 }
@@ -105,6 +107,7 @@ impl CountingAllocator {
         }
     }
 
+    #[cfg(any(windows, test))]
     pub(super) fn snapshot(&self) -> Live {
         let mut bytes = self.flushed.load(Relaxed);
         let mut blocks = 0isize;

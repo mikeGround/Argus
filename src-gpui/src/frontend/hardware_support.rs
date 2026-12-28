@@ -243,7 +243,7 @@ impl Desktop {
         self.held
             .privilege
             .get()
-            .filter(|service| service.state == argus_service::ServiceState::Running)
+            .filter(|service| service.state == crate::service::ServiceState::Running)
             .and_then(|service| service.version.as_deref())
     }
 

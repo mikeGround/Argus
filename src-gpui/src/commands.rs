@@ -13,9 +13,9 @@ use crate::native_runtime::Host;
 use crate::settings::{Settings, TaskbarMonitor, Theme};
 
 use argus_app::commands as app_commands;
-use argus_app::ports::{PrivilegeRouter, PrivilegedOperation, PrivilegedRoute, ShellPort};
 #[cfg(windows)]
 use argus_app::ports::PrivilegedReply;
+use argus_app::ports::{PrivilegeRouter, PrivilegedOperation, PrivilegedRoute, ShellPort};
 use argus_core::actions::ActionError;
 use argus_core::handles::HandleReport;
 use argus_core::{os_message, tr};
@@ -108,12 +108,17 @@ impl ShellPort for HostShellPort<'_> {
         let pick = if folder { Pick::Folder } else { Pick::File };
         // Owned as the interface's other dialogs are, so that it stays
         // above the main window.
-        let main = self
-            .0
-            .and_then(Host::hwnd)
-            .map_or(0, |hwnd| hwnd.0 as isize);
-        show(dialog, main, argus_core::privilege::is_elevated(), pick)
-            .map(|p| p.to_string_lossy().into_owned())
+        #[cfg(windows)]
+        let (main, elevated) = (
+            self.0
+                .and_then(Host::hwnd)
+                .map_or(0, |hwnd| hwnd.0 as isize),
+            argus_core::privilege::is_elevated(),
+        );
+        // The portal's dialog places itself.
+        #[cfg(not(windows))]
+        let (main, elevated) = (0, false);
+        show(dialog, main, elevated, pick).map(|p| p.to_string_lossy().into_owned())
     }
 
     fn apply_language(&self) {
@@ -155,7 +160,7 @@ impl ShellPort for HostShellPort<'_> {
         gpui_kit::gpui::windows_system_pointer_ignored()
     }
 
-    /// The system's pointer is not ignored on macOS.
+    /// Test instances are driven by their controls and the pointer alike.
     #[cfg(not(windows))]
     fn windows_system_pointer_ignored(&self) -> bool {
         false
@@ -305,12 +310,12 @@ impl PrivilegeRouter for ServicePrivilegeRouter {
     }
 }
 
-/// There is no privileged service on macOS: every privileged route is absent
-/// and every kernel-sensor request is refused.
+/// The helper is asked where the operation is carried out (`actions::linux`),
+/// so nothing is routed here, and there is no kernel driver to ready.
 #[cfg(not(windows))]
 impl PrivilegeRouter for ServicePrivilegeRouter {
-    fn is_own_service(&self, _name: &str) -> bool {
-        false
+    fn is_own_service(&self, name: &str) -> bool {
+        crate::service::is_own_service(name)
     }
 
     fn validate_operation(&self, _op: &PrivilegedOperation) -> Result<(), ActionError> {
@@ -344,6 +349,9 @@ impl PrivilegeRouter for ServicePrivilegeRouter {
 
 fn open_folder(dir: &std::path::Path) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| os_message::io_error(&e))?;
+    #[cfg(not(windows))]
+    return argus_app::tasks::open(dir).map_err(|e| os_message::io_error(&e.into()));
+    #[cfg(windows)]
     {
         let explorer =
             argus_app::explorer::system_explorer().map_err(|_| tr!("host.fileMissing"))?;
@@ -353,9 +361,8 @@ fn open_folder(dir: &std::path::Path) -> Result<(), String> {
             quote(&explorer),
             quote(dir.to_str().ok_or_else(|| tr!("host.fileMissing"))?)
         );
-        argus_app::tasks::launch(0, command, false).map_err(|e| {
-            os_message::io_error(&std::io::Error::from_raw_os_error(e.code as i32))
-        })
+        argus_app::tasks::launch(0, command, false)
+            .map_err(|e| os_message::io_error(&std::io::Error::from_raw_os_error(e.code as i32)))
     }
 }
 
@@ -381,10 +388,10 @@ pub fn pick_path(app: &Host, folder: bool, task: Option<bool>) -> Option<String>
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(not(windows))]
-    use crate::service as argus_service;
     use crate::app_command::{AppCommand, AppReply, HostActionError};
     use crate::native_runtime::Host;
+    #[cfg(not(windows))]
+    use crate::service as argus_service;
     use crate::settings::SettingsView;
     use crate::{AppState, updater};
     use argus_core::history as core_history;
@@ -834,7 +841,7 @@ mod tests {
                 app_commands::website_page("https://argustask.com", *locale, "/download/")
             })
             .collect::<std::collections::HashSet<_>>();
-        assert_eq!(pages.len(), Locale::ALL.len() - 4);
+        assert_eq!(pages.len(), Locale::ALL.len() - 5);
         assert_eq!(
             app_commands::website_page("https://argustask.com", Locale::KoKr, "/download/"),
             "https://argustask.com/ko/download/"

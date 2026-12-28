@@ -672,8 +672,7 @@ impl Desktop {
                 code = format!("0x{code:08X}")
             );
         }
-        // Recovering by running the shell's executable is a Windows path.
-        let actions: Vec<(String, Handler)> = if shell_missing && !cfg!(target_os = "macos") {
+        let actions: Vec<(String, Handler)> = if shell_missing {
             vec![(
                 label("tasks.explorer.recover"),
                 Rc::new(

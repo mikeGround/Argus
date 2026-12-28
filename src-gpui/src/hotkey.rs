@@ -19,9 +19,6 @@ mod input;
 #[cfg(windows)]
 pub(crate) use input::install_key_context;
 
-#[cfg(not(windows))]
-pub(crate) fn install_key_context(_handle: isize) {}
-
 #[cfg(windows)]
 pub(crate) fn recording_key(down: bool) -> Option<(&'static str, [bool; 4])> {
     let event = input::current(down)?;
@@ -29,7 +26,7 @@ pub(crate) fn recording_key(down: bool) -> Option<(&'static str, [bool; 4])> {
     Some((&key.code, [event.ctrl, event.alt, event.shift, event.win]))
 }
 
-/// Recording a key from the keyboard is a Windows hook; here nothing records.
+/// The window's own key events are enough on Linux.
 #[cfg(not(windows))]
 pub(crate) fn recording_key(_down: bool) -> Option<(&'static str, [bool; 4])> {
     None
@@ -125,10 +122,15 @@ pub(crate) fn character_key(text: &str) -> Option<(String, bool)> {
     Some((code, shifted))
 }
 
-/// Reading a layout's character is a Windows keyboard-layout call.
 #[cfg(not(windows))]
-pub(crate) fn character_key(_text: &str) -> Option<(String, bool)> {
-    None
+pub(crate) fn character_key(text: &str) -> Option<(String, bool)> {
+    let mut chars = text.chars();
+    let (character, None) = (chars.next()?, chars.next()) else {
+        return None;
+    };
+    let offered = TABLE.keys.iter().map(|key| key.code.as_str());
+    let (code, shifted) = crate::shell::typing(character, offered)?;
+    Some((code.to_owned(), shifted))
 }
 
 #[cfg(windows)]
@@ -156,10 +158,13 @@ pub(crate) fn character_label(code: &str) -> Option<String> {
     mapped_label(unsafe { MapVirtualKeyW(key.vk as u32, MAPVK_VK_TO_CHAR) })
 }
 
-/// Naming a key's printed glyph is a Windows layout call.
 #[cfg(not(windows))]
-pub(crate) fn character_label(_code: &str) -> Option<String> {
-    None
+pub(crate) fn character_label(code: &str) -> Option<String> {
+    let key = TABLE.keys.iter().find(|key| key.code == code)?;
+    if !matches!(key.group.as_str(), "letter" | "digit" | "symbol") {
+        return None;
+    }
+    crate::shell::printed(code).map(String::from)
 }
 
 #[cfg(windows)]
@@ -198,6 +203,7 @@ impl Accelerator {
     }
 
     /// The virtual key RegisterHotKey takes.
+    #[cfg(windows)]
     pub(crate) fn virtual_key(&self) -> u16 {
         self.key().vk
     }
@@ -569,455 +575,6 @@ impl Hotkey {
 /// The hotkey's state as `Host` holds it.
 #[derive(Default)]
 pub struct HotkeyState(pub(crate) Mutex<Hotkey>);
-
-
-
-/// X11 hotkey registration on Linux: `XGrabKey` on the root window
-/// with a dedicated event thread, mirroring the Carbon module's
-/// staged-change flow (the `shell::hotkey` registrar names these
-/// entry points `register_carbon`/`unregister_carbon` on every
-/// non-Windows platform; here they are the X11 ones).
-///
-/// ponytail: only X11 is covered; on Wayland (or without `DISPLAY`)
-/// `XOpenDisplay` fails and registration is refused honestly with
-/// `Os(22)` (EINVAL, the param-error analogue). Lock/NumLock states
-/// are grabbed as variants and masked out of the reported state. Key
-/// repeats while held are suppressed by the down flag; the 350 ms
-/// debounce in `accept_press` is a backstop. The callback toggles
-/// through `shell::toggle_main` (real on X11 via EWMH, see
-/// `shell_linux`) when a host was noted.
-/// Upgrade: a Wayland portal (`org.freedesktop.portal.GlobalShortcuts`)
-/// or `libxkbcommon` keymap handling for layout-specific keysyms.
-#[cfg(all(not(windows), target_os = "linux"))]
-mod x11 {
-    use std::collections::HashMap;
-    use std::ffi::{CString, c_char, c_int, c_uchar, c_uint, c_void};
-    use std::sync::{
-        LazyLock, Mutex, Once, OnceLock,
-        atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering},
-    };
-    use std::time::{Duration, Instant};
-
-    use super::{ALT, Accelerator, CTRL, RegisterError, SHIFT, WIN};
-    use crate::native_runtime::Host;
-
-    const KEY_PRESS: c_int = 2;
-    const KEY_RELEASE: c_int = 3;
-    const SHIFT_MASK: c_uint = 1 << 0;
-    const LOCK_MASK: c_uint = 1 << 1;
-    const CONTROL_MASK: c_uint = 1 << 2;
-    const MOD1_MASK: c_uint = 1 << 3;
-    const MOD2_MASK: c_uint = 1 << 4;
-    const MOD4_MASK: c_uint = 1 << 6;
-    /// `GrabModeAsync`.
-    const GRAB_MODE_ASYNC: c_int = 1;
-    /// `BadAccess`: another client already grabs this combination.
-    const BAD_ACCESS: i32 = 10;
-    /// EINVAL, the param-error analogue for "no X11 display / bad key".
-    const PARAM_ERR: u32 = 22;
-    const DEBOUNCE: Duration = Duration::from_millis(350);
-
-    type Display = c_void;
-    type Window = std::ffi::c_ulong;
-    type ErrorHandler = unsafe extern "C" fn(*mut Display, *mut XErrorEvent) -> c_int;
-
-    #[repr(C)]
-    struct XErrorEvent {
-        type_: c_int,
-        serial: std::ffi::c_ulong,
-        error_code: c_uchar,
-        request_code: c_uchar,
-        minor_code: c_uchar,
-        resource_id: Window,
-    }
-
-    #[repr(C)]
-    struct XKeyEvent {
-        type_: c_int,
-        serial: std::ffi::c_ulong,
-        send_event: c_int,
-        display: *mut Display,
-        window: Window,
-        root: Window,
-        subwindow: Window,
-        time: std::ffi::c_ulong,
-        x: c_int,
-        y: c_int,
-        x_root: c_int,
-        y_root: c_int,
-        state: c_uint,
-        keycode: c_uint,
-        same_screen: c_int,
-    }
-
-    /// `XEvent` is a 192-byte union; only the leading type and the
-    /// `XKeyEvent` view of a key event are read here.
-    #[repr(C, align(8))]
-    struct XEvent {
-        data: [u64; 24],
-    }
-
-    impl XEvent {
-        fn type_(&self) -> c_int {
-            self.data[0] as u32 as c_int
-        }
-
-        fn as_key(&self) -> &XKeyEvent {
-            // SAFETY: the caller checked `type_` is a key event, whose
-            // union member is `XKeyEvent`; the buffer is 192 bytes.
-            unsafe { &*(&raw const self.data as *const u8).cast::<XKeyEvent>() }
-        }
-    }
-
-    #[link(name = "X11")]
-    unsafe extern "C" {
-        fn XOpenDisplay(display_name: *const c_char) -> *mut Display;
-        fn XDefaultRootWindow(display: *mut Display) -> Window;
-        fn XKeysymToKeycode(display: *mut Display, keysym: std::ffi::c_ulong) -> c_uchar;
-        fn XStringToKeysym(name: *const c_char) -> std::ffi::c_ulong;
-        fn XGrabKey(
-            display: *mut Display,
-            keycode: c_int,
-            modifiers: c_uint,
-            grab_window: Window,
-            owner_events: c_int,
-            pointer_mode: c_int,
-            keyboard_mode: c_int,
-        );
-        fn XUngrabKey(
-            display: *mut Display,
-            keycode: c_int,
-            modifiers: c_uint,
-            grab_window: Window,
-        ) -> c_int;
-        fn XNextEvent(display: *mut Display, event_out: *mut XEvent) -> c_int;
-        fn XSync(display: *mut Display, discard: c_int) -> c_int;
-        fn XInitThreads() -> c_int;
-        fn XSetErrorHandler(handler: ErrorHandler) -> ErrorHandler;
-    }
-
-    static HOST: OnceLock<Host> = OnceLock::new();
-    /// Our display connection as `usize` (0 = none). Read lock-free by
-    /// the error handler, which runs under Xlib's own locks.
-    static DISPLAY_PTR: AtomicUsize = AtomicUsize::new(0);
-    static OPEN_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
-    static EVENT_THREAD: Once = Once::new();
-    static PREV_ERROR_HANDLER: OnceLock<usize> = OnceLock::new();
-    static LAST_ERROR: AtomicI32 = AtomicI32::new(0);
-    static GRABS: LazyLock<Mutex<HashMap<u32, (c_uchar, c_uint)>>> =
-        LazyLock::new(|| Mutex::new(HashMap::new()));
-    static HOTKEY_DOWN: AtomicBool = AtomicBool::new(false);
-    static LAST_FIRE: Mutex<Option<Instant>> = Mutex::new(None);
-
-    pub(crate) fn note_host(host: Host) {
-        let _ = HOST.set(host);
-    }
-
-    /// X error handler for grab failures (`BadAccess` when another
-    /// client holds the combination): record it and swallow it, so
-    /// Xlib's default exit-on-error never runs for our grabs. Errors
-    /// on other displays chain to the handler installed before ours.
-    unsafe extern "C" fn on_error(display: *mut Display, event: *mut XErrorEvent) -> c_int {
-        if display as usize == DISPLAY_PTR.load(Ordering::Relaxed) {
-            // SAFETY: Xlib passes a valid `XErrorEvent`.
-            LAST_ERROR.store(i32::from(unsafe { (*event).error_code }), Ordering::Relaxed);
-            return 0;
-        }
-        if let Some(previous) = PREV_ERROR_HANDLER.get().copied()
-            && previous != 0
-        {
-            // SAFETY: the stored value is the previous handler's address.
-            let handler: ErrorHandler = unsafe { std::mem::transmute(previous) };
-            return unsafe { handler(display, event) };
-        }
-        0
-    }
-
-    fn display() -> Option<*mut Display> {
-        let ptr = DISPLAY_PTR.load(Ordering::Relaxed);
-        (ptr != 0).then(|| ptr as *mut Display)
-    }
-
-    fn open_display() -> Result<*mut Display, RegisterError> {
-        if let Some(display) = display() {
-            return Ok(display);
-        }
-        let _open = OPEN_LOCK.lock().unwrap();
-        if let Some(display) = display() {
-            return Ok(display);
-        }
-        unsafe {
-            XInitThreads();
-            let display = XOpenDisplay(std::ptr::null());
-            if display.is_null() {
-                return Err(RegisterError::Os(PARAM_ERR));
-            }
-            DISPLAY_PTR.store(display as usize, Ordering::Relaxed);
-            let previous = XSetErrorHandler(on_error);
-            let _ = PREV_ERROR_HANDLER.set(std::mem::transmute::<ErrorHandler, usize>(previous));
-            Ok(display)
-        }
-    }
-
-    fn accept_press() -> bool {
-        let now = Instant::now();
-        let mut last = LAST_FIRE.lock().unwrap();
-        if let Some(accepted) = *last
-            && now.duration_since(accepted) < DEBOUNCE
-        {
-            return false;
-        }
-        *last = Some(now);
-        true
-    }
-
-    fn toggle() {
-        match HOST.get() {
-            Some(host) => crate::shell::toggle_main(host),
-            None => log::warn!("hotkey pressed with no host noted; ignoring"),
-        }
-    }
-
-    fn ensure_event_thread(display: *mut Display) {
-        // The display pointer crosses threads as an address (`usize`
-        // is `Send`); the connection itself is only used through
-        // Xlib's thread-safe entry points after `XInitThreads`.
-        let display_addr = display as usize;
-        EVENT_THREAD.call_once(move || {
-            std::thread::Builder::new()
-                .name("argus-hotkey-x11".into())
-                .spawn(move || {
-                    let display = display_addr as *mut Display;
-                    loop {
-                        let mut event = XEvent { data: [0; 24] };
-                        // SAFETY: `display` stays open for the process life.
-                        let status = unsafe { XNextEvent(display, &mut event) };
-                        if status != 0 {
-                            continue;
-                        }
-                        match event.type_() {
-                            KEY_PRESS => {
-                                let key = event.as_key();
-                                let normalized = key.state & !(LOCK_MASK | MOD2_MASK);
-                                let matched = GRABS
-                                    .lock()
-                                    .unwrap()
-                                    .values()
-                                    .any(|(keycode, mods)| {
-                                        u32::from(*keycode) == key.keycode && *mods == normalized
-                                    });
-                                if !matched || HOTKEY_DOWN.swap(true, Ordering::Relaxed) {
-                                    continue;
-                                }
-                                if accept_press() {
-                                    toggle();
-                                }
-                            }
-                            KEY_RELEASE => {
-                                HOTKEY_DOWN.store(false, Ordering::Relaxed);
-                            }
-                            _ => {}
-                        }
-                    }
-                })
-                .expect("spawn hotkey event thread");
-        });
-    }
-
-    /// The X keysym name for a stored accelerator key code (the last
-    /// `+` token of the canonical form, e.g. `KeyA`, `ArrowUp`).
-    fn keysym_name(code: &str) -> String {
-        match code {
-            "Escape" => "Escape".into(),
-            "Enter" => "Return".into(),
-            "Space" => "space".into(),
-            "Tab" => "Tab".into(),
-            "Backspace" => "BackSpace".into(),
-            "Delete" => "Delete".into(),
-            "Insert" => "Insert".into(),
-            "Home" => "Home".into(),
-            "End" => "End".into(),
-            "PageUp" => "Prior".into(),
-            "PageDown" => "Next".into(),
-            "ArrowUp" => "Up".into(),
-            "ArrowDown" => "Down".into(),
-            "ArrowLeft" => "Left".into(),
-            "ArrowRight" => "Right".into(),
-            "CapsLock" => "Caps_Lock".into(),
-            "ScrollLock" => "Scroll_Lock".into(),
-            "NumLock" => "Num_Lock".into(),
-            "Pause" => "Pause".into(),
-            "PrintScreen" => "Print".into(),
-            "ContextMenu" => "Menu".into(),
-            "Semicolon" => "semicolon".into(),
-            "Equal" => "equal".into(),
-            "Comma" => "comma".into(),
-            "Minus" => "minus".into(),
-            "Period" => "period".into(),
-            "Slash" => "slash".into(),
-            "Backquote" => "grave".into(),
-            "BracketLeft" => "bracketleft".into(),
-            "BracketRight" => "bracketright".into(),
-            "Backslash" | "IntlBackslash" => "backslash".into(),
-            "Quote" => "apostrophe".into(),
-            "NumpadAdd" => "KP_Add".into(),
-            "NumpadSubtract" => "KP_Subtract".into(),
-            "NumpadMultiply" => "KP_Multiply".into(),
-            "NumpadDivide" => "KP_Divide".into(),
-            "NumpadDecimal" => "KP_Decimal".into(),
-            "NumpadEnter" => "KP_Enter".into(),
-            other if other.starts_with("Key") && other.len() == 4 => {
-                other[3..].to_ascii_lowercase()
-            }
-            other if other.starts_with("Digit") && other.len() == 6 => other[5..].to_owned(),
-            other if other.starts_with("Numpad") && other.len() == 7 => {
-                format!("KP_{}", &other[6..])
-            }
-            other if other.len() > 1
-                && other.starts_with('F')
-                && other[1..].bytes().all(|b| b.is_ascii_digit()) =>
-            {
-                other.to_owned()
-            }
-            other => other.to_owned(),
-        }
-    }
-
-    fn keysym_for(a: &Accelerator) -> Option<std::ffi::c_ulong> {
-        let canonical = a.canonical();
-        let code = canonical.rsplit('+').next()?;
-        let name = CString::new(keysym_name(code)).ok()?;
-        let keysym = unsafe { XStringToKeysym(name.as_ptr()) };
-        (keysym != 0).then_some(keysym)
-    }
-
-    fn modifiers_for(a: &Accelerator) -> c_uint {
-        let mut modifiers = 0;
-        if a.modifiers() & CTRL != 0 {
-            modifiers |= CONTROL_MASK;
-        }
-        if a.modifiers() & ALT != 0 {
-            modifiers |= MOD1_MASK;
-        }
-        if a.modifiers() & SHIFT != 0 {
-            modifiers |= SHIFT_MASK;
-        }
-        if a.modifiers() & WIN != 0 {
-            modifiers |= MOD4_MASK;
-        }
-        modifiers
-    }
-
-    fn grab_variants(display: *mut Display, keycode: c_uchar, modifiers: c_uint) {
-        let root = unsafe { XDefaultRootWindow(display) };
-        // Lock/NumLock variants, so the grab fires whatever those
-        // states are; the event state is masked the same way.
-        for extra in [0, LOCK_MASK, MOD2_MASK, LOCK_MASK | MOD2_MASK] {
-            unsafe {
-                XGrabKey(
-                    display,
-                    c_int::from(keycode),
-                    modifiers | extra,
-                    root,
-                    0,
-                    GRAB_MODE_ASYNC,
-                    GRAB_MODE_ASYNC,
-                );
-            }
-        }
-        unsafe { XSync(display, 0) };
-    }
-
-    fn ungrab_variants(display: *mut Display, keycode: c_uchar, modifiers: c_uint) {
-        let root = unsafe { XDefaultRootWindow(display) };
-        for extra in [0, LOCK_MASK, MOD2_MASK, LOCK_MASK | MOD2_MASK] {
-            unsafe {
-                XUngrabKey(display, c_int::from(keycode), modifiers | extra, root);
-            }
-        }
-        unsafe { XSync(display, 0) };
-    }
-
-    pub(crate) fn register(a: &Accelerator) -> Result<(), RegisterError> {
-        let id = a.id() as u32;
-        if GRABS.lock().unwrap().contains_key(&id) {
-            return Err(RegisterError::Taken);
-        }
-        let Some(keysym) = keysym_for(a) else {
-            log::warn!("hotkey key has no X keysym name");
-            return Err(RegisterError::Os(PARAM_ERR));
-        };
-        let display = open_display()?;
-        let keycode = unsafe { XKeysymToKeycode(display, keysym) };
-        if keycode == 0 {
-            log::warn!("hotkey keysym has no keycode on this keymap");
-            return Err(RegisterError::Os(PARAM_ERR));
-        }
-        let modifiers = modifiers_for(a);
-        LAST_ERROR.store(0, Ordering::Relaxed);
-        grab_variants(display, keycode, modifiers);
-        let error = LAST_ERROR.load(Ordering::Relaxed);
-        if error != 0 {
-            ungrab_variants(display, keycode, modifiers);
-            if error == BAD_ACCESS {
-                return Err(RegisterError::Taken);
-            }
-            log::warn!("hotkey grab failed: x11 error {error}");
-            return Err(RegisterError::Os(error as u32));
-        }
-        GRABS.lock().unwrap().insert(id, (keycode, modifiers));
-        ensure_event_thread(display);
-        Ok(())
-    }
-
-    pub(crate) fn unregister(a: &Accelerator) {
-        HOTKEY_DOWN.store(false, Ordering::Relaxed);
-        let removed = GRABS.lock().unwrap().remove(&(a.id() as u32));
-        if let Some((keycode, modifiers)) = removed
-            && let Some(display) = display()
-        {
-            ungrab_variants(display, keycode, modifiers);
-        }
-    }
-
-    #[cfg(test)]
-    mod tests {
-        use super::keysym_name;
-
-        #[test]
-        fn keysym_names_match_the_x11_names() {
-            for (code, name) in [
-                ("KeyA", "a"),
-                ("Digit5", "5"),
-                ("Escape", "Escape"),
-                ("Enter", "Return"),
-                ("ArrowUp", "Up"),
-                ("PageDown", "Next"),
-                ("F12", "F12"),
-                ("Numpad3", "KP_3"),
-                ("Backquote", "grave"),
-            ] {
-                assert_eq!(keysym_name(code), name, "{code}");
-            }
-        }
-    }
-}
-
-#[cfg(all(not(windows), target_os = "linux"))]
-pub(crate) use x11::{note_host as note_hotkey_host, register as register_carbon, unregister as unregister_carbon};
-
-/// Outside macOS and Linux there is no registration; the settings page
-/// still validates the combination and reports the failure.
-#[cfg(all(not(windows), not(target_os = "linux")))]
-pub(crate) fn note_hotkey_host(_host: crate::native_runtime::Host) {}
-
-#[cfg(all(not(windows), not(target_os = "linux")))]
-pub(crate) fn register_carbon(_a: &Accelerator) -> Result<(), RegisterError> {
-    Err(RegisterError::Os(0))
-}
-
-#[cfg(all(not(windows), not(target_os = "linux")))]
-pub(crate) fn unregister_carbon(_a: &Accelerator) {}
 
 #[cfg(test)]
 mod tests {

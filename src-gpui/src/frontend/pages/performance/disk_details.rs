@@ -299,7 +299,7 @@ impl Desktop {
                 None,
                 read_at.take(),
                 false,
-                body,
+                self.disk_note(message, status),
             ));
         }
         cards.push(self.disk_device(details, index, width, window, cx));

@@ -1,4 +1,6 @@
 //! Application services and local notifications, independent of a browser runtime.
+#[cfg(all(test, not(windows)))]
+use crate::service as argus_service;
 use crate::{
     AppState, HistoryDir, Latest,
     hotkey::HotkeyState,
@@ -14,19 +16,18 @@ use std::{
         atomic::{AtomicI32, AtomicIsize, Ordering},
     },
 };
-#[cfg(all(test, not(windows)))]
-use crate::service as argus_service;
 #[cfg(windows)]
 use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
 
 /// The native handle the interface passes back to platform code. Windows uses
-/// the window's `HWND`; macOS/Linux have no integer handle here, so the
-/// bound main window is marked with a placeholder.
+/// the window's `HWND`; elsewhere a placeholder marks that the main window
+/// is there.
 #[cfg(not(windows))]
 pub(crate) const BOUND_WINDOW: isize = 1;
 
 pub type Result<T> = anyhow::Result<T>;
 pub use argus_app::channel::Channel;
+#[cfg(windows)]
 pub use url::Url;
 pub struct Config {
     pub identifier: String,
@@ -437,9 +438,7 @@ impl HostServices {
     pub fn bind_window(&self, hwnd: HWND) {
         self.0.hwnd.store(hwnd.0 as isize, Ordering::Release);
     }
-    /// Records that the main window exists. macOS has no integer window
-    /// handle to keep; the marker only tells `get_window("main")` the window
-    /// is there.
+    /// Records that the main window exists, for `get_window("main")`.
     #[cfg(not(windows))]
     pub fn bind_window(&self) {
         self.0.hwnd.store(BOUND_WINDOW, Ordering::Release);
@@ -625,11 +624,8 @@ mod tests {
             r"D:\work\target\test-profiles",
         );
         #[cfg(target_os = "linux")]
-        let (base, app_data, root_dir) = (
-            "config",
-            "/home/a/.config",
-            "/work/target/test-profiles",
-        );
+        let (base, app_data, root_dir) =
+            ("config", "/home/a/.config", "/work/target/test-profiles");
         assert_eq!(
             test.directory_in(base, lookup(app_data, Some(root_dir)))
                 .unwrap(),
@@ -646,6 +642,9 @@ mod tests {
                 PathBuf::from(app_data).join(&test.id)
             );
         }
-        assert!(test.directory_in("LOCALAPPDATA", lookup(app_data, None)).is_err());
+        assert!(
+            test.directory_in("LOCALAPPDATA", lookup(app_data, None))
+                .is_err()
+        );
     }
 }

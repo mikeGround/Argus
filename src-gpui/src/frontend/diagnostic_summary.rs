@@ -311,11 +311,11 @@ fn summary(held: &Held, snapshot: Option<&argus_core::Snapshot>, view: &ViewStat
 mod tests {
     use super::{ViewState, clean, dimension, summary, switch, unknown};
     use crate::frontend::held::{Heard, Held};
+    #[cfg(not(windows))]
+    use crate::service as argus_service;
     use crate::settings::SettingsView;
     use argus_app::commands::AppInfo;
     use argus_app::config::BuildKind;
-    #[cfg(not(windows))]
-    use crate::service as argus_service;
     use argus_service::taskmgr::{TaskmgrDetail, TaskmgrState};
     use serde_json::json;
 

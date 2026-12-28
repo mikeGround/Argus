@@ -3180,6 +3180,12 @@ pub enum WindowAppearance {
     VibrantDark,
 }
 
+/// Whether windows are asked to be opaque; only the Windows host is.
+#[cfg(not(target_os = "windows"))]
+pub fn windows_opaque_window_requested() -> bool {
+    false
+}
+
 /// Whether the Windows host and renderer should use an opaque HWND swap chain.
 #[cfg(target_os = "windows")]
 pub fn windows_opaque_window_requested() -> bool {

@@ -1,27 +1,12 @@
-//! macOS stand-in for the Windows-only `argus-service` crate.
-//!
-//! The privileged Windows service does not exist on macOS. This module keeps
-//! the type and function surface the host and interface name, and reports the
-//! service as absent (`NotInstalled`) or an operation as unavailable. It never
-//! reports a sensor or a privileged action as done.
-//!
-//! ponytail: only the surface the non-Windows build names is present, and the
-//! operations return defaults or errors. The Phase A native macOS helper
-//! (`crate::helper_macos`) backs only `admin` below; there is still no
-//! privileged service behind the status/manage surface.
+//! The names the interface and the host use from the Windows-only
+//! `argus-service` crate. The one privileged part on Linux is the optional
+//! helper (`helper_linux`); everything else is answered as absent, never as
+//! done.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
 
-use argus_core::handles::HandleReport;
 use argus_core::rules::{ProcessRule, RuleStats};
 use serde::{Deserialize, Serialize};
-
-pub const SERVICE_NAME: &str = "ArgusPrivileged";
-
-fn unavailable() -> String {
-    argus_core::tr!("service.incompatible")
-}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,8 +62,12 @@ pub enum Damage {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ServiceIssue {
+    Text {
+        message: String,
+    },
+    /// And any issue of the Windows service.
+    #[serde(other)]
     Incompatible,
-    Text { message: String },
 }
 
 impl ServiceIssue {
@@ -90,9 +79,7 @@ impl ServiceIssue {
     }
 }
 
-fn deserialize_optional_issue<'de, D>(
-    deserializer: D,
-) -> Result<Option<ServiceIssue>, D::Error>
+fn deserialize_optional_issue<'de, D>(deserializer: D) -> Result<Option<ServiceIssue>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
@@ -156,50 +143,22 @@ impl ManageServiceAction {
     }
 }
 
-/// macOS has no privileged service: the state is `NotInstalled`. Linux
-/// reads the helper's systemd unit (`crate::helper_linux`).
+/// The helper's systemd unit.
 pub fn status() -> Result<ServiceStatus, ServiceIssue> {
-    #[cfg(target_os = "linux")]
-    return Ok(crate::helper_linux::status());
-    #[allow(unreachable_code)]
-    Ok(ServiceStatus::default())
+    Ok(crate::helper_linux::status())
 }
 
 pub fn manage(action: ManageServiceAction) -> Result<ServiceStatus, ServiceIssue> {
-    #[cfg(target_os = "linux")]
-    return crate::helper_linux::manage(action);
-    #[allow(unreachable_code)]
-    {
-        let _ = action;
-        Err(ServiceIssue::Text {
-            message: unavailable(),
-        })
-    }
+    crate::helper_linux::manage(action)
 }
 
 pub fn is_own_service(name: &str) -> bool {
-    #[cfg(target_os = "linux")]
-    return name == argus_helper_linux::UNIT_NAME
-        || Some(name) == argus_helper_linux::UNIT_NAME.strip_suffix(".service");
-    #[allow(unreachable_code)]
-    {
-        let _ = name;
-        false
-    }
+    name == argus_helper_linux::UNIT_NAME
+        || Some(name) == argus_helper_linux::UNIT_NAME.strip_suffix(".service")
 }
 
-pub fn find_handle_lockers(_paths: Vec<String>) -> HandleReport {
-    HandleReport::default()
-}
-
-pub fn run_mode() -> Option<i32> {
-    None
-}
-
-#[derive(Clone, Copy, Debug)]
-pub enum Unsupported {}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
 pub enum AdminError {
     Development,
     Fallback,
@@ -211,31 +170,18 @@ pub enum DriverError {
     Unsupported,
 }
 
-impl DriverError {
-    pub fn replaceable(&self) -> bool {
-        false
-    }
-}
+impl DriverError {}
 
 pub mod driver {
-    pub const SUPPORTED: bool = false;
-    pub const MANAGE_ARG: &str = "--argus-driver-manage";
-    pub const REPLACE_ARG: &str = "--argus-driver-replace";
-    pub const CLEANUP_ARG: &str = "--argus-driver-cleanup";
-
-    pub fn ensure_ready(_replace: bool) -> Result<(), super::DriverError> {
-        Err(super::DriverError::Unsupported)
-    }
-
     pub fn diagnostic_status() -> String {
-        "kernel sensors are unavailable on macOS".into()
+        "kernel sensors are unavailable on Linux".into()
     }
 }
 
 pub mod admin {
     use serde::{Deserialize, Serialize};
 
-    use super::AdminError;
+    pub use super::AdminError;
 
     #[derive(Debug, Clone, Default, Serialize, Deserialize)]
     #[serde(rename_all = "camelCase", default)]
@@ -245,83 +191,33 @@ pub mod admin {
         pub ready: bool,
         pub elevated: bool,
         pub eligible: bool,
+        #[serde(deserialize_with = "deserialize_error")]
         pub error: Option<AdminError>,
     }
 
-    pub const FALLBACK: &str = "--argus-admin-fallback";
-    pub const STANDARD_ONCE: &str = "--argus-admin-standard-once";
-
-    pub fn supported() -> bool {
-        // The Phase A helper daemon: supported when its bundled plist is
-        // found (any SMAppService status but NotFound/Unknown).
-        #[allow(unreachable_code)]
-        false
-    }
-
-    pub fn enabled(_id: &str) -> bool {
-        #[allow(unreachable_code)]
-        false
+    fn deserialize_error<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<AdminError>, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Wire {
+            Text(String),
+            Structured(AdminError),
+        }
+        Ok(
+            Option::<Wire>::deserialize(deserializer)?.map(|wire| match wire {
+                Wire::Text(message) => AdminError::Text { message },
+                Wire::Structured(error) => error,
+            }),
+        )
     }
 
     pub fn status(_id: &str) -> Status {
-        #[allow(unreachable_code)]
         Status::default()
-    }
-
-    pub fn source(_id: &str) -> Option<std::path::PathBuf> {
-        None
     }
 
     pub fn launcher(_id: &str) -> Option<std::path::PathBuf> {
         None
-    }
-
-    pub fn launcher_arguments(_id: &str) -> Vec<String> {
-        Vec::new()
-    }
-
-    pub fn handoff_args() -> Vec<String> {
-        Vec::new()
-    }
-
-    pub fn can_drop_elevation() -> bool {
-        false
-    }
-
-    pub fn is_copy(_path: &std::path::Path, _id: &str) -> bool {
-        false
-    }
-
-    pub fn configure_support(_enable: bool) {}
-    pub fn acknowledge(_args: &[String]) {}
-    pub fn follow_layout(_id: &str) {}
-    pub fn window_relaunch(_id: &str, _window: isize) {}
-    pub fn trusted_handoff(_id: &str, _args: &[String]) -> bool {
-        false
-    }
-
-    pub fn run_mode(_id: &str) -> Option<i32> {
-        None
-    }
-
-    pub fn prepare(
-        _id: &str,
-        _args: &[String],
-        _enable: bool,
-    ) -> Result<Prepared, AdminError> {
-        Err(AdminError::Development)
-    }
-
-    pub fn manage(_id: &str, _enable: bool) -> Result<Status, AdminError> {
-        Err(AdminError::Development)
-    }
-
-    pub struct Prepared;
-
-    impl Prepared {
-        pub fn commit(self) -> Result<(), AdminError> {
-            Err(AdminError::Development)
-        }
     }
 }
 
@@ -418,7 +314,9 @@ pub mod taskmgr {
         ServiceDamaged,
         ServiceRemoved,
         Enabled,
-        EnabledOlder { version: String },
+        EnabledOlder {
+            version: String,
+        },
         Interrupted,
         RecordMissing,
         UnsafeRecovery,
@@ -428,22 +326,18 @@ pub mod taskmgr {
             reason: ConflictKind,
             found: Option<ConflictFound>,
         },
-        Service { issue: ServiceIssue },
-        Text { message: String },
+        Service {
+            issue: ServiceIssue,
+        },
+        Text {
+            message: String,
+        },
     }
 
     impl Default for TaskmgrDetail {
         fn default() -> Self {
             Self::Native
         }
-    }
-
-    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    pub enum Cause {
-        #[default]
-        Blocked,
-        Permissions,
     }
 
     #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -456,7 +350,7 @@ pub mod taskmgr {
 
     impl std::fmt::Display for Error {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            f.write_str("the Windows task manager replacement is unavailable on macOS")
+            f.write_str("the Windows task manager replacement is unavailable on Linux")
         }
     }
 
@@ -471,9 +365,7 @@ pub mod taskmgr {
         pub detail: TaskmgrDetail,
     }
 
-    fn deserialize_taskmgr_detail<'de, D>(
-        deserializer: D,
-    ) -> Result<TaskmgrDetail, D::Error>
+    fn deserialize_taskmgr_detail<'de, D>(deserializer: D) -> Result<TaskmgrDetail, D::Error>
     where
         D: serde::Deserializer<'de>,
     {
@@ -489,11 +381,7 @@ pub mod taskmgr {
         })
     }
 
-    impl Status {
-        pub fn summary(&self) -> String {
-            self.state.to_string()
-        }
-    }
+    impl Status {}
 
     pub struct Failure {
         pub error: Error,
@@ -501,11 +389,9 @@ pub mod taskmgr {
 
     impl Failure {
         pub fn log(&self) -> String {
-            "task manager replacement unavailable on macOS".into()
+            "task manager replacement unavailable on Linux".into()
         }
     }
-
-    pub type Assets = (&'static [u8], &'static [u8]);
 
     pub fn status() -> Result<Status, Error> {
         Ok(Status::default())
@@ -522,43 +408,10 @@ pub mod taskmgr {
         }))
     }
 
-    pub fn run_mode(_assets: Option<Assets>) -> Option<i32> {
-        None
-    }
-
-    pub fn is_interface_copy(_path: &std::path::Path) -> bool {
-        false
-    }
-
-    pub fn is_interface_name(_name: &str) -> bool {
-        false
-    }
-
-    pub mod ready {
-        pub fn complete() -> Vec<super::Completion> {
-            Vec::new()
-        }
-
-        pub fn queue(_args: &[String]) -> bool {
-            false
-        }
-
-        pub fn handover_failed(_args: &[String], _code: u32) {}
-    }
-
-    pub struct Completion;
-
-    impl Completion {
-        pub fn should_show(&self) -> bool {
-            false
-        }
-
-        pub fn acknowledge(self) {}
-    }
+    pub mod ready {}
 }
 
-/// The process-rule runner does nothing without the privileged service: the
-/// rules are kept by the interface and applied by a Windows executor only.
+/// The rules' counts. The sampler carries the rules out.
 #[derive(Default)]
 pub struct RuleRunner;
 
@@ -567,17 +420,10 @@ impl RuleRunner {
         Self
     }
 
-    pub fn spawn(_elevated: bool) -> Self {
-        Self
-    }
-
     pub fn set_rules(&self, _rules: Vec<ProcessRule>) {}
 
     pub fn stats(&self) -> HashMap<String, RuleStats> {
-        #[cfg(target_os = "linux")]
-        return argus_app::sampler::rule_stats_snapshot();
-        #[allow(unreachable_code)]
-        HashMap::new()
+        argus_app::sampler::rule_stats_snapshot()
     }
 }
 
@@ -585,20 +431,4 @@ impl RuleRunner {
 /// one, the fields stay unknown.
 pub fn disk_details(_index: u32) -> argus_core::hardware::disk_details::DiskDetails {
     argus_core::hardware::disk_details::DiskDetails::default()
-}
-
-/// Kept for callers that take a path; there is no service installation to
-/// describe.
-pub fn issue_for_path(_code: u32, _path: PathBuf) -> ServiceIssue {
-    ServiceIssue::Incompatible
-}
-
-pub fn is_unsafe_path(_code: u32) -> bool {
-    false
-}
-
-/// Always absent.
-pub fn is_installed(_id: &str) -> bool {
-    let _ = Path::new("");
-    false
 }

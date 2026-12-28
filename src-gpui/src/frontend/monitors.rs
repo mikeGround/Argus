@@ -822,7 +822,10 @@ impl Render for DeskMonitor {
                                     });
                                 }
                             },
-                            |_, _, _, _| {},
+                            move |_, (), _window, _| {
+                                #[cfg(target_os = "linux")]
+                                desk::follow_pointer(hwnd, _window);
+                            },
                         )
                         .absolute()
                         .inset_0(),

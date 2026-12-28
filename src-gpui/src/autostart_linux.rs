@@ -1,14 +1,7 @@
 //! Start at sign-in is a per-user autostart entry: a `.desktop` file in
-//! `~/.config/autostart` (or `$XDG_CONFIG_HOME/autostart`), honored by
-//! KDE/GNOME session autostart.
-//!
-//! Mirrors `autostart_macos`'s API. Enabling writes the entry naming the
-//! executable with `--hidden`; disabling removes the file (the entry
-//! also honors `Hidden=true`, but removal is the state `enabled` reads).
-//!
-//! ponytail: the entry is written but never started live (unlike the
-//! macOS LaunchAgent bootstrap, which starts at once). The upgrade path
-//! is none needed: session autostart reads the file at next sign-in.
+//! `~/.config/autostart` (or `$XDG_CONFIG_HOME/autostart`), which desktops
+//! start at sign-in. Turned on, it names the program with `--hidden`; turned
+//! off, it is removed.
 
 use std::path::{Path, PathBuf};
 
@@ -20,7 +13,7 @@ const ARGS: &str = "--hidden";
 /// The entry name for a package name. The package name is the product
 /// name for the default identifier and `<product> <identifier>`
 /// otherwise (see `Host::new`), so the identifier is recovered from it;
-/// anything else is used as it is. Mirrors the macOS label recovery.
+/// anything else is used as it is.
 fn entry_name(product: &str) -> String {
     let identifier = if product == argus_app::config::product_name() {
         argus_app::config::identifier().to_owned()
@@ -107,10 +100,6 @@ pub fn running_as_copy() -> bool {
     false
 }
 
-pub fn is_interface_copy(_path: &Path) -> bool {
-    false
-}
-
 pub fn enabled(product: &str) -> bool {
     let Ok(path) = autostart_path(&entry_name(product)) else {
         return false;
@@ -122,9 +111,7 @@ pub fn enabled(product: &str) -> bool {
     let Ok(text) = std::fs::read_to_string(&path) else {
         return false;
     };
-    !text
-        .lines()
-        .any(|line| line.trim() == "Hidden=true")
+    !text.lines().any(|line| line.trim() == "Hidden=true")
 }
 
 pub fn enable_installed(product: &str) -> Result<(), String> {
@@ -134,10 +121,9 @@ pub fn enable_installed(product: &str) -> Result<(), String> {
 }
 
 pub fn enable_current(product: &str) -> Result<(), String> {
-    let exe = std::env::current_exe()
-        .map_err(|error| argus_core::os_message::io_error(&error))?;
+    let exe = std::env::current_exe().map_err(|error| argus_core::os_message::io_error(&error))?;
     // A build-tree executable is rebuilt and moved; a sign-in entry
-    // naming it would start a stale or missing program (as on macOS).
+    // naming it would start a stale or missing program.
     if exe.to_string_lossy().contains("/target/") {
         return Err(argus_core::os_message::io_error(&std::io::Error::other(
             "starting at sign-in cannot be enabled for a build-tree executable; install the app first",
@@ -165,19 +151,5 @@ pub fn disable(product: &str) -> Result<(), String> {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(argus_core::os_message::io_error(&error)),
-    }
-}
-
-pub fn follow_admin(app: &Host, previous_source: Option<&Path>) {
-    let product = app.package_info().name.clone();
-    if !enabled(&product) {
-        return;
-    }
-    // ponytail: only the previous source is retraced; an administrator
-    // launcher does not exist here to prefer (as on macOS).
-    if let Some(path) = previous_source
-        && let Err(error) = enable_path(&product, path)
-    {
-        log::warn!("startup autostart entry retarget: {error}");
     }
 }

@@ -819,8 +819,6 @@ use native::{Key, exe_from_command, expand};
 #[cfg(windows)]
 pub use native::{delete, list, set_enabled};
 
-
-
 #[cfg(target_os = "linux")]
 mod linux_native {
     use std::path::{Path, PathBuf};
@@ -829,7 +827,7 @@ mod linux_native {
     use crate::actions::ActionError;
     use crate::meta::MetaStore;
 
-    // ponytail: the XDG autostart directories. The user's own
+    // The XDG autostart directories. The user's own
     // `~/.config/autostart` is the only directory a standard user
     // may change; `/etc/xdg/autostart` applies to every user
     // (machine = true) and a user entry shadows it by file name.
@@ -1126,6 +1124,7 @@ mod linux_native {
                 .map(|path| path.to_string_lossy().into_owned())
                 .or(program),
             location,
+            triggers: Vec::new(),
             machine,
             enabled: switched_on && !held,
             blocked: held.then_some("condition"),
@@ -1421,7 +1420,6 @@ mod linux_native {
 
 #[cfg(target_os = "linux")]
 pub use linux_native::{delete, list, set_enabled};
-
 
 #[cfg(all(test, windows))]
 mod tests {

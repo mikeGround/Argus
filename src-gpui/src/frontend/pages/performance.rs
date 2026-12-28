@@ -924,7 +924,11 @@ mod tests {
             available_devices(Some(&snapshot), Palette::default())
         };
         // A desktop has no battery device, so the rail offers none.
-        assert!(devices(Vec::new()).iter().all(|device| device.kind != "battery"));
+        assert!(
+            devices(Vec::new())
+                .iter()
+                .all(|device| device.kind != "battery")
+        );
         let one = devices(vec![BatteryStats {
             info: std::sync::Arc::new(BatteryInfo {
                 id: "0".into(),

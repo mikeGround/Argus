@@ -982,7 +982,10 @@ mod tests {
             Some(2)
         );
         // The entry's own program wins over an earlier helper.
-        assert_eq!(app_lead(&rows, &[(4, true), (5, true), (0, false)]), Some(4));
+        assert_eq!(
+            app_lead(&rows, &[(4, true), (5, true), (0, false)]),
+            Some(4)
+        );
         assert_eq!(app_lead(&rows, &[(1, false), (0, false)]), Some(0));
         assert_eq!(app_lead(&rows, &[]), None);
     }

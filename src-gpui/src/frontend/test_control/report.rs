@@ -182,23 +182,23 @@ impl Desktop {
             let native_window: Option<serde_json::Value> = None;
             #[cfg(windows)]
             let graphics = json!({"softwareRequested":gpui_kit::gpui::windows_software_rendering_requested(),
-                "software":window.gpu_specs().map(|specs| specs.is_software_emulated),
-                "requestedAdapter":match gpui_kit::gpui::windows_graphics_request() {
-                    gpui_kit::gpui::WindowsGraphicsRequest::Auto => json!("auto"),
-                    gpui_kit::gpui::WindowsGraphicsRequest::Software => json!("software"),
-                    gpui_kit::gpui::WindowsGraphicsRequest::Adapter(target) => json!({
-                        "vendorId": target.vendor_id,
-                        "deviceId": target.device_id,
-                        "subSysId": target.sub_sys_id,
-                        "pci": target.pci,
-                    }),
-                },
-                "adapter":window.windows_graphics_adapter().map(|target| json!({
+            "software":window.gpu_specs().map(|specs| specs.is_software_emulated),
+            "requestedAdapter":match gpui_kit::gpui::windows_graphics_request() {
+                gpui_kit::gpui::WindowsGraphicsRequest::Auto => json!("auto"),
+                gpui_kit::gpui::WindowsGraphicsRequest::Software => json!("software"),
+                gpui_kit::gpui::WindowsGraphicsRequest::Adapter(target) => json!({
                     "vendorId": target.vendor_id,
                     "deviceId": target.device_id,
                     "subSysId": target.sub_sys_id,
                     "pci": target.pci,
-                }))});
+                }),
+            },
+            "adapter":window.windows_graphics_adapter().map(|target| json!({
+                "vendorId": target.vendor_id,
+                "deviceId": target.device_id,
+                "subSysId": target.sub_sys_id,
+                "pci": target.pci,
+            }))});
             #[cfg(not(windows))]
             let graphics = json!({"softwareRequested":false,
                 "software":window.gpu_specs().map(|specs| specs.is_software_emulated)});

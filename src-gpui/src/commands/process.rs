@@ -8,9 +8,9 @@ use argus_core::details::ProcessDetails;
 use super::{HostShellPort, ServicePrivilegeRouter};
 use crate::AppState;
 use crate::native_runtime::Host;
-use crate::updater;
 #[cfg(not(windows))]
 use crate::service as argus_service;
+use crate::updater;
 
 pub fn desktop_shell() -> Option<crate::explorer::Identity> {
     app_commands::desktop_shell()
@@ -34,29 +34,27 @@ pub fn run_task(
 /// Opens Control Panel's User Accounts, as Task Manager's "Manage user
 /// accounts" does. Started with the desktop's rights also when Argus is
 /// elevated: Control Panel asks for elevation where a change needs it.
-/// macOS opens the Users pane of System Settings instead.
+/// On Linux the desktop's own user settings open.
 pub fn open_user_accounts(app: &Host) -> Result<(), crate::tasks::TaskError> {
     #[cfg(target_os = "linux")]
     {
         let _ = app;
-        // Users & Groups settings: GNOME first, then KDE's module.
+        // GNOME, KDE, Cinnamon, Xfce.
         let mut failure = crate::tasks::TaskError::default();
-        for (program, args) in [
-            ("gnome-control-center", &["user-accounts"][..]),
-            ("kcmshell6", &["kcm_users"][..]),
-            ("kcmshell5", &["kcm_users"][..]),
+        for command in [
+            "gnome-control-center system users",
+            "kcmshell6 kcm_users",
+            "kcmshell5 kcm_users",
+            "cinnamon-settings users",
+            "users-admin",
         ] {
-            match std::process::Command::new(program)
-                .args(args)
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .spawn()
-            {
-                Ok(_) => return Ok(()),
-                Err(error) => {
-                    failure.code = error.raw_os_error().unwrap_or(50).max(0) as u32;
-                }
+            let options = crate::tasks::TaskOptions {
+                command: command.into(),
+                ..Default::default()
+            };
+            match crate::tasks::launch_with(0, options) {
+                Ok(()) => return Ok(()),
+                Err(error) => failure = error,
             }
         }
         Err(failure)

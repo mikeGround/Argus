@@ -313,6 +313,8 @@ pub(super) fn open_writable(path: &Path) -> io::Result<File> {
         opts.share_mode(1);
     }
     let file = opts.open(path)?;
+    #[cfg(not(windows))]
+    publication::lock_sole(&file)?;
     #[cfg(test)]
     let file = File::Disk(file);
     Ok(file)
@@ -331,6 +333,8 @@ pub(super) fn open_writable_create_new(path: &Path) -> io::Result<File> {
         opts.share_mode(1);
     }
     let file = opts.open(path)?;
+    #[cfg(not(windows))]
+    publication::lock_sole(&file)?;
     #[cfg(test)]
     let file = File::Disk(file);
     Ok(file)

@@ -459,9 +459,8 @@ impl Desktop {
                 ));
             }
             "privilege" => {
-                // Linux: no running of the whole interface as root; the
-                // privileged helper below carries what needs root.
-                if !cfg!(target_os = "linux") {
+                // Otherwise the service alone holds the rights.
+                if argus_view_logic::platform::ADMINISTRATOR_START {
                     cards.push(self.administrator_card(window, cx));
                 }
                 cards.push(self.service_card(cx));

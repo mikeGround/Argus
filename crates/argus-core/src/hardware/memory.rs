@@ -150,7 +150,6 @@ pub(crate) fn parse_table(raw: &[u8], info: &mut MemoryInfo) {
     }
 }
 
-
 #[cfg(any(windows, target_os = "linux", test))]
 fn read_memory_device(d: &[u8], strings: &[u8], info: &mut MemoryInfo) {
     let u16_at = |o: usize| d.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));

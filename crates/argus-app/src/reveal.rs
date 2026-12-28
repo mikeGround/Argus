@@ -123,27 +123,61 @@ fn helper_path(mut args: impl Iterator<Item = OsString>) -> Option<Option<String
     })
 }
 
-
-/// Linux: no portal "show item" exists; open the containing folder
-/// (or the folder itself) with the default file manager.
+/// Asks the desktop's file manager to select the file. Without one that can,
+/// its folder is opened.
 #[cfg(target_os = "linux")]
 pub fn reveal(path: &str) -> std::io::Result<()> {
-    let target = std::path::Path::new(path);
-    let dir = if target.is_dir() {
-        target
-    } else {
-        target.parent().unwrap_or(target)
-    };
-    std::process::Command::new("/usr/bin/xdg-open")
-        .arg(dir)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .map(|_| ())
+    let target = std::path::PathBuf::from(path);
+    target.symlink_metadata()?;
+    // The file manager may have to start first, which takes a while.
+    std::thread::Builder::new()
+        .name("argus-reveal".into())
+        .spawn(move || {
+            let shown = std::process::Command::new("busctl")
+                .args(["--user", "call", "org.freedesktop.FileManager1"])
+                .args([
+                    "/org/freedesktop/FileManager1",
+                    "org.freedesktop.FileManager1",
+                ])
+                .args(["ShowItems", "ass", "1", &file_uri(&target), ""])
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .is_ok_and(|status| status.success());
+            let folder = target.parent().unwrap_or(&target);
+            if !shown && let Err(error) = crate::tasks::open(folder) {
+                log::warn!("open file location: code={}", error.code);
+            }
+        })
+        .map(drop)
 }
 
-#[cfg(not(any(windows, unix)))]
+#[cfg(target_os = "linux")]
+fn file_uri(path: &std::path::Path) -> String {
+    use std::fmt::Write as _;
+    use std::os::unix::ffi::OsStrExt as _;
+    let mut uri = String::from("file://");
+    for byte in path.as_os_str().as_bytes() {
+        if byte.is_ascii_alphanumeric() || b"/-._~".contains(byte) {
+            uri.push(char::from(*byte));
+        } else {
+            let _ = write!(uri, "%{byte:02X}");
+        }
+    }
+    uri
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn a_file_is_named_to_the_file_manager_by_its_address() {
+    assert_eq!(
+        file_uri(std::path::Path::new("/srv/a b/ż#1.txt")),
+        "file:///srv/a%20b/%C5%BC%231.txt"
+    );
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn reveal(_path: &str) -> std::io::Result<()> {
     Err(std::io::ErrorKind::Unsupported.into())
 }

@@ -1,5 +1,6 @@
-//! The Windows host uses GPUI Kit's components directly. The cross-platform
-//! launcher would also resolve the Linux backends into the workspace lockfile.
+//! The Windows and Linux hosts use GPUI Kit's components directly. The
+//! cross-platform launcher would also resolve the backends of the platforms
+//! Argus does not run on.
 
 use std::cell::OnceCell;
 use std::rc::Rc;
@@ -14,6 +15,11 @@ pub fn application() -> Application {
     let platform = gpui_platform_windows::WindowsPlatform::new(false)
         .expect("failed to initialize Windows platform");
     Application::with_platform(Rc::new(platform))
+}
+
+#[cfg(target_os = "linux")]
+pub fn application() -> Application {
+    Application::with_platform(gpui_platform_linux::current_platform(false))
 }
 
 /// Install the Kit root while returning the application's own entity once

@@ -1,34 +1,60 @@
+// A module whose file ends in `_linux` does on Linux what the Windows module of
+// the same name does, or answers that the system has no such thing.
 #[cfg(windows)]
 mod activation;
 #[cfg(windows)]
+mod admin;
+#[cfg(not(windows))]
+#[path = "admin_linux.rs"]
 mod admin;
 mod app_command;
 mod async_runtime;
 #[cfg(windows)]
 mod automation;
+#[cfg(not(windows))]
+#[path = "automation_linux.rs"]
+mod automation;
 #[cfg(windows)]
+mod autostart;
+#[cfg(not(windows))]
+#[path = "autostart_linux.rs"]
 mod autostart;
 mod catalog;
 mod commands;
 
 #[cfg(windows)]
 mod diagnostics;
+#[cfg(not(windows))]
+#[path = "diagnostics_linux.rs"]
+mod diagnostics;
 mod disk_reads;
 #[cfg(windows)]
+mod errors;
+#[cfg(not(windows))]
+#[path = "errors_linux.rs"]
 mod errors;
 mod explorer;
 mod frontend;
 mod graphics_startup;
 mod help;
+#[cfg(not(windows))]
+mod helper_linux;
 mod hotkey;
+#[cfg(windows)]
 mod installer;
 #[cfg(windows)]
+mod instance;
+#[cfg(not(windows))]
+#[path = "instance_linux.rs"]
 mod instance;
 mod language_plugins;
 #[cfg(windows)]
 mod leftovers;
 mod logging;
 #[cfg(windows)]
+mod memory_pressure;
+#[cfg(not(windows))]
+#[path = "memory_pressure_linux.rs"]
 mod memory_pressure;
 #[cfg(windows)]
 mod memory_report;
@@ -47,9 +73,16 @@ mod portable_cleanup;
 mod portable_cleanup;
 mod regional;
 mod restart;
+#[cfg(not(windows))]
+mod run_linux;
 mod sampler;
+#[cfg(not(windows))]
+mod service;
 mod settings;
 #[cfg(windows)]
+mod shell;
+#[cfg(not(windows))]
+#[path = "shell_linux/mod.rs"]
 mod shell;
 #[cfg(windows)]
 mod startup_timeline;
@@ -60,6 +93,9 @@ mod startup_timeline;
 mod subclass;
 #[cfg(windows)]
 mod system_fonts;
+#[cfg(not(windows))]
+#[path = "system_fonts_linux.rs"]
+mod system_fonts;
 #[cfg(windows)]
 mod task_manager_start;
 mod tasks;
@@ -68,77 +104,32 @@ mod tray_anchor;
 mod ui_stall;
 #[cfg(windows)]
 mod update_check;
+#[cfg(windows)]
 mod update_signature;
+// Linux keeps the types alone: Argus does not update itself there.
+#[cfg_attr(not(windows), allow(dead_code))]
 mod update_state;
+#[cfg(windows)]
 mod update_transport;
 #[cfg(windows)]
 mod updater;
+#[cfg(not(windows))]
+#[path = "updater_linux.rs"]
+mod updater;
 #[cfg(windows)]
+mod window_motion;
+#[cfg(not(windows))]
+#[path = "window_motion_linux.rs"]
 mod window_motion;
 #[cfg(windows)]
 mod window_picker;
 #[cfg(windows)]
 mod window_state;
+#[cfg(not(windows))]
+#[path = "window_state_linux.rs"]
+mod window_state;
 
-// Non-Windows stand-ins for the Windows-only host integration. Each keeps
-// the surface the interface names and reports the feature as unavailable
-// or absent instead of imitating it. Where a platform has a real
-// equivalent (the Linux autostart entry, the Unix-domain sockets), the
-// module provides it; the `*_macos` modules gate their macOS-only
-// internals to `target_os = "macos"`.
-#[cfg(not(windows))]
-mod admin_linux;
-#[cfg(not(windows))]
-pub(crate) use admin_linux as admin;
-#[cfg(not(windows))]
-mod automation_linux;
-#[cfg(not(windows))]
-pub(crate) use automation_linux as automation;
-#[cfg(target_os = "linux")]
-mod autostart_linux;
-#[cfg(target_os = "linux")]
-pub(crate) use autostart_linux as autostart;
-#[cfg(not(windows))]
-mod diagnostics_linux;
-#[cfg(not(windows))]
-pub(crate) use diagnostics_linux as diagnostics;
-#[cfg(not(windows))]
-mod errors_linux;
-#[cfg(not(windows))]
-pub(crate) use errors_linux as errors;
-#[cfg(target_os = "linux")]
-mod helper_linux;
-#[cfg(not(windows))]
-mod instance_linux;
-#[cfg(not(windows))]
-pub(crate) use instance_linux as instance;
-#[cfg(not(windows))]
-mod memory_pressure_linux;
-#[cfg(not(windows))]
-pub(crate) use memory_pressure_linux as memory_pressure;
-#[cfg(not(windows))]
-mod service;
-#[cfg(not(windows))]
-mod shell_linux;
-#[cfg(not(windows))]
-pub(crate) use shell_linux as shell;
-#[cfg(not(windows))]
-mod system_fonts_linux;
-#[cfg(not(windows))]
-pub(crate) use system_fonts_linux as system_fonts;
-#[cfg(not(windows))]
-mod updater_linux;
-#[cfg(not(windows))]
-pub(crate) use updater_linux as updater;
-#[cfg(not(windows))]
-mod window_motion_linux;
-#[cfg(not(windows))]
-pub(crate) use window_motion_linux as window_motion;
-#[cfg(target_os = "linux")]
-mod window_state_linux;
-#[cfg(target_os = "linux")]
-pub(crate) use window_state_linux as window_state;
-
+#[cfg(windows)]
 include!(concat!(env!("OUT_DIR"), "/taskmgr-assets.rs"));
 
 #[cfg(windows)]
@@ -146,21 +137,34 @@ use argus_core::Collector;
 use argus_core::{MetaStore, SignatureStore, Snapshot, services::ServiceCatalog};
 #[cfg(windows)]
 use argus_service::RuleRunner;
+use native_runtime::Host;
+#[cfg(windows)]
+use native_runtime::{Channel, HostEvent};
+#[cfg(windows)]
+use sampler::Control;
+use sampler::Sampler;
 #[cfg(not(windows))]
-use crate::service::RuleRunner;
-use native_runtime::{Channel, Host, HostEvent};
-use sampler::{Control, Sampler};
+use service::RuleRunner;
+#[cfg(windows)]
 use settings::SettingsStore;
+#[cfg(windows)]
 use startup_timeline::Step;
+#[cfg(windows)]
+use std::sync::{
+    OnceLock,
+    atomic::{AtomicBool, AtomicU64, Ordering},
+};
 use std::{
     path::PathBuf,
-    sync::{
-        Arc, OnceLock, RwLock,
-        atomic::{AtomicBool, AtomicU64, Ordering},
-    },
+    sync::{Arc, RwLock},
 };
 
+#[cfg(not(windows))]
+pub use run_linux::run;
+
+#[cfg(windows)]
 static NETWORK_OWNED: AtomicBool = AtomicBool::new(false);
+#[cfg(windows)]
 static NETWORK_SESSION: OnceLock<String> = OnceLock::new();
 /// The name of the network ETW session. Such names are the machine's, while
 /// Argus runs once in each logon session: without the session in the name, two
@@ -221,6 +225,32 @@ pub struct Options {
     pub height: f32,
 }
 impl Options {
+    /// Whether what was asked for can be run at all.
+    fn check(&self) -> anyhow::Result<()> {
+        anyhow::ensure!(
+            !self.test
+                || (!self
+                    .identifier
+                    .eq_ignore_ascii_case(argus_app::config::identifier())
+                    && !self.identifier.eq_ignore_ascii_case(
+                        &argus_app::config::development_identifier(env!("CARGO_MANIFEST_DIR"))
+                    )),
+            "tests require an isolated identifier"
+        );
+        anyhow::ensure!(
+            argus_app::config::valid_identifier(&self.identifier),
+            "invalid application identifier"
+        );
+        anyhow::ensure!(
+            self.width.is_finite()
+                && self.height.is_finite()
+                && self.width > 0.
+                && self.height > 0.,
+            "invalid window dimensions"
+        );
+        Ok(())
+    }
+
     fn parse() -> Self {
         let args: Vec<_> = std::env::args().collect();
         let value = |name: &str| {
@@ -289,27 +319,7 @@ pub fn run() -> anyhow::Result<()> {
         std::process::exit(code);
     }
     let mut options = Options::parse();
-    anyhow::ensure!(
-        !options.test
-            || (!options
-                .identifier
-                .eq_ignore_ascii_case(argus_app::config::identifier())
-                && !options.identifier.eq_ignore_ascii_case(
-                    &argus_app::config::development_identifier(env!("CARGO_MANIFEST_DIR"))
-                )),
-        "tests require an isolated identifier"
-    );
-    anyhow::ensure!(
-        argus_app::config::valid_identifier(&options.identifier),
-        "invalid application identifier"
-    );
-    anyhow::ensure!(
-        options.width.is_finite()
-            && options.height.is_finite()
-            && options.width > 0.
-            && options.height > 0.,
-        "invalid window dimensions"
-    );
+    options.check()?;
     restart::record_identity(&options);
     // An AI client's bridge: before the administrator start, which would
     // elevate it, and before the single instance, which it is not.
@@ -621,206 +631,6 @@ pub fn run() -> anyhow::Result<()> {
     output
 }
 
-/// The macOS/Linux host path: options, paths, settings, logging and the
-/// interface, with live sampling from the argus-core collector for the
-/// platform. Single instance is the Unix flock/socket module; tray,
-/// updates and shell integration stay absent or stubbed per platform.
-#[cfg(not(windows))]
-pub fn run() -> anyhow::Result<()> {
-    let mut options = Options::parse();
-    anyhow::ensure!(
-        !options.test
-            || (!options
-                .identifier
-                .eq_ignore_ascii_case(argus_app::config::identifier())
-                && !options.identifier.eq_ignore_ascii_case(
-                    &argus_app::config::development_identifier(env!("CARGO_MANIFEST_DIR"))
-                )),
-        "tests require an isolated identifier"
-    );
-    anyhow::ensure!(
-        argus_app::config::valid_identifier(&options.identifier),
-        "invalid application identifier"
-    );
-    anyhow::ensure!(
-        options.width.is_finite()
-            && options.height.is_finite()
-            && options.width > 0.
-            && options.height > 0.,
-        "invalid window dimensions"
-    );
-    // An AI client's bridge: before the single instance, which it is not.
-    if let Some(code) = automation::run_mode(&options.identifier) {
-        std::process::exit(code);
-    }
-    let paths = native_runtime::Paths::new(options.identifier.clone());
-    let launch_args = std::env::args().collect::<Vec<_>>();
-    let _owner = match instance::acquire(&options.identifier, &launch_args) {
-        Ok(Some(owner)) => owner,
-        Ok(None) => return Ok(()),
-        Err(error) => {
-            error.report();
-            return Err(anyhow::anyhow!(
-                "single-instance startup failed: code={}",
-                error.code().0
-            ));
-        }
-    };
-    let settings = SettingsStore::load_waiting(
-        paths.app_config_dir()?.join("settings.json"),
-        SettingsStore::read_patience(options.hidden),
-    );
-    let initial_settings = settings.get();
-    catalog::register();
-    catalog::set_locale(initial_settings.language.resolve());
-    settings::apply_graphics_settings(&initial_settings);
-    logging::init(
-        paths.app_log_dir()?.join("diagnostics"),
-        std::env::args().any(|arg| arg == "--startup-trace"),
-    )?;
-    if let Some(failure) = settings.start_failure() {
-        argus_core::diagnostics::warn("read settings", failure);
-        log::warn!("settings: not read at start; this run uses the defaults and saves nothing");
-    }
-    log::info!(
-        "Argus {} started; renderer=GPUI; platform={}; hidden={}; isolated_test={}",
-        env!("ARGUS_VERSION"),
-        std::env::consts::OS,
-        options.hidden,
-        options.test
-    );
-    // Phase A helper: register the bundled daemon when needed, then ping
-    // it. Fire-and-forget (own thread, three-second cap): a failed or
-    // hung registration never blocks the start, it only leaves the
-    // enrichment/setpriority hooks unset and `elevated` below false.
-    #[cfg(target_os = "linux")]
-    let helper_elevated = helper_linux::startup();
-    #[cfg(not(target_os = "linux"))]
-    let helper_elevated = false;
-    platform::register_view_providers();
-    if let Err(session) = platform::require_interactive_desktop() {
-        log::error!("cannot start desktop interface: {session}");
-        log::logger().flush();
-        return Err(anyhow::anyhow!("{session}"));
-    }
-    // ponytail: `MetaStore::new` is cfg(windows) in argus-core, so the
-    // non-Windows collector is built on the inactive store. Ceiling: process metadata
-    // (descriptions, versions, icons) stays absent until the store is ported.
-    let meta = argus_core::diagnostics::startup_phase("host.metadata", MetaStore::inactive);
-    let rules = Arc::new(RuleRunner::inactive());
-    let sampler = if options.fixture.is_some() {
-        Sampler::inactive()
-    } else {
-        Sampler::spawn({
-            let meta = meta.clone();
-            move || argus_core::collector::Collector::new(meta)
-        })
-    };
-    let app_state = AppState {
-        sampler,
-        // Helper-backed elevation (see helper_macos): the daemon is
-        // enabled and answered, not that this process is root.
-        elevated: helper_elevated,
-        task_manager_start: false,
-        meta,
-        services: ServiceCatalog::default(),
-        rules,
-    };
-    let local_data = paths.app_local_data_dir()?;
-    let saved = settings.get();
-    let default = local_data.join("history");
-    let configured = saved.history_dir.as_deref().unwrap_or(&default);
-    // Settings that could not be read say where history goes and whether it
-    // is recorded: nothing is this run, and no folder is made for the
-    // defaults standing in.
-    let unread = settings.unread();
-    let history = if unread {
-        configured.to_owned()
-    } else {
-        match argus_core::history::prepare_directory(&default, saved.history_dir.as_deref()) {
-            Ok(actual) => {
-                if actual != configured
-                    && let Err(e) = settings.update(|s| s.history_dir = Some(actual.clone()))
-                {
-                    argus_core::diagnostics::file_failure("history save directory", &actual, &e);
-                }
-                actual
-            }
-            Err(e) => {
-                argus_core::diagnostics::file_failure("history prepare directory", configured, &e);
-                configured.to_owned()
-            }
-        }
-    };
-    let record_history = !unread
-        && (!options.test || std::env::var_os("ARGUS_TEST_HISTORY").is_some_and(|v| v == "1"));
-    disk_reads::install(&local_data);
-    let history_dir = HistoryDir {
-        path: RwLock::new(history.clone()),
-        default,
-        recording_allowed: record_history,
-    };
-    let (updates, update_worker) = updater::init_updates(&options.identifier, unread);
-    let host = Host::new(
-        options.identifier.clone(),
-        app_state,
-        settings,
-        hotkey::HotkeyState::default(),
-        Latest::default(),
-        history_dir,
-        updates,
-    );
-    let _ = update_worker;
-    options.hidden |= false;
-    if record_history {
-        host.app().sampler.send(Control::SetHistoryOptions(
-            history.clone(),
-            saved.history_options(),
-        ));
-        host.app()
-            .sampler
-            .send(Control::SetHistoryDir(saved.history.then_some(history)));
-    }
-    if !options.test {
-        host.app()
-            .sampler
-            .send(Control::SetRules(saved.rules.clone()));
-    }
-    host.app().sampler.send(saved.background_intervals());
-    host.app().sampler.send(Control::Subscribe(Channel::new({
-        let host = host.clone();
-        move |snapshot: Snapshot| {
-            // Live system appearance: the frontend applies the palette
-            // from the payload, so only an actual change is emitted,
-            // and only when the saved theme follows the system.
-            static LAST_DARK: AtomicBool = AtomicBool::new(false);
-            static SEEN_DARK: AtomicBool = AtomicBool::new(false);
-            let now_dark = platform::system_dark_now();
-            if !SEEN_DARK.swap(true, Ordering::Relaxed) {
-                LAST_DARK.store(now_dark, Ordering::Relaxed);
-            } else if LAST_DARK.swap(now_dark, Ordering::Relaxed) != now_dark
-                && host.settings().get().theme == crate::settings::Theme::System
-            {
-                host.emit(native_runtime::HostEvent::ThemeChanged { dark: now_dark });
-            }
-            let mem = snapshot.system.mem_used as f64 / snapshot.system.mem_total.max(1) as f64
-                * 100.;
-            shell::set_tray_reading(f64::from(snapshot.system.cpu), mem);
-            *host.latest().0.write().unwrap() = Some(Arc::new(snapshot));
-            host.wake();
-            Ok(())
-        }
-    })));
-    if saved.ai_access {
-        automation::apply(&host, true);
-    }
-    let output = argus_core::diagnostics::startup_phase("graphics.event-loop", || {
-        frontend::run(host.clone(), options)
-    });
-    shutdown_all(&host);
-    output
-}
-
 /// Writes the settings changed on the interface thread and not yet saved
 /// (they are saved in the background), waiting for a save in progress.
 /// Every exit comes here: the quit handlers, the end of `run`, `exit_now`.
@@ -838,7 +648,10 @@ pub(crate) fn exit_now(host: &Host) -> ! {
     stop_network_session();
     frontend::flush_preferences();
     log::logger().flush();
-    std::process::exit(0)
+    #[cfg(windows)]
+    std::process::exit(0);
+    #[cfg(not(windows))]
+    run_linux::leave(0)
 }
 
 pub fn shutdown_all(host: &native_runtime::HostServices) {
@@ -852,7 +665,7 @@ pub fn shutdown_all(host: &native_runtime::HostServices) {
     instance::shutdown(host);
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::network_session_name;
 

@@ -8,10 +8,10 @@
 //! every sample; the answers to its commands come through the main window
 //! (`Desktop::request`), which is there to take them however soon this one
 //! closes.
+use super::caption::DragsWindow as _;
 use super::monitors::{Monitor, MonitorPatch};
 use super::tool_window::ToolWindow;
 use super::widgets::Tone;
-use super::caption::DragsWindow as _;
 use super::*;
 use crate::app_command::{AppCommand, UiCommand};
 use crate::settings::{

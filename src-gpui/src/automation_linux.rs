@@ -1,4 +1,4 @@
-//! AI access on macOS: the Unix-domain socket this instance answers AI
+//! AI access on Linux: the Unix-domain socket this instance answers AI
 //! clients on while the setting is on, what it answers from, the state the
 //! settings page shows, and the bridge an AI client starts (`argus --mcp`).
 //! The questions, answers and MCP itself are `argus_app::automation`'s; the
@@ -24,9 +24,9 @@ use argus_app::automation::answers::{self, Sources};
 use argus_app::automation::format::{local_offset, now_ms};
 use argus_app::automation::protocol::{self, PROTOCOL, Query, Request};
 use argus_app::automation::{LastAccess, Refusal, Reply, mcp};
+use argus_core::Snapshot;
 use argus_core::services::ServiceInfo;
 use argus_core::startup::StartupItem;
-use argus_core::Snapshot;
 use serde_json::Value;
 
 use crate::native_runtime::{Host, Paths};
@@ -143,8 +143,8 @@ pub fn status(host: &Host) -> AccessStatus {
 }
 
 /// What an AI client is to start: the running program itself with `--mcp`,
-/// and the identifier where it is not the program's own. macOS has no
-/// administrator or interface copies to name the original for.
+/// and the identifier where it is not the program's own.
+
 fn command(identifier: &str) -> (PathBuf, Vec<String>) {
     let exe = std::env::current_exe().unwrap_or_default();
     let mut args = vec!["--mcp".to_owned()];
@@ -176,8 +176,7 @@ fn start(host: &Host) -> Result<Server, u32> {
     // socket beside the lock file is cleared.
     let _ = std::fs::remove_file(&socket);
     let listener = UnixListener::bind(&socket).map_err(|e| code(&e))?;
-    if let Err(error) = std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))
-    {
+    if let Err(error) = std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600)) {
         log::warn!(
             "AI access: socket permissions failed: {}",
             argus_core::diagnostics::io(&error)
@@ -203,12 +202,7 @@ fn start(host: &Host) -> Result<Server, u32> {
 
 /// Accepts until stopped, one thread per connection (the Windows pipe
 /// answers one at a time; the answers only read shared state).
-fn serve(
-    listener: UnixListener,
-    stop: Arc<AtomicBool>,
-    sources: Arc<HostSources>,
-    socket: &Path,
-) {
+fn serve(listener: UnixListener, stop: Arc<AtomicBool>, sources: Arc<HostSources>, socket: &Path) {
     loop {
         if stop.load(Ordering::SeqCst) {
             break;
@@ -449,11 +443,10 @@ fn ask_socket(socket: &Path, request: &[u8]) -> io::Result<Vec<u8>> {
 }
 
 /// Why the instance could not be asked, for the model to tell the user.
-/// Error codes are the system's (ENOENT is 2 on macOS too; ECONNREFUSED,
-/// a stale socket file, answers like a missing one).
+/// A socket file whose instance is gone answers like a missing one.
 fn unreachable_reason(identifier: &str, error: &io::Error) -> String {
     let code = error.raw_os_error().unwrap_or(0);
-    if matches!(code, 2 | 61) {
+    if matches!(code, libc::ENOENT | libc::ECONNREFUSED) {
         if crate::instance::running(identifier) {
             "AI access is turned off in Argus. Turn it on in Argus under Settings > AI access, then try again.".to_owned()
         } else {
@@ -464,7 +457,7 @@ fn unreachable_reason(identifier: &str, error: &io::Error) -> String {
         io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
     ) {
         "Argus is busy answering another request. Try again.".to_owned()
-    } else if matches!(code, 1 | 13) {
+    } else if matches!(code, libc::EPERM | libc::EACCES) {
         "Argus did not answer: it answers only programs of the same user that are not sandboxed. Start the AI client as that user, outside any sandbox.".to_owned()
     } else if code > 0 {
         format!("Argus could not be reached (system error {code}).")

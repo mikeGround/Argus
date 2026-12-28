@@ -29,6 +29,7 @@ pub mod model;
 pub mod monitor_projection;
 pub mod name_marks;
 pub mod page;
+pub mod platform;
 pub mod plugins;
 pub mod prefs;
 pub mod process_icon;

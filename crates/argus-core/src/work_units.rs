@@ -386,8 +386,10 @@ mod parse {
     }
 }
 
+#[cfg(windows)]
+use parse::HostWorkUnits;
 #[cfg(any(windows, test))]
-use parse::{HostWorkUnits, parse_perf_block};
+use parse::parse_perf_block;
 
 /// Parses a standalone command line. The collector also knows the actual
 /// image name, which is more reliable than argv[0].

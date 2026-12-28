@@ -746,8 +746,6 @@ fn meter_power(
     )
 }
 
-
-
 #[cfg(any(windows, test))]
 fn performance_reference(cpu: &CpuInfo) -> Option<u32> {
     // A performance percentage has a nominal-performance denominator, not
@@ -874,8 +872,6 @@ impl super::Hardware {
         else {
             return;
         };
-        // macOS `cpu_info` carries no thread rows; logical processors are
-        // the cpuN indices the per-core sensor rows already use.
         let threads = &self.cpu.threads;
         match hybrid::active(&self.cpu, &frame.cores) {
             Ok(clocks) => {
@@ -1163,7 +1159,6 @@ mod tests {
         assert_eq!(hw.core_mhz, [4000, 4000, 2600]);
         assert_eq!(hw.cpu_mhz, Some(3550));
     }
-
 
     #[test]
     fn invalid_clocks_and_percentages_stay_unavailable() {

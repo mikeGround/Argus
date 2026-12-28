@@ -723,8 +723,6 @@ use native::beneath;
 #[cfg(windows)]
 pub use native::{scan, validate_paths};
 
-
-
 #[cfg(target_os = "linux")]
 mod native {
     use std::collections::{HashMap, HashSet};
@@ -827,8 +825,8 @@ mod native {
             .or_insert_with(|| {
                 // Birth stays unknown (PENDING) only when `/proc`
                 // will not tell us (the process exited mid-scan).
-                let birth = crate::actions::process_birth_ms(pid)
-                    .unwrap_or(ProcessBirthMs::PENDING);
+                let birth =
+                    crate::actions::process_birth_ms(pid).unwrap_or(ProcessBirthMs::PENDING);
                 (birth, process_name(pid))
             })
             .clone()
@@ -843,13 +841,8 @@ mod native {
         }
     }
 
-    // ponytail: unlike the Windows scan this never duplicates or
-    // closes a foreign handle; reading `/proc/<pid>/fd` symlinks
-    // only reads kernel metadata, so the caller's own descriptors
-    // are reported too. It can still do heavy work over hundreds of
-    // pids, so it keeps the Windows budget (12 s / `MAX_HANDLES`)
-    // and reports a cursor before every potentially slow call. The
-    // host calls it off-thread, on demand.
+    /// Reads the `/proc/<pid>/fd` links of every process this account may
+    /// look into, within the time and count the Windows scan keeps to.
     pub fn scan(
         paths: &[String],
         after: Option<Cursor>,
@@ -942,9 +935,8 @@ mod native {
                     } else if path_buf == target.canonical.as_path() {
                         true
                     } else {
-                        std::fs::metadata(path_buf).is_ok_and(|meta| {
-                            meta.dev() == target.dev && meta.ino() == target.ino
-                        })
+                        std::fs::metadata(path_buf)
+                            .is_ok_and(|meta| meta.dev() == target.dev && meta.ino() == target.ino)
                     }
                 });
                 if !matched {
@@ -974,7 +966,6 @@ mod native {
 
 #[cfg(target_os = "linux")]
 pub use native::{scan, validate_paths};
-
 
 #[cfg(test)]
 #[cfg(windows)]

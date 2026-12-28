@@ -38,12 +38,66 @@ fn lock_directory(dir: &Path) -> io::Result<fs::File> {
         .custom_flags(FILE_FLAG_DELETE_ON_CLOSE.0)
         .open(path)
 }
+/// The folder itself carries the lock, which ends with the handle.
 #[cfg(not(windows))]
-fn lock_directory(_dir: &Path) -> io::Result<fs::File> {
-    Err(io::Error::new(
-        io::ErrorKind::Unsupported,
-        "history directory lease is only supported on Windows",
-    ))
+fn lock_directory(dir: &Path) -> io::Result<fs::File> {
+    let folder = fs::File::open(dir)?;
+    lock_sole(&folder)?;
+    Ok(folder)
+}
+
+/// Takes the advisory lock that stands in for a Windows share mode: a second
+/// holder fails at once. A file system without such locks is used as it is.
+#[cfg(not(windows))]
+pub(super) fn lock_sole(file: &fs::File) -> io::Result<()> {
+    match file.try_lock() {
+        Ok(()) => Ok(()),
+        Err(fs::TryLockError::WouldBlock) => Err(io::Error::new(
+            io::ErrorKind::WouldBlock,
+            "in use by another writer",
+        )),
+        Err(fs::TryLockError::Error(error)) if error.kind() == io::ErrorKind::Unsupported => Ok(()),
+        Err(fs::TryLockError::Error(error)) => Err(error),
+    }
+}
+
+/// Removes a file unless a writer has it open, as Windows does of itself.
+pub(super) fn remove_unheld(path: &Path) -> io::Result<()> {
+    #[cfg(not(windows))]
+    lock_sole(&fs::File::open(path)?)?;
+    fs::remove_file(path)
+}
+
+/// Moves a file or a folder to a name that must be free.
+#[cfg(not(windows))]
+fn rename_exclusive(source: &Path, destination: &Path) -> io::Result<()> {
+    use std::os::unix::ffi::OsStrExt;
+    let name =
+        |path: &Path| std::ffi::CString::new(path.as_os_str().as_bytes()).map_err(io::Error::other);
+    let (from, to) = (name(source)?, name(destination)?);
+    // SAFETY: both names end in a zero and outlive the call.
+    let moved = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            from.as_ptr(),
+            libc::AT_FDCWD,
+            to.as_ptr(),
+            libc::RENAME_NOREPLACE,
+        )
+    };
+    if moved == 0 {
+        return Ok(());
+    }
+    let error = io::Error::last_os_error();
+    // Some file systems cannot promise the name is free; the folder's lease
+    // keeps other instances of Argus away from it.
+    if !matches!(error.raw_os_error(), Some(libc::EINVAL | libc::ENOSYS)) {
+        return Err(error);
+    }
+    if destination.symlink_metadata().is_ok() {
+        return Err(io::ErrorKind::AlreadyExists.into());
+    }
+    fs::rename(source, destination)
 }
 
 pub(super) fn remove_if_exists(path: &Path) -> io::Result<()> {
@@ -168,10 +222,7 @@ pub(super) fn rename_file(source: &Path, destination: &Path, mode: RenameMode) -
     #[cfg(not(windows))]
     {
         match mode {
-            RenameMode::Exclusive => {
-                fs::hard_link(source, destination)?;
-                fs::remove_file(source)
-            }
+            RenameMode::Exclusive => rename_exclusive(source, destination),
             RenameMode::Replace => fs::rename(source, destination),
         }
     }

@@ -847,10 +847,10 @@ impl Desktop {
             FontRole::Mono => vec![
                 div()
                     .text_size(theme::font(12.))
-                    .child(if cfg!(target_os = "macos") {
-                        "/usr/libexec/argus-helper -k netsvcs -p"
-                    } else {
+                    .child(if cfg!(windows) {
                         r"C:\Windows\System32\svchost.exe -k netsvcs -p"
+                    } else {
+                        "/usr/lib/systemd/systemd-logind --log-level=info"
                     })
                     .into_any_element(),
                 div()

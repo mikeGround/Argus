@@ -2,20 +2,16 @@
 use super::super::*;
 use super::configuration;
 use crate::hotkey::HotkeyError;
+#[cfg(not(windows))]
+use crate::service as argus_service;
+#[cfg(not(windows))]
+use crate::service::{ServiceState, taskmgr::TaskmgrState};
 use crate::settings::{
     DesktopMonitorPatch, TaskbarMonitorPatch, Theme, UpdateChannel, UpdateRoute,
 };
 use crate::updater::UpdatePhase;
 #[cfg(windows)]
-use argus_service::ServiceState;
-#[cfg(not(windows))]
-use crate::service::ServiceState;
-#[cfg(windows)]
-use argus_service::taskmgr::TaskmgrState;
-#[cfg(not(windows))]
-use crate::service::taskmgr::TaskmgrState;
-#[cfg(not(windows))]
-use crate::service as argus_service;
+use argus_service::{ServiceState, taskmgr::TaskmgrState};
 use gpui_kit::component::dialog::Dialog;
 use widgets::{ButtonExt, ToastKind, Tone};
 
@@ -831,9 +827,6 @@ impl Desktop {
                     | ServiceState::DeletePending
                     | ServiceState::Unavailable => None,
                 });
-                // Installing the service is a Windows part; the step keeps
-                // its state row on macOS.
-                let action = if cfg!(target_os = "macos") { None } else { action };
                 let state = if busy {
                     label("settings.privilege.state.busy")
                 } else if checking {
@@ -1013,7 +1006,7 @@ impl Desktop {
                 } else {
                     Some(detail.unwrap_or_else(|| label("settings.taskManager.retry")))
                 };
-                let control = (ready && can_enable && !cfg!(target_os = "macos")).then(|| {
+                let control = (ready && can_enable).then(|| {
                     self.btn(
                         "onboarding-taskmgr",
                         label("settings.taskManager.enable"),
@@ -1043,13 +1036,12 @@ impl Desktop {
             }
             _ => {
                 // Ctrl+1 to Ctrl+N, one digit per page.
-                let secondary = super::super::layout::secondary_name();
                 let ctrl_digits = physical(
                     div()
                         .flex()
                         .items_center()
                         .gap(px(4.))
-                        .child(self.keycaps(&[secondary.into(), "1".into()], false, 0.))
+                        .child(self.keycaps(&["Ctrl".into(), "1".into()], false, 0.))
                         .child("–")
                         .child(self.keycaps(&[Page::ALL.len().to_string()], false, 0.)),
                 )
@@ -1067,8 +1059,8 @@ impl Desktop {
                             ),
                             vec![
                                 ('\u{1}', ctrl_digits),
-                                ('\u{2}', keys([secondary, "Tab"])),
-                                ('\u{3}', keys([secondary, "F"])),
+                                ('\u{2}', keys(["Ctrl", "Tab"])),
+                                ('\u{3}', keys(["Ctrl", "F"])),
                             ],
                         ),
                         label("onboarding.tips.menu").into_any_element(),

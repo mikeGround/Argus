@@ -98,8 +98,7 @@ fn start_listener(socket: PathBuf) {
             return;
         }
     };
-    if let Err(error) = std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))
-    {
+    if let Err(error) = std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600)) {
         log::warn!(
             "instance socket permissions failed: {}",
             argus_core::diagnostics::io(&error)

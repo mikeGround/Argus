@@ -10,10 +10,10 @@ GitHub Actions 使用 [`.rust-version`](../../.rust-version) 固定的版本，�
 
 发行配置启用 LTO，静态链接 VC 运行库，使用系统的 Universal CRT。`build-support/windows-runtime.rs` 按目标架构（x64 或 ARM64）为应用、服务和测试配置运行库。
 
-`argus-plugin`、`argus-core`、`argus-view-logic` 与 `argus-app` 将跨平台数据模型、接口与 `#[cfg(windows)]` 实现分离。以下命令以 macOS 目标对这四个包运行 Clippy，核对平台边界：
+`argus-plugin`、`argus-core`、`argus-view-logic` 与 `argus-app` 将跨平台数据模型、接口与 `#[cfg(windows)]` 实现分离。以下命令以 Linux 目标对这四个包运行 Clippy，核对平台边界：
 
 ```powershell
-rustup target add aarch64-apple-darwin   # 仅首次需要
+rustup target add x86_64-unknown-linux-gnu   # 仅首次需要
 pnpm check:portable
 ```
 

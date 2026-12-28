@@ -299,7 +299,6 @@ mod native {
 #[cfg(windows)]
 pub use native::*;
 
-
 #[cfg(target_os = "linux")]
 mod native {
     use std::collections::HashMap;
@@ -438,10 +437,7 @@ mod native {
     }
 
     /// Resets a TCP connection.
-    // ponytail: Linux offers no supported per-socket teardown from
-    // user space; ending the process stays the actions path, as on
-    // macOS. Ceiling: a privileged helper with `TCP_REPAIR` if one is
-    // ever sanctioned.
+    /// The kernel closes sockets for root alone (`SOCK_DESTROY`).
     pub fn close_tcp(
         _local: &str,
         _local_port: u16,
@@ -454,4 +450,3 @@ mod native {
 
 #[cfg(target_os = "linux")]
 pub use native::*;
-

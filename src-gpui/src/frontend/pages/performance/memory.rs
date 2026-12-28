@@ -327,9 +327,7 @@ impl Desktop {
             ),
             gb_stat("performance.memory.cached", sys.cached as f64),
         ];
-        // Pool counts come from Windows kernel counters; on macOS they have
-        // no source and would only ever read zero.
-        if cfg!(windows) {
+        if argus_view_logic::platform::KERNEL_POOLS {
             stats.push(self.stat_parts(
                 label("performance.memory.pagedPool"),
                 theme::memory(sys.kernel_paged as f64),

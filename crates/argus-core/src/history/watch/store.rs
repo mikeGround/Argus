@@ -52,6 +52,9 @@ use super::{
         canonicalize_compact_point,
     },
 };
+#[cfg(not(windows))]
+use crate::history::publication::lock_sole;
+use crate::history::publication::remove_unheld;
 use crate::history::quant::crc32c;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -73,23 +76,9 @@ fn open_with_share(opts: &mut OpenOptions, mode: u32, path: &Path) -> std::io::R
     // write sharing, so a second writer fails as it does on Windows.
     #[cfg(not(windows))]
     if mode & 2 == 0 {
-        lock_writer(&file)?;
+        lock_sole(&file)?;
     }
     Ok(file)
-}
-
-/// Writer exclusion outside Windows: an exclusive flock on the writer
-/// handle mirrors the Windows share mode that makes a second writer fail.
-#[cfg(not(windows))]
-fn lock_writer(file: &File) -> std::io::Result<()> {
-    match file.try_lock() {
-        Ok(()) => Ok(()),
-        Err(std::fs::TryLockError::WouldBlock) => Err(std::io::Error::new(
-            std::io::ErrorKind::WouldBlock,
-            "watch store is open by another writer",
-        )),
-        Err(std::fs::TryLockError::Error(error)) => Err(error),
-    }
 }
 
 /// Whether an open failed because another writer holds the store: the
@@ -525,7 +514,7 @@ impl Store {
     pub(super) fn delete_saved_dir(dir: &Path) -> Result<(), WatchError> {
         let _guard = OPEN.lock().unwrap_or_else(|e| e.into_inner());
         for name in [UPGRADE_TMP_NAME, FILE_NAME, LEGACY_FILE_NAME] {
-            match std::fs::remove_file(dir.join(name)) {
+            match remove_unheld(&dir.join(name)) {
                 Ok(()) => {}
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
                 Err(_) => return Err(WatchError::Storage),
@@ -584,11 +573,7 @@ impl Store {
                     }
                     Err(_) => Err(std::io::ErrorKind::InvalidData.into()),
                 },
-                Err(e)
-                    if e.kind() == std::io::ErrorKind::NotFound || held_by_writer(&e) =>
-                {
-                    Ok(())
-                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound || held_by_writer(&e) => Ok(()),
                 Err(e) => Err(e),
             };
         }

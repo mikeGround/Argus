@@ -12,6 +12,19 @@ pub struct BoardIdentity {
     pub bios: Option<String>,
 }
 
+#[cfg(target_os = "linux")]
+pub fn board_identity() -> BoardIdentity {
+    let read = |name| {
+        let text = std::fs::read_to_string(format!("/sys/class/dmi/id/{name}")).ok()?;
+        Some(text.trim().to_owned()).filter(|text| !text.is_empty())
+    };
+    BoardIdentity {
+        manufacturer: read("board_vendor"),
+        product: read("board_name"),
+        bios: read("bios_version"),
+    }
+}
+
 #[cfg(windows)]
 pub fn board_identity() -> BoardIdentity {
     use super::registry::reg_string;

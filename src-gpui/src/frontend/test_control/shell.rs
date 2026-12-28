@@ -295,6 +295,7 @@ impl Desktop {
         // The session locked or its display off (true), or back (false), as
         // the host finds from the notifications of Windows, which a test
         // instance leaves out.
+        #[cfg(windows)]
         if let Some(unseen) = control["desktopUnseen"].as_bool() {
             gpui_windows::set_desktop_unseen(unseen);
         }
@@ -321,7 +322,10 @@ impl Desktop {
                 .unwrap()
                 .join("preferences.json");
             argus_app::preferences::save_window(&file, saved).expect("test window placement");
+            #[cfg(windows)]
             crate::window_state::install(native.hwnd().unwrap(), file);
+            #[cfg(not(windows))]
+            crate::window_state::install(crate::platform::x_window_id(), file);
         }
         if self.options.fixture.is_some()
             && let Some(dimensions) = control["nativeResize"].as_array().filter(|a| a.len() == 2)

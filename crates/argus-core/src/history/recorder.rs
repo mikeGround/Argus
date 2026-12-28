@@ -945,7 +945,7 @@ fn uptime_ms() -> i64 {
     }
     #[cfg(not(windows))]
     {
-        0
+        clock_ms(libc::CLOCK_BOOTTIME)
     }
 }
 
@@ -960,10 +960,22 @@ fn unbiased_ms() -> i64 {
             -1
         }
     }
+    // This clock stands still while the computer sleeps.
     #[cfg(not(windows))]
     {
-        -1
+        clock_ms(libc::CLOCK_MONOTONIC)
     }
+}
+
+/// What a system clock says, -1 if it cannot be read.
+#[cfg(not(windows))]
+fn clock_ms(clock: libc::clockid_t) -> i64 {
+    // SAFETY: the call fills in the time it is given.
+    let mut time: libc::timespec = unsafe { std::mem::zeroed() };
+    if unsafe { libc::clock_gettime(clock, &mut time) } != 0 {
+        return -1;
+    }
+    time.tv_sec * 1000 + time.tv_nsec / 1_000_000
 }
 
 #[cfg(test)]

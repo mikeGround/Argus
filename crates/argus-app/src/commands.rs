@@ -1083,8 +1083,8 @@ pub fn set_rules(
     store
         .update(|s| s.rules = rules.clone())
         .map_err(|e| os_message::io_error(&e))?;
-    // The macOS sampler applies rules itself (Windows ignores this
-    // control and observes through its RuleRunner instead).
+    // The Linux sampler applies the rules itself; `apply_rules` does on
+    // Windows.
     sampler.send(Control::SetRules(rules.clone()));
     apply_rules(rules);
     sampler.send(Control::Refresh);
@@ -2115,7 +2115,7 @@ mod tests {
             })
             .map(|locale| website_page("https://argustask.com", *locale, "/download/"))
             .collect::<std::collections::HashSet<_>>();
-        assert_eq!(pages.len(), Locale::ALL.len() - 4);
+        assert_eq!(pages.len(), Locale::ALL.len() - 5);
         assert_eq!(
             website_page("https://argustask.com", Locale::KoKr, "/download/"),
             "https://argustask.com/ko/download/"

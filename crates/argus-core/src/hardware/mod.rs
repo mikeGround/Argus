@@ -43,7 +43,7 @@ use serde::{Deserialize, Serialize};
 
 pub use battery::{BatteryInfo, BatteryStats};
 pub use board::BoardIdentity;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub use board::board_identity;
 #[cfg(windows)]
 pub use cpu::cpu_info;
@@ -56,6 +56,8 @@ pub use kernel_sensors::{
     CpuLimitReason, CpuLimitStatus, CpuMetric, CpuMetricKind, CpuSensorSource, CpuSensors,
     IntegratedGpuLimit, IntegratedGpuLimitReason, IntegratedGpuSensors, SensorState, SmuState,
 };
+#[cfg(target_os = "linux")]
+pub use linux::cpu_info;
 #[cfg(windows)]
 pub use memory::memory_info;
 pub use memory::{MemoryInfo, MemorySensors, MemorySlot, MemoryTemperature, MemoryTiming};
@@ -318,10 +320,6 @@ impl Default for HardwareTracker {
         Self::new()
     }
 }
-
-
-
-
 
 /// Linux counterpart of the macOS tracker above: same `Hardware`
 /// model, filled only with what `/proc` and `/sys` report (see

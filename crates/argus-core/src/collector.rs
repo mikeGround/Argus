@@ -255,7 +255,6 @@ impl HardwareSource for HardwareTracker {
 pub type Collector =
     CollectorWith<WinSystemSource, ProcessTracker, GpuProcessTracker, HardwareTracker>;
 
-
 /// Linux collector: `/proc` system and process sources, a stub GPU
 /// source, and the `/proc`+`/sys` hardware tracker.
 #[cfg(target_os = "linux")]
@@ -573,11 +572,10 @@ impl Collector {
     }
 }
 
-
 #[cfg(target_os = "linux")]
 impl Collector {
     /// Creates a collector and takes a priming process sample, so the first
-    /// real snapshot already has rates, as on macOS. Icons come from the
+    /// real snapshot already has rates. Icons come from the
     /// desktop entries of the apps processes belong to and are kept in the
     /// metadata store; descriptions, companies and versions stay absent.
     pub fn new(meta: Arc<crate::meta::MetaStore>) -> Self {

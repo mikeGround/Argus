@@ -661,6 +661,8 @@ mod tests {
                 );
             }
             Ok(_) => {}
+            // The step files give states of the Windows service.
+            Err(_) if matches!(name, "privilege" | "administrator") && cfg!(not(windows)) => {}
             Err(refused) => panic!("{}: `{name}` is refused: {refused:?}", file.display()),
         };
         let fixtures = files("fixtures");

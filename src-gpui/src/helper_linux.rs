@@ -38,10 +38,6 @@ static LINK: Mutex<Link> = Mutex::new(Link {
 });
 static CONNECTED: AtomicBool = AtomicBool::new(false);
 
-pub fn connected() -> bool {
-    CONNECTED.load(Ordering::Relaxed)
-}
-
 fn connect() -> std::io::Result<BufReader<UnixStream>> {
     let stream = UnixStream::connect(SOCKET_PATH)?;
     stream.set_read_timeout(Some(TIMEOUT))?;
@@ -97,7 +93,10 @@ fn reset() {
 fn ping() -> Option<(u64, String)> {
     let reply = request(&json!({ "op": "ping" }))?;
     let version = reply.get("version")?.as_u64()?;
-    let build = reply.get("build").and_then(Value::as_str).unwrap_or_default();
+    let build = reply
+        .get("build")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
     Some((version, build.to_owned()))
 }
 
@@ -273,7 +272,10 @@ fn pkexec(program: &str, args: &[&str]) -> Result<(), ServiceIssue> {
         // pkexec: 126 when the dialog was dismissed, 127 when not
         // authorized.
         Some(126 | 127) => {
-            log::info!("privileged helper: authorization refused: {}", stderr.trim());
+            log::info!(
+                "privileged helper: authorization refused: {}",
+                stderr.trim()
+            );
             Err(issue(argus_core::tr!("service.canceled")))
         }
         code => {
@@ -289,7 +291,10 @@ pub fn manage(action: crate::service::ManageServiceAction) -> Result<ServiceStat
     match action {
         Action::Install | Action::Update | Action::Repair => {
             let binary = bundled_binary().ok_or_else(|| {
-                issue(argus_core::tr!("service.linux.helperMissing", name = BINARY_NAME))
+                issue(argus_core::tr!(
+                    "service.linux.helperMissing",
+                    name = BINARY_NAME
+                ))
             })?;
             pkexec(&binary.to_string_lossy(), &["install"])?;
         }
@@ -300,7 +305,10 @@ pub fn manage(action: crate::service::ManageServiceAction) -> Result<ServiceStat
                 installed.to_path_buf()
             } else {
                 bundled_binary().ok_or_else(|| {
-                    issue(argus_core::tr!("service.linux.helperMissing", name = BINARY_NAME))
+                    issue(argus_core::tr!(
+                        "service.linux.helperMissing",
+                        name = BINARY_NAME
+                    ))
                 })?
             };
             pkexec(&binary.to_string_lossy(), &["uninstall"])?;

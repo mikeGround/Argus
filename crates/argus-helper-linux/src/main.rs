@@ -110,7 +110,9 @@ mod linux {
         let active = Arc::new(AtomicUsize::new(0));
         for stream in listener.incoming() {
             let Ok(stream) = stream else { continue };
-            let Some(uid) = peer_uid(&stream) else { continue };
+            let Some(uid) = peer_uid(&stream) else {
+                continue;
+            };
             if uid != 0 && !allowed.contains(&uid) {
                 eprintln!("refused a connection from uid {uid}");
                 continue;
@@ -129,7 +131,11 @@ mod linux {
     }
 
     fn peer_uid(stream: &UnixStream) -> Option<u32> {
-        let mut cred = libc::ucred { pid: 0, uid: 0, gid: 0 };
+        let mut cred = libc::ucred {
+            pid: 0,
+            uid: 0,
+            gid: 0,
+        };
         let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
         let rc = unsafe {
             libc::getsockopt(
@@ -144,12 +150,18 @@ mod linux {
     }
 
     fn connection(stream: UnixStream) {
-        let Ok(mut writer) = stream.try_clone() else { return };
+        let Ok(mut writer) = stream.try_clone() else {
+            return;
+        };
         let mut reader = BufReader::new(stream);
         let mut line = String::new();
         loop {
             line.clear();
-            match reader.by_ref().take(MAX_REQUEST as u64 + 1).read_line(&mut line) {
+            match reader
+                .by_ref()
+                .take(MAX_REQUEST as u64 + 1)
+                .read_line(&mut line)
+            {
                 Ok(0) | Err(_) => return,
                 Ok(_) if line.len() > MAX_REQUEST || !line.ends_with('\n') => return,
                 Ok(_) => {}
@@ -226,9 +238,9 @@ mod linux {
                     return None;
                 }
                 let field = |name: &str| {
-                    io.as_deref()?.lines().find_map(|line| {
-                        line.strip_prefix(name)?.trim().parse::<u64>().ok()
-                    })
+                    io.as_deref()?
+                        .lines()
+                        .find_map(|line| line.strip_prefix(name)?.trim().parse::<u64>().ok())
                 };
                 Some(json!({
                     "pid": pid,
@@ -295,7 +307,11 @@ mod linux {
                 let rc = unsafe {
                     libc::setpriority(libc::PRIO_PROCESS, pid as libc::id_t, nice as libc::c_int)
                 };
-                if rc == 0 { json!({ "ok": true }) } else { errno_failure() }
+                if rc == 0 {
+                    json!({ "ok": true })
+                } else {
+                    errno_failure()
+                }
             }
             Err(reply) => reply,
         }
@@ -391,7 +407,11 @@ mod linux {
             if source != Path::new(INSTALL_BIN) {
                 write_file(INSTALL_BIN, &std::fs::read(&source)?, 0o755)?;
             }
-            write_file(CONFIG_PATH, format!("allowed_uid={uid}\n").as_bytes(), 0o644)?;
+            write_file(
+                CONFIG_PATH,
+                format!("allowed_uid={uid}\n").as_bytes(),
+                0o644,
+            )?;
             write_file(UNIT_PATH, unit_text().as_bytes(), 0o644)
         };
         if let Err(error) = steps() {
@@ -432,16 +452,31 @@ mod linux {
         #[test]
         fn requests_outside_the_fixed_operations_are_refused() {
             assert_eq!(answer(&json!({"op":"exec","cmd":"id"}))["error"], "invalid");
-            assert_eq!(answer(&json!({"op":"signal","pid":1,"start":0,"signal":9}))["error"], "refused");
+            assert_eq!(
+                answer(&json!({"op":"signal","pid":1,"start":0,"signal":9}))["error"],
+                "refused"
+            );
             let me = std::process::id();
-            assert_eq!(answer(&json!({"op":"signal","pid":me,"start":0,"signal":9}))["error"], "refused");
-            assert_eq!(answer(&json!({"op":"signal","pid":2,"start":0,"signal":1}))["error"], "refused");
-            assert_eq!(answer(&json!({"op":"nice","pid":2,"start":0,"nice":-21}))["error"], "refused");
+            assert_eq!(
+                answer(&json!({"op":"signal","pid":me,"start":0,"signal":9}))["error"],
+                "refused"
+            );
+            assert_eq!(
+                answer(&json!({"op":"signal","pid":2,"start":0,"signal":1}))["error"],
+                "refused"
+            );
+            assert_eq!(
+                answer(&json!({"op":"nice","pid":2,"start":0,"nice":-21}))["error"],
+                "refused"
+            );
         }
 
         #[test]
         fn a_process_is_only_touched_while_its_start_time_matches() {
-            let mut child = std::process::Command::new("sleep").arg("30").spawn().unwrap();
+            let mut child = std::process::Command::new("sleep")
+                .arg("30")
+                .spawn()
+                .unwrap();
             let pid = child.id();
             let (start, _) = stat_of(i64::from(pid)).unwrap();
             let wrong = json!({"op":"signal","pid":pid,"start":start + 1,"signal":15});

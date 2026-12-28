@@ -591,7 +591,6 @@ pub fn cpu_info() -> CpuInfo {
     info
 }
 
-
 #[cfg(any(windows, test))]
 const VALID_MHZ: std::ops::RangeInclusive<u32> = 100..=12000;
 

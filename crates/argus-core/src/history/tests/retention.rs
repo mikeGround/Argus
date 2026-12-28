@@ -47,19 +47,7 @@ fn limits_evict_whole_oldest_days_and_protect_writer_and_today() {
         )
         .unwrap();
         assert_eq!(days(&dir), expected);
-        // The macOS flock lease file stays in the directory (Windows deletes
-        // its lease on close); it is not a history file.
-        let count = fs::read_dir(&dir)
-            .unwrap()
-            .filter_map(|entry| entry.ok())
-            .filter(|entry| {
-                entry
-                    .file_name()
-                    .to_str()
-                    .is_none_or(|name| name != ".argus-history-maintenance.lock")
-            })
-            .count();
-        assert_eq!(count, expected.len() * 5 + 3);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), expected.len() * 5 + 3);
         maintenance::maintain_at(
             &dir,
             options(None, Some(0), HistoryDetail::Full),
@@ -302,7 +290,11 @@ fn volume_id(path: &Path) -> u32 {
     info.dwVolumeSerialNumber
 }
 
-#[cfg(windows)]
+#[cfg(not(windows))]
+fn volume_id(path: &Path) -> u64 {
+    std::os::unix::fs::MetadataExt::dev(&path.metadata().unwrap())
+}
+
 fn interrupt_after_primary(tag: &str, destination_root: &Path, same_volume: bool) {
     let source = temp_dir(tag);
     let dest = destination_root.join(format!("{tag}-dest-{}", std::process::id()));
@@ -317,9 +309,13 @@ fn interrupt_after_primary(tag: &str, destination_root: &Path, same_volume: bool
     let expected = serde_json::to_value(frame(&source, ts).unwrap()).unwrap();
     let primary = day_path(&source, day);
     let processes = fs::read(primary.with_extension("proc")).unwrap();
-    use std::os::windows::process::CommandExt;
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
-        .creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0)
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        child.creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0);
+    }
+    let status = child
         .args([
             "--exact",
             "history::tests::retention::migration_exit_child",
@@ -375,13 +371,11 @@ fn migration_exit_child() {
 }
 
 #[test]
-#[cfg(windows)]
 fn interrupted_move_on_same_volume() {
     interrupt_after_primary("interrupted-same", &std::env::temp_dir(), true);
 }
 
 #[test]
-#[cfg(windows)]
 #[ignore = "requires ARGUS_HISTORY_TEST_SECOND_VOLUME on a second writable volume"]
 fn interrupted_move_across_volumes() {
     let second = PathBuf::from(std::env::var_os("ARGUS_HISTORY_TEST_SECOND_VOLUME").unwrap());

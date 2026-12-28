@@ -121,7 +121,19 @@ impl CoreChoice {
 impl RuleCores {
     /// The change it makes to a program on `cpu`.
     pub fn change(&self, cpu: &CpuInfo) -> Result<CoreChange, Unfit> {
+        self.change_by(cpu, cfg!(windows))
+    }
+
+    /// Windows has CPU Sets and an affinity within a processor group; Linux
+    /// the affinity alone, across all processors.
+    fn change_by(&self, cpu: &CpuInfo, windows: bool) -> Result<CoreChange, Unfit> {
         let processors = self.choice.processors(cpu)?;
+        if !windows {
+            return Ok(CoreChange {
+                sets: None,
+                affinity: Some(processors),
+            });
+        }
         // Neither means may be left to limit it.
         if processors.is_empty() {
             return Ok(CoreChange {
@@ -164,7 +176,7 @@ mod tests {
     /// What the choice means there by CPU Sets.
     fn sets(cpu: &CpuInfo, choice: CoreChoice) -> Result<Vec<(u16, u8)>, Unfit> {
         by_sets(choice)
-            .change(cpu)
+            .change_by(cpu, true)
             .map(|change| change.sets.unwrap().iter().collect())
     }
 
@@ -310,7 +322,7 @@ mod tests {
             affinity: true,
             choice: CoreChoice::Performance,
         };
-        assert_eq!(performance.change(&cpu), Err(Unfit::Groups));
+        assert_eq!(performance.change_by(&cpu, true), Err(Unfit::Groups));
         assert_eq!(
             sets(&cpu, CoreChoice::Performance).map(|all| all.len()),
             Ok(6)
@@ -320,14 +332,14 @@ mod tests {
             choice: CoreChoice::Group { index: 1 },
         };
         assert_eq!(
-            group.change(&cpu),
+            group.change_by(&cpu, true),
             Ok(CoreChange {
                 sets: None,
                 affinity: Some(Processors::of_group(1, 0xF))
             })
         );
         assert_eq!(
-            by_sets(CoreChoice::All).change(&cpu),
+            by_sets(CoreChoice::All).change_by(&cpu, true),
             Ok(CoreChange {
                 sets: Some(Processors::default()),
                 affinity: Some(Processors::default())

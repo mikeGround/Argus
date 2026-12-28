@@ -6,7 +6,7 @@
 //! `battery.rs` (which stay untouched — this module is their Linux
 //! counterpart, composed by the `HardwareTracker` in `super`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -14,6 +14,10 @@ use super::{
     BatteryInfo, BatteryStats, CpuInfo, DiskInfo, DiskStats, GpuInfo, GpuStats, GpuUtilSource,
     Hardware, MemoryInfo, NicInfo, NicStats,
 };
+
+mod cpu;
+pub use cpu::cpu_info;
+pub(crate) use cpu::{cpu_list, processor_place};
 
 const DISK_RESCAN: Duration = Duration::from_secs(60);
 /// `nvidia-smi` answers for the whole board and wakes the card;
@@ -32,119 +36,6 @@ fn read_u64(path: &str) -> Option<u64> {
 
 fn read_i64(path: &str) -> Option<i64> {
     read_trimmed(path).and_then(|text| text.parse().ok())
-}
-
-/// Brand, vendor, socket/core/thread counts, and cache sizes. Perf
-/// levels stay 0: `/sys` topology files name core types only on
-/// hybrid systems with explicit `core_type` entries, which this
-/// phase does not read. Per-thread rows stay empty, as on macOS.
-pub(crate) fn cpu_info() -> CpuInfo {
-    let text = std::fs::read_to_string("/proc/cpuinfo").unwrap_or_default();
-    let (mut name, mut vendor, mut flags) = (String::new(), String::new(), String::new());
-    let (mut processors_tally, mut cpu_cores, mut physical_ids, mut core_keys) =
-        (0u32, 0u32, HashSet::new(), HashSet::new());
-    let mut physical_id = String::new();
-    // Assigned by every `core id` line before its only read (the
-    // `(physical_id, core_id)` pair insert in that same arm).
-    let mut core_id: String;
-    for line in text.lines() {
-        let Some((key, value)) = line.split_once(':') else {
-            continue;
-        };
-        let (key, value) = (key.trim(), value.trim());
-        match key {
-            "model name" if name.is_empty() => {
-                name = value.split_whitespace().collect::<Vec<_>>().join(" ");
-            }
-            "vendor_id" if vendor.is_empty() => vendor = value.to_owned(),
-            "flags" if flags.is_empty() => flags = value.to_owned(),
-            "processor" => processors_tally += 1,
-            "physical id" => {
-                physical_ids.insert(value.to_owned());
-                physical_id = value.to_owned();
-            }
-            // `core id` follows `physical id` within the same block,
-            // so the pair is complete here (the `processor` line
-            // leads the block).
-            "core id" => {
-                core_id = value.to_owned();
-                if !physical_id.is_empty() {
-                    core_keys.insert((physical_id.clone(), core_id.clone()));
-                }
-            }
-            "cpu cores" if cpu_cores == 0 => cpu_cores = value.parse().unwrap_or(0),
-            _ => {}
-        }
-    }
-    let logical_from_stat = std::fs::read_to_string("/proc/stat")
-        .map(|text| {
-            text.lines()
-                .filter(|line| {
-                    line.starts_with("cpu")
-                        && line[3..].chars().next().is_some_and(|c| c.is_ascii_digit())
-                })
-                .count() as u32
-        })
-        .unwrap_or(0);
-    let logical = processors_tally.max(logical_from_stat).max(1);
-    let sockets = (physical_ids.len() as u32).max(1);
-    let cores = if !core_keys.is_empty() {
-        core_keys.len() as u32
-    } else if cpu_cores > 0 {
-        cpu_cores * sockets
-    } else {
-        logical
-    };
-    let (l1, l2, l3) = cache_sizes();
-    CpuInfo {
-        name,
-        vendor,
-        sockets,
-        cores,
-        logical,
-        l1,
-        l2,
-        l3,
-        virtualization: flags.split_whitespace().any(|f| f == "vmx" || f == "svm"),
-        ..Default::default()
-    }
-}
-
-/// Cache totals at `cpu0` from `/sys/devices/system/cpu/cpu0/cache`:
-/// L1 sums the data and instruction caches, L2/L3 their single level.
-fn cache_sizes() -> (u64, u64, u64) {
-    let (mut l1, mut l2, mut l3) = (0u64, 0u64, 0u64);
-    let Ok(read) = std::fs::read_dir("/sys/devices/system/cpu/cpu0/cache") else {
-        return (0, 0, 0);
-    };
-    for entry in read.flatten() {
-        let dir = entry.path();
-        let Some(level) = read_u64(&format!("{}/level", dir.display())) else {
-            continue;
-        };
-        let Some(size_text) = read_trimmed(&format!("{}/size", dir.display())) else {
-            continue;
-        };
-        let bytes = parse_cache_size(&size_text);
-        match level {
-            1 => l1 += bytes,
-            2 => l2 += bytes,
-            3 => l3 += bytes,
-            _ => {}
-        }
-    }
-    (l1, l2, l3)
-}
-
-fn parse_cache_size(text: &str) -> u64 {
-    let (digits, mult) = if let Some(rest) = text.strip_suffix('K') {
-        (rest, 1024)
-    } else if let Some(rest) = text.strip_suffix('M') {
-        (rest, 1024 * 1024)
-    } else {
-        (text, 1)
-    };
-    digits.trim().parse::<u64>().unwrap_or(0) * mult
 }
 
 /// Reads the SMBIOS structure table (`/sys/firmware/dmi/tables/DMI`,
@@ -1046,7 +937,7 @@ mod tests {
         );
     }
 
-    use super::{is_whole_disk, parse_cache_size, whole_disk_of};
+    use super::{is_whole_disk, whole_disk_of};
 
     #[test]
     fn whole_disk_names_match_the_partition_table_convention() {
@@ -1061,13 +952,5 @@ mod tests {
         assert_eq!(whole_disk_of("sda2").as_deref(), Some("sda"));
         assert_eq!(whole_disk_of("nvme0n1p3").as_deref(), Some("nvme0n1"));
         assert_eq!(whole_disk_of("mmcblk1p1").as_deref(), Some("mmcblk1"));
-    }
-
-    #[test]
-    fn cache_sizes_parse_kernel_suffixes() {
-        assert_eq!(parse_cache_size("32K"), 32 * 1024);
-        assert_eq!(parse_cache_size("512K"), 512 * 1024);
-        assert_eq!(parse_cache_size("8192K"), 8192 * 1024);
-        assert_eq!(parse_cache_size("2M"), 2 * 1024 * 1024);
     }
 }

@@ -13,6 +13,7 @@ where
 {
     RUNTIME.spawn(task)
 }
+#[cfg(any(windows, test))]
 pub fn block_on<F: Future>(task: F) -> F::Output {
     RUNTIME.block_on(task)
 }

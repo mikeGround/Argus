@@ -1,10 +1,5 @@
-//! In-place window fades are a Windows layered-window feature.
-//!
-//! The interface names the switch; here it always reads enabled and setting
-//! it does nothing.
-//!
-//! ponytail: animate `NSWindow.alphaValue` here if the window is controlled
-//! through AppKit.
+//! The window manager animates its windows itself. The interface's own fades
+//! only read the preference here.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

@@ -827,8 +827,6 @@ mod native {
 #[cfg(windows)]
 pub use native::{ServiceCatalog, remains, sweep_caches};
 
-
-
 #[cfg(target_os = "linux")]
 mod linux_native {
     use std::process::Command;
@@ -969,12 +967,9 @@ mod linux_native {
         let mut out = Vec::new();
         for line in text.lines() {
             let mut fields = line.split_whitespace();
-            let (Some(unit), Some(_load), Some(active), Some(sub)) = (
-                fields.next(),
-                fields.next(),
-                fields.next(),
-                fields.next(),
-            ) else {
+            let (Some(unit), Some(_load), Some(active), Some(sub)) =
+                (fields.next(), fields.next(), fields.next(), fields.next())
+            else {
                 continue;
             };
             if !unit.ends_with(".service") {

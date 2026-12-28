@@ -6,13 +6,7 @@ use crate::tasks::{TaskIdentity, requires_danger_warning};
 use gpui_kit::component::dialog::Dialog;
 use widgets::{ButtonExt, Tone};
 
-const IDENTITIES: [&str; 5] = [
-    "standard",
-    "administrator",
-    "otherUser",
-    "system",
-    "trustedInstaller",
-];
+use argus_view_logic::platform::TASK_IDENTITIES as IDENTITIES;
 
 pub(super) fn identity_index(key: &str) -> usize {
     IDENTITIES.iter().position(|&k| k == key).unwrap_or(0)
@@ -81,11 +75,6 @@ impl Desktop {
         }
         if boolean(args, "allPrivileges") && text(args, "identity") == "standard" {
             args["identity"] = json!("administrator");
-        }
-        // Only the standard identity exists on macOS.
-        if cfg!(target_os = "macos") {
-            args["identity"] = json!("standard");
-            args["allPrivileges"] = json!(false);
         }
 
         self.form("value", text(args, "command"), window, cx);
@@ -354,12 +343,6 @@ impl Desktop {
             .is_some_and(|m| m.kind == ModalKind::TaskDanger);
 
         let raw_identity = text(&modal.args, "identity");
-        // Only the standard identity exists on macOS.
-        let raw_identity = if cfg!(target_os = "macos") {
-            "standard"
-        } else {
-            raw_identity
-        };
         let identity = if raw_identity.is_empty() {
             if boolean(&modal.args, "elevated") {
                 "administrator"
@@ -418,12 +401,7 @@ impl Desktop {
             _ => None,
         };
 
-        let identities: &[&str] = if cfg!(target_os = "macos") {
-            &["standard"]
-        } else {
-            &IDENTITIES
-        };
-        let identity_options = identities
+        let identity_options = IDENTITIES
             .iter()
             .map(|&k| identity_label(k))
             .collect::<Vec<_>>();
@@ -631,9 +609,9 @@ impl Desktop {
                                         cx,
                                     ))
                                 })
-                                // 4. Enable all privileges checkbox (none
-                                // exist beyond the standard identity on macOS)
-                                .when(!cfg!(target_os = "macos"), |d| {
+                                // 4. Enable all privileges checkbox, which
+                                // only Windows accounts have
+                                .when(cfg!(windows), |d| {
                                     d.child(self.all_privileges_toggle(
                                         id,
                                         all_privileges,
@@ -1269,7 +1247,7 @@ mod tests {
     #[test]
     fn the_dialogs_identity_keys_decide_the_high_risk_warning() {
         for key in IDENTITIES {
-            assert_eq!(task_identity(key).as_str(), key);
+            assert_eq!(task_identity(key).as_str(), *key);
         }
         for (key, high_risk) in [
             ("standard", false),
@@ -1288,11 +1266,10 @@ mod tests {
 
     #[test]
     fn identity_indices_fall_back_to_standard() {
-        assert_eq!(identity_index("standard"), 0);
-        assert_eq!(identity_index("administrator"), 1);
-        assert_eq!(identity_index("otherUser"), 2);
-        assert_eq!(identity_index("system"), 3);
-        assert_eq!(identity_index("trustedInstaller"), 4);
+        for (at, key) in IDENTITIES.iter().enumerate() {
+            assert_eq!(identity_index(key), at);
+        }
+        assert_eq!(IDENTITIES[..2], ["standard", "administrator"]);
         assert_eq!(identity_index("unknown"), 0);
     }
 

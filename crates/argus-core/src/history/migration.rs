@@ -159,7 +159,7 @@ pub(super) fn move_with<T>(
     let mut left_behind = 0;
     for name in names {
         let path = redundant.join(name);
-        if let Err(e) = fs::remove_file(&path) {
+        if let Err(e) = super::publication::remove_unheld(&path) {
             crate::diagnostics::file_failure("history move cleanup", &path, &e);
             left_behind += 1;
         }

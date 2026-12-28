@@ -101,9 +101,14 @@ fn resolved(path: &Path) -> io::Result<PathBuf> {
 }
 fn distinct(current: &Path, destination: &Path) -> io::Result<()> {
     let resolve = |p: &Path| -> io::Result<PathBuf> {
-        Ok(PathBuf::from(
-            resolved(p)?.to_str().ok_or_else(invalid)?.to_lowercase(),
-        ))
+        let path = resolved(p)?;
+        // Names that differ in case alone are one folder on Windows.
+        if cfg!(windows) {
+            return Ok(PathBuf::from(
+                path.to_str().ok_or_else(invalid)?.to_lowercase(),
+            ));
+        }
+        Ok(path)
     };
     let a = resolve(current)?;
     let b = resolve(destination)?;

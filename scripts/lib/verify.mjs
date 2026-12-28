@@ -10,11 +10,11 @@ const RUST_TARGET = ["--target-dir", "target/rust-analyzer"];
 /**
  * The packages held to compile off Windows (docs/development/build.md): the
  * plugin format, the domain model, the interface's logic outside GPUI and the
- * use cases. A change to any of them lints them all for a macOS target, since
+ * use cases. A change to any of them lints them all for a Linux target, since
  * the later ones depend on the first (`pnpm check:portable`, a step of check.yml).
  */
 export const PORTABLE_PACKAGES = ["argus-plugin", "argus-core", "argus-view-logic", "argus-app"];
-const PORTABLE_TARGET = "aarch64-apple-darwin";
+const PORTABLE_TARGET = "x86_64-unknown-linux-gnu";
 const PORTABLE_CLIPPY = ["clippy", "--locked", "--target", PORTABLE_TARGET, ...PORTABLE_PACKAGES.flatMap((p) => ["-p", p]), ...RUST_TARGET, "--", "-D", "warnings"];
 
 /**
@@ -173,6 +173,7 @@ export const RUST_PACKAGE_PATHS = {
   "crates/argus-app": "argus-app",
   "crates/argus-view-logic": "argus-view-logic",
   "crates/argus-gpui": "argus-gpui",
+  "crates/argus-helper-linux": "argus-helper-linux",
   "src-gpui": "argus",
   "tools/window-probe": "argus-window-probe",
   "tools/update-signer": "argus-update-signer",

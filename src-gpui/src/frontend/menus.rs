@@ -3142,7 +3142,7 @@ mod tests {
     }
 }
 
-#[cfg(windows)]
-use argus_service::is_own_service;
 #[cfg(not(windows))]
 use crate::service::is_own_service;
+#[cfg(windows)]
+use argus_service::is_own_service;

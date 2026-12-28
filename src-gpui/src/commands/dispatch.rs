@@ -176,6 +176,9 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         AppCommand::SmuTableSample => Ok(AppReply::SmuTableSample(Box::new(
             argus_service::smu_table_sample(),
         ))),
+        // Only the Windows driver reads the table.
+        #[cfg(not(windows))]
+        AppCommand::SmuTableSample => Ok(AppReply::SmuTableSample(Box::default())),
         AppCommand::DiskDetails { index } => Ok(AppReply::DiskDetails(Box::new(
             commands::disk_details(index),
         ))),
@@ -388,10 +391,6 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         }
         AppCommand::OpenSensorDriverPage => {
             commands::open_sensor_driver_page()?;
-            Ok(AppReply::Unit)
-        }
-        AppCommand::OpenHelperApprovalSettings => {
-            commands::open_helper_approval_settings()?;
             Ok(AppReply::Unit)
         }
         AppCommand::OpenHomepage => {

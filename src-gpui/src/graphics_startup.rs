@@ -39,6 +39,7 @@ struct Marker {
     started: bool,
 }
 
+#[cfg(any(windows, test))]
 fn marker_path(dir: &Path) -> PathBuf {
     dir.join(concat!(
         "graphics-start-",
@@ -61,6 +62,7 @@ impl Marker {
 
 impl Startup {
     /// The launch holds the marker until `launched`.
+    #[cfg(any(windows, test))]
     fn begin(dir: &Path) -> Self {
         let marker = marker_path(dir);
         // Never open an existing file for writing, or follow a final symlink.
@@ -138,6 +140,7 @@ pub(crate) fn remove_marker(path: &Path) -> bool {
         && fs::remove_file(path).is_ok()
 }
 
+#[cfg(any(windows, test))]
 pub(crate) fn begin(dir: &Path) -> bool {
     START.get_or_init(|| Startup::begin(dir)).software
 }

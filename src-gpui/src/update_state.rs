@@ -248,6 +248,7 @@ pub struct InstallError {
 }
 
 impl InstallError {
+    #[cfg(windows)]
     pub(crate) fn failed(message: String) -> Self {
         Self {
             cancelled: false,

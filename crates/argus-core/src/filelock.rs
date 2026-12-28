@@ -305,8 +305,6 @@ mod native {
 #[cfg(windows)]
 pub use native::*;
 
-
-
 #[cfg(target_os = "linux")]
 mod native {
     use std::collections::BTreeMap;
@@ -317,13 +315,8 @@ mod native {
     use crate::handles::ScanEvent;
     use crate::identity::ProcessBirthMs;
 
-    // ponytail: Linux has no Restart Manager. The fd scan in
-    // `handles::scan` (`/proc/<pid>/fd` symlinks) is the same
-    // on-demand, host-off-thread shape, so this aggregates its hits
-    // per process instance instead of duplicating the enumeration.
-    // Ceiling: only processes the caller may read (its own, at
-    // standard rights) can be reported; other users' holders need a
-    // privileged helper.
+    /// The hits of `handles::scan`, by process. It sees the processes this
+    /// account may look into: its own, or all of them as root.
     pub fn find_lockers(paths: &[String]) -> Result<LockReport, ActionError> {
         let mut files = Vec::new();
         let mut truncated = false;
@@ -380,10 +373,6 @@ mod native {
                 true
             })?;
         }
-        // Note: `Locker.handle_count` stays 0 in the base report; the
-        // host merges the privileged handle scan's counts on top, as
-        // on macOS.
-
         Ok(LockReport {
             lockers: by_instance.into_values().collect(),
             files_checked,

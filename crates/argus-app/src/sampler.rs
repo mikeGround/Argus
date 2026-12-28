@@ -15,9 +15,9 @@ use std::time::Instant;
 use crate::channel::Channel;
 #[cfg(windows)]
 use argus_core::Collector;
+use argus_core::Snapshot;
 #[cfg(target_os = "linux")]
 use argus_core::collector::Collector;
-use argus_core::Snapshot;
 use argus_core::history;
 #[cfg(any(windows, target_os = "linux", test))]
 use argus_core::history::HistoryRecorder;
@@ -51,7 +51,7 @@ pub enum WindowState {
 type Probe = Box<dyn Fn() -> WindowState + Send>;
 
 /// Last completed sample, including ticks that were not sent to a paused UI.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 #[derive(Clone, Copy, Default)]
 pub struct Activity {
     pub samples: u64,
@@ -62,27 +62,27 @@ pub struct Activity {
     pub at: Option<Instant>,
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod away;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub use away::{begin_away, end_away};
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 struct Published {
     last: Option<Activity>,
     away: Option<away::Period>,
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 static ACTIVITY: std::sync::Mutex<Published> = std::sync::Mutex::new(Published {
     last: None,
     away: None,
 });
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 static SAMPLES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub fn activity() -> Activity {
     Activity {
         samples: SAMPLES.load(std::sync::atomic::Ordering::Relaxed),
@@ -91,6 +91,37 @@ pub fn activity() -> Activity {
             .ok()
             .and_then(|info| info.last)
             .unwrap_or_default()
+    }
+}
+
+/// Notes a completed sample for the reports and for the time away.
+#[cfg(any(windows, target_os = "linux"))]
+fn publish_activity(
+    snapshot: &Snapshot,
+    started: Instant,
+    state: WindowState,
+    paused: bool,
+    interval: Duration,
+) {
+    SAMPLES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let pid = std::process::id();
+    let threads = snapshot
+        .processes
+        .iter()
+        .find(|p| p.pid == pid)
+        .map(|p| p.threads);
+    if let Ok(mut published) = ACTIVITY.try_lock() {
+        if let Some(away) = published.away.as_mut() {
+            away.sample(started, state, paused, interval);
+        }
+        published.last = Some(Activity {
+            interval_ms: interval.as_millis() as u64,
+            state: Some(state),
+            paused,
+            threads,
+            at: Some(Instant::now()),
+            ..Default::default()
+        });
     }
 }
 
@@ -385,7 +416,7 @@ pub struct Sampler {
     tx: Sender<Control>,
 }
 
-/// Rule statistics of the macOS sampler's own engine, mirrored from
+/// Rule statistics of the Linux sampler's own engine, mirrored from
 /// `RuleEngine::stats` after each apply (the Windows `RuleRunner`
 /// holds the same map on its worker). The host reads a clone through
 /// [`rule_stats_snapshot`].
@@ -775,26 +806,7 @@ impl Sampler {
                             "recording interrupted",
                         );
                     }
-                    SAMPLES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    let pid = std::process::id();
-                    let threads = snapshot
-                        .processes
-                        .iter()
-                        .find(|p| p.pid == pid)
-                        .map(|p| p.threads);
-                    if let Ok(mut published) = ACTIVITY.try_lock() {
-                        if let Some(away) = published.away.as_mut() {
-                            away.sample(tick_started, state, paused, period);
-                        }
-                        published.last = Some(Activity {
-                            interval_ms: period.as_millis() as u64,
-                            state: Some(state),
-                            paused,
-                            threads,
-                            at: Some(Instant::now()),
-                            ..Default::default()
-                        });
-                    }
+                    publish_activity(&snapshot, tick_started, state, paused, period);
                     // Covers collection, enrichment, and history/watch writes.
                     // QPC can also jump across standby/resume; rate-limited.
                     if tick_started.elapsed() >= Duration::from_secs(5) {
@@ -818,16 +830,10 @@ impl Sampler {
         Self { tx }
     }
 
-    /// macOS/Linux sampling thread: the same control channel, cadence
-    /// schedule, history recorder, watch slot and maintenance worker as
-    /// the Windows thread above, but no privileged-service clients
-    /// (none exist on macOS/Linux) and no power tracker. Process rules
-    /// arrive over `Control::SetRules` and are applied here after each
-    /// sample with
-    /// the shared rule engine; the engine's counts are mirrored into
-    /// `RULE_STATS` for the host's `RuleRunner::stats` to read.
-    /// A kernel-sensor control is logged once and otherwise ignored; it is
-    /// never reported as applied.
+    /// The Linux sampling thread: the control channel, cadence, history and
+    /// maintenance are those of the Windows one above. There is no privileged
+    /// service, so the process rules are applied here after each sample, and
+    /// their counts kept in `RULE_STATS`.
     #[cfg(target_os = "linux")]
     pub fn spawn(make_collector: impl FnOnce() -> Collector + Send + 'static) -> Self {
         let (tx, rx) = mpsc::channel::<Control>();
@@ -849,7 +855,7 @@ impl Sampler {
                 let mut schedule = Schedule::new(Instant::now(), interval);
                 let mut last_cache_sweep = Instant::now();
                 let mut owed = None;
-                let mut kernel_sensors_reported = false;
+                let mut standby = false;
                 let mut rule_engine = argus_core::rules::RuleEngine::default();
 
                 loop {
@@ -857,21 +863,22 @@ impl Sampler {
                     let state = window.as_ref().map_or(WindowState::Shown, |probe| probe());
                     let forced = match received {
                         Ok(Control::SetRules(rules)) => {
-                            rule_engine.set_rules(rules);
+                            rule_engine.set_rules(rules, Some(&argus_core::hardware::cpu_info()));
                             rule_engine.reset_executor();
                             store_rule_stats(rule_engine.stats());
                             continue;
                         }
-                        Ok(Control::SetKernelSensors(enabled)) => {
-                            if !kernel_sensors_reported {
-                                kernel_sensors_reported = true;
-                                #[cfg(target_os = "linux")]
-                                log::warn!(
-                                    "kernel sensor control unavailable on Linux (enabled={enabled}); ignoring"
-                                );
+                        // The Linux rows always name the account.
+                        Ok(Control::SetProcessUserNames(_)) => continue,
+                        Ok(Control::Standby(sleeping)) => {
+                            standby = sleeping;
+                            if !sleeping {
+                                schedule.resume(Instant::now());
                             }
-                            true
+                            continue;
                         }
+                        // There is no kernel driver to read with.
+                        Ok(Control::SetKernelSensors(_)) => continue,
                         Ok(Control::SetExtraCounters { rows, fill }) => {
                             let added = fill && rows.adds_to(&extra_counters);
                             collector.set_extra_counters(rows.clone());
@@ -972,7 +979,7 @@ impl Sampler {
                     if !forced {
                         schedule.tick(now, period);
                     }
-                    if subscriber.is_none() {
+                    if standby || subscriber.is_none() {
                         continue;
                     }
                     if forced {
@@ -984,32 +991,23 @@ impl Sampler {
                     }
 
                     let stale_after = schedule.taken(now, forced, period);
+                    let tick_started = Instant::now();
                     collector.set_background(state != WindowState::Shown);
                     let snapshot = collector.sample();
-                    // Process rules, mirroring the Windows RuleRunner:
-                    // the shared engine checks each new instance once
-                    // (and every running one again after a rules
-                    // change) and executes through the local actions.
-                    // Efficiency mode has no macOS equivalent, so its
-                    // unsupported result does not block the priority.
+                    // The engine checks each new instance once, and every
+                    // running one again after the rules changed.
                     rule_engine.apply_with(
                         snapshot
                             .processes
                             .iter()
                             .map(|p| (p.pid, p.create_time, p.name.as_ref())),
                         |rule, pid, created| {
-                            if let Some(on) = rule.efficiency
-                                && let Err(error) =
-                                    argus_core::actions::set_efficiency_mode(pid, created, on)
-                                && error != argus_core::actions::ActionError::UnsupportedPlatform
-                            {
-                                return Err(error);
-                            }
-                            if let Some(priority) = rule.priority {
-                                argus_core::actions::set_priority(pid, created, priority)
-                                    .map(|_| ())?;
-                            }
-                            Ok(())
+                            let limits = argus_core::rules::apply_rule(rule, pid, created)?;
+                            Ok(if rule.kept(limits.as_ref()) {
+                                argus_core::rules::RuleOutcome::Applied
+                            } else {
+                                argus_core::rules::RuleOutcome::Limited
+                            })
                         },
                     );
                     store_rule_stats(rule_engine.stats());
@@ -1028,6 +1026,7 @@ impl Sampler {
                             "recording interrupted",
                         );
                     }
+                    publish_activity(&snapshot, tick_started, state, paused, period);
                     // A paused view stays as it is, except right after an action.
                     let send =
                         publish_refresh(&mut owed, collector.process_sample_started()) || !paused;
@@ -1148,6 +1147,7 @@ mod tests {
                 applied: 2,
                 denied: 1,
                 failed: 0,
+                limited: 1,
             },
         );
         store_rule_stats(stats.clone());

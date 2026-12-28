@@ -143,7 +143,7 @@ jobs:
       - name: Install Rust
         run: |
           toolchain="$(cat .rust-version)-x86_64-pc-windows-msvc"
-          rustup toolchain install "$toolchain" --profile minimal --component clippy --target aarch64-pc-windows-msvc,aarch64-apple-darwin --no-self-update
+          rustup toolchain install "$toolchain" --profile minimal --component clippy --target aarch64-pc-windows-msvc,x86_64-unknown-linux-gnu --no-self-update
           rustup default "$toolchain"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -163,8 +163,8 @@ jobs:
         run: cargo clippy --workspace --all-targets --target aarch64-pc-windows-msvc --locked -- -D warnings
       # The domain model, the interface's logic and the use cases compile
       # off Windows; only this keeps Windows code from slipping into them.
-      - name: Clippy (portable crates, macOS target)
-        run: cargo clippy --target aarch64-apple-darwin -p argus-plugin -p argus-core -p argus-view-logic -p argus-app --locked -- -D warnings
+      - name: Clippy (portable crates, Linux target)
+        run: cargo clippy --target x86_64-unknown-linux-gnu -p argus-plugin -p argus-core -p argus-view-logic -p argus-app --locked -- -D warnings
 
   test:
     name: Rust tests

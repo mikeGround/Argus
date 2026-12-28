@@ -3,15 +3,27 @@
 //! the check of a folder an elevated run picks.
 use super::*;
 
+/// The system's own codes for access denied and a full disk.
+#[cfg(windows)]
+const DENIED: i32 = 5;
+#[cfg(windows)]
+const FULL: i32 = 112;
+#[cfg(not(windows))]
+const DENIED: i32 = libc::EACCES;
+#[cfg(not(windows))]
+const FULL: i32 = libc::ENOSPC;
+
 #[test]
 fn write_failures_are_told_by_their_cause() {
     let kind = |code| WriteFailure::of(&io::Error::from_raw_os_error(code));
     // Access denied, a write-protected medium, a full disk.
-    assert_eq!(kind(5), WriteFailure::Denied);
-    assert_eq!(kind(19), WriteFailure::Denied);
-    assert_eq!(kind(112), WriteFailure::Full);
-    assert_eq!(kind(39), WriteFailure::Full);
-    assert_eq!(kind(32), WriteFailure::Other);
+    #[cfg(windows)]
+    let (denied, full, other) = ([DENIED, 19], [FULL, 39], 32);
+    #[cfg(not(windows))]
+    let (denied, full, other) = ([DENIED, libc::EROFS], [FULL, libc::EDQUOT], libc::EIO);
+    assert_eq!(denied.map(kind), [WriteFailure::Denied; 2]);
+    assert_eq!(full.map(kind), [WriteFailure::Full; 2]);
+    assert_eq!(kind(other), WriteFailure::Other);
     assert_eq!(
         WriteFailure::of(&io::ErrorKind::PermissionDenied.into()),
         WriteFailure::Denied
@@ -21,7 +33,7 @@ fn write_failures_are_told_by_their_cause() {
 #[test]
 fn a_recorder_tells_failures_from_the_second_in_a_row_until_it_writes() {
     let dir = temp_dir("write-failure");
-    let denied = io::Error::from_raw_os_error(5);
+    let denied = io::Error::from_raw_os_error(DENIED);
     let mut rec = HistoryRecorder::new(dir.clone());
     let before = write_failures_begun();
     // One failure may be a brief lock: the retry comes five seconds later.
@@ -34,7 +46,7 @@ fn a_recorder_tells_failures_from_the_second_in_a_row_until_it_writes() {
     // Failing on tells nothing new; a change of cause only changes the kind.
     // Other tests' recorders move the counts too, so only growth is checked.
     let changed = write_failures_changed();
-    rec.note_io_failure(&io::Error::from_raw_os_error(112));
+    rec.note_io_failure(&io::Error::from_raw_os_error(FULL));
     assert_eq!(write_failure(&dir), Some(WriteFailure::Full));
     assert!(write_failures_changed() > changed);
     let changed = write_failures_changed();
@@ -129,7 +141,9 @@ fn removing_a_history_folder_keeps_what_argus_did_not_write() {
 fn a_folder_refused_to_standard_rights_is_told_apart() {
     let refused = io::Error::new(io::ErrorKind::PermissionDenied, StandardRightsDenied);
     assert!(denied_to_standard_rights(&refused));
-    assert!(!denied_to_standard_rights(&io::Error::from_raw_os_error(5)));
+    assert!(!denied_to_standard_rights(&io::Error::from_raw_os_error(
+        DENIED
+    )));
 }
 
 #[cfg(windows)]

@@ -791,6 +791,9 @@ impl ProcessSource for LinuxProcessSource {
                 ppid: entry.ppid,
                 create_time: ProcessBirthMs(entry.start_ms),
                 name: name.into(),
+                user_name: (!counters_pending)
+                    .then(|| user_name_for_uid(entry.uid))
+                    .flatten(),
                 path,
                 cpu,
                 cpu_time: user_ns.saturating_add(system_ns) / 1_000_000,

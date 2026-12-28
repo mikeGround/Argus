@@ -183,7 +183,9 @@ pub fn without_account<'a>(value: &'a Path, own: Option<&Path>) -> Cow<'a, Path>
     let under_users = if rooted {
         segments.windows(2).position(|pair| {
             pair[0].eq_ignore_ascii_case("Users")
-                && !SHARED.iter().any(|shared| pair[1].eq_ignore_ascii_case(shared))
+                && !SHARED
+                    .iter()
+                    .any(|shared| pair[1].eq_ignore_ascii_case(shared))
         })
     } else {
         None
@@ -197,7 +199,11 @@ pub fn without_account<'a>(value: &'a Path, own: Option<&Path>) -> Cow<'a, Path>
                 .collect::<Vec<_>>()
         })
         .filter(|segments| {
-            segments.iter().filter(|segment| !segment.is_empty()).count() >= 2
+            segments
+                .iter()
+                .filter(|segment| !segment.is_empty())
+                .count()
+                >= 2
                 && !segments
                     .iter()
                     .any(|segment| segment.eq_ignore_ascii_case("system32"))

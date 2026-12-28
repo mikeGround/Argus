@@ -352,8 +352,6 @@ mod native {
 #[cfg(windows)]
 pub use native::*;
 
-
-
 #[cfg(target_os = "linux")]
 mod native_linux {
     use std::ffi::CStr;
@@ -365,21 +363,15 @@ mod native_linux {
             pid,
             ..Default::default()
         };
-        // `/proc/<pid>/status` answers for every pid on a default
-        // mount; a refused read (another user's process under
-        // `hidepid`, or a pid that has exited) leaves the process
-        // inaccessible, exactly as a refused TBSDINFO read does on
-        // macOS.
+        // Refused only under `hidepid`, for another account's process, or
+        // for one that has ended.
         let Ok(text) = std::fs::read_to_string(format!("/proc/{pid}/status")) else {
             return d;
         };
         let mut uid: Option<libc::uid_t> = None;
         for line in text.lines() {
             if let Some(rest) = line.strip_prefix("Uid:") {
-                uid = rest
-                    .split_whitespace()
-                    .next()
-                    .and_then(|v| v.parse().ok());
+                uid = rest.split_whitespace().next().and_then(|v| v.parse().ok());
                 break;
             }
         }
@@ -387,11 +379,6 @@ mod native_linux {
         d.command_line = command_line(pid);
         d.user = uid.and_then(user_name);
         d.priority_class = nice_of(pid).map(priority_class);
-        // ponytail: integrity, elevation and architecture have no
-        // Linux source in this model (no token levels, no PE
-        // machine types), and version_info reads Windows PE
-        // resources. They stay unknown rather than simulated, as on
-        // macOS.
         d
     }
 
@@ -442,10 +429,6 @@ mod native_linux {
     }
 
     /// The same bands `actions::Priority::from_nice` uses on Linux.
-    ///
-    /// ponytail: nice-to-class thresholds live in two places (actions
-    /// and here) because the enums differ; unify if a third reader
-    /// appears.
     fn priority_class(nice: libc::c_int) -> PriorityClass {
         if nice <= -16 {
             PriorityClass::Realtime

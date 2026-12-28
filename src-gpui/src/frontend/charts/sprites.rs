@@ -71,11 +71,11 @@ impl ChartImage {
         }
     }
 
-    pub(super) fn lost(&self, window: &Window) -> bool {
+    pub(super) fn lost(&self, _window: &Window) -> bool {
         match self {
             Self::Pixels(_) => false,
             #[cfg(target_os = "windows")]
-            Self::Uploaded(image) => !image.is_resident(window),
+            Self::Uploaded(image) => !image.is_resident(_window),
         }
     }
 

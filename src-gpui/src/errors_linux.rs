@@ -1,21 +1,16 @@
-//! Error text for the non-Windows host.
-//!
-//! The Windows modules translate structured service and task-manager errors.
-//! Without those services, the interface only needs a localized sentence for
-//! the codes it can receive; the details of a Windows service error cannot
-//! reach it here.
-//!
-//! ponytail: every service, driver and task-manager failure reads as the same
-//! "unavailable" sentence. The upgrade path is to translate the macOS helper's
-//! structured errors here.
+//! Error text on Linux: what the actions, the root helper and transfers of
+//! settings may fail with. Of the Windows services only the names are here,
+//! and they read as unavailable.
 
+use crate::service::taskmgr::{Error as TaskmgrError, TaskmgrDetail};
+use crate::service::{AdminError, DriverError, ServiceIssue};
+use argus_app::plugins::PluginFailure;
 use argus_app::settings::transfer::{TransferError, TransferOp};
 use argus_core::actions::ActionError;
 use argus_core::filelock::RestartManagerError;
 use argus_core::handles::{HandleFailure, HandleScanIssue};
 use argus_core::tr;
-use crate::service::{AdminError, DriverError, ServiceIssue};
-use crate::service::taskmgr::{Error as TaskmgrError, TaskmgrDetail};
+use argus_plugin::PluginError;
 
 fn unavailable() -> String {
     tr!("service.incompatible")
@@ -149,5 +144,40 @@ pub(crate) fn format_transfer_error(op: TransferOp, error: &TransferError) -> St
             tr!("settings.transfer.error.apply", error = io_text())
         }
         (TransferOp::Restart, _) => tr!("settings.transfer.error.restart", error = io_text()),
+    }
+}
+
+/// Why a language plugin cannot be used, added or removed. Nothing of the
+/// plugin's own text is in it.
+pub(crate) fn plugin_failure(failure: &PluginFailure) -> String {
+    let invalid = |error: &PluginError| match error {
+        PluginError::TooLarge => tr!("settings.plugins.error.tooLarge"),
+        PluginError::NotUtf8 | PluginError::ByteOrderMark => {
+            tr!("settings.plugins.error.encoding")
+        }
+        PluginError::Malformed { line, column } => {
+            tr!(
+                "settings.plugins.error.malformed",
+                line = line,
+                column = column
+            )
+        }
+        PluginError::UnknownFormat => tr!("settings.plugins.error.newer"),
+        PluginError::UnknownKind => tr!("settings.plugins.error.kind"),
+        PluginError::Field(field) => {
+            tr!("settings.plugins.error.field", field = field.name())
+        }
+        PluginError::TooManyTexts => tr!("settings.plugins.error.tooMany"),
+        PluginError::DuplicateKey => tr!("settings.plugins.error.duplicate"),
+    };
+    match failure {
+        PluginFailure::Invalid(error) => invalid(error),
+        PluginFailure::Missing => tr!("settings.plugins.error.missing"),
+        PluginFailure::Full => tr!(
+            "settings.plugins.error.full",
+            most = argus_app::plugins::MAX_PLUGINS
+        ),
+        PluginFailure::Linked => tr!("settings.plugins.error.linked"),
+        PluginFailure::Io(error) => argus_core::os_message::io_error(error),
     }
 }

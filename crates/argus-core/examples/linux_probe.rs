@@ -70,11 +70,7 @@ fn main() {
             None => println!("pid {want}: NOT PRESENT"),
         }
     }
-    let nonzero_mem = snap
-        .processes
-        .iter()
-        .filter(|p| p.working_set > 0)
-        .count();
+    let nonzero_mem = snap.processes.iter().filter(|p| p.working_set > 0).count();
     let nonzero_cpu = snap.processes.iter().filter(|p| p.cpu > 0.).count();
     println!(
         "rows with memory: {nonzero_mem}/{}; rows with cpu>0: {nonzero_cpu}",
@@ -118,7 +114,10 @@ fn main() {
         );
     }
     for n in &snap.hardware.nics {
-        println!("nic {} id={:?} kind={}", n.info.name, n.info.id, n.info.kind);
+        println!(
+            "nic {} id={:?} kind={}",
+            n.info.name, n.info.id, n.info.kind
+        );
     }
     for want in [1u32, std::process::id()] {
         let d = argus_core::details::query(want, None);

@@ -54,6 +54,49 @@ pub(in crate::frontend) fn background(look: &DesktopMonitor) -> f32 {
     }
 }
 
+/// Passes the pointer over the monitor's window on: a drag moves the window
+/// or its edge, a double click shows Argus, a right click opens the monitor's
+/// settings, and resting on a group its card (`shell::desk`). On Windows the
+/// window's own procedure sees to all of it.
+#[cfg(target_os = "linux")]
+pub(in crate::frontend) fn follow_pointer(
+    desk: crate::shell::WindowHandle,
+    window: &mut gpui_kit::gpui::Window,
+) {
+    use crate::shell::desk as host;
+    use gpui_kit::gpui::{
+        DispatchPhase, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent,
+    };
+    window.on_mouse_event(move |event: &MouseDownEvent, phase, window, _| {
+        if phase != DispatchPhase::Bubble {
+            return;
+        }
+        match event.button {
+            MouseButton::Left => host::pressed(desk, window.scale_factor()),
+            MouseButton::Right => host::asked_for_settings(),
+            _ => {}
+        }
+    });
+    window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, _| {
+        if phase != DispatchPhase::Bubble {
+            return;
+        }
+        if event.pressed_button == Some(MouseButton::Left) {
+            host::dragged(desk);
+        } else {
+            let scale = window.scale_factor();
+            let physical = |value: Pixels| (f32::from(value) * scale).round() as i32;
+            host::over([physical(event.position.x), physical(event.position.y)]);
+        }
+    });
+    window.on_mouse_event(move |event: &MouseUpEvent, phase, _, _| {
+        if phase == DispatchPhase::Bubble && event.button == MouseButton::Left {
+            host::released(desk);
+        }
+    });
+    window.on_mouse_event(move |_: &MouseExitEvent, _, _, _| host::left());
+}
+
 /// Below this the background no longer carries the text by itself: it has a
 /// halo, and muted text is written as the rest is, a little fainter.
 const HALO_BELOW: f32 = 0.6;

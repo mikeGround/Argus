@@ -1,8 +1,4 @@
-//! Diagnostics that the interface asks for on macOS.
-//!
-//! The Windows environment reader (registry version, token kind) has no
-//! meaning here. The interface only names `windows_version`; it answers
-//! "unknown" rather than invent a value.
+//! What the interface asks about the system for a bug report.
 
 pub(crate) fn windows_version() -> Option<&'static str> {
     None

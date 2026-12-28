@@ -1,12 +1,6 @@
-//! In-app updates are a Windows installer feature.
-//!
-//! The interface still names the update types and the settings page names the
-//! proxy presets. This module keeps those names, reports the updater as
-//! disabled, and refuses to install: it never says an update was checked or
-//! installed.
-//!
-//! ponytail: no feed is fetched and no installer runs. The upgrade path is a
-//! signed macOS update channel behind this module.
+//! Argus updates itself on Windows only: releases carry no files for Linux.
+//! This module answers what the interface asks of the updater, as one that is
+//! turned off, and opens release pages.
 
 use std::sync::Mutex;
 
@@ -28,8 +22,6 @@ pub fn init_updates(_identifier: &str, _settings_unread: bool) -> (Updates, bool
     (Updates(Mutex::new(Inner::new(status)), restored), false)
 }
 
-pub fn start(_app: &Host) {}
-
 pub fn status(app: &Host) -> UpdateStatus {
     app.updates().0.lock().unwrap().status.clone()
 }
@@ -41,7 +33,7 @@ pub fn reset(_app: &Host) {}
 pub fn install(_app: &Host) -> Result<(), InstallError> {
     Err(InstallError {
         cancelled: false,
-        message: "the update installer is unavailable on macOS".into(),
+        message: argus_core::tr!("app.failed"),
     })
 }
 
@@ -57,16 +49,14 @@ pub fn normalize_proxy(proxy: &str) -> Result<String, String> {
     }
 }
 
-pub fn open_release_page(version: &str) -> Result<(), String> {
-    crate::shell::open_url(&format!("{REPO}/releases/tag/v{version}"))
-}
-
-pub fn run_mode() -> Option<i32> {
-    None
-}
-
-pub fn take_relaunch_hidden(_app: &Host) -> bool {
+pub(crate) fn unasked_checks_allowed(_update_check: bool, _onboarding_completed: u32) -> bool {
     false
+}
+
+pub fn reroute(_app: &Host) {}
+
+pub fn open_release_page(version: &str, _mirror_download: bool) -> Result<(), String> {
+    crate::shell::open_url(&format!("{REPO}/releases/tag/v{version}"))
 }
 
 /// The offered release's notes follow the interface language on Windows;

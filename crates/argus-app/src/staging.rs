@@ -156,11 +156,13 @@ fn is_staging(name: &str, file: &str) -> bool {
 mod tests {
     use super::{HELD_PATIENCE, create, is_staging, replace_waiting};
     use std::io::Write;
-    use std::os::windows::fs::OpenOptionsExt;
     use std::time::Duration;
-
+    // Files are not locked by being open elsewhere.
+    #[cfg(windows)]
     #[test]
     fn a_file_another_program_holds_for_a_moment_is_still_replaced() {
+        use std::os::windows::fs::OpenOptionsExt;
+
         let directory = crate::test_dir::TestDir::new("staging-held");
         let target = directory.path().join("settings.json");
         let read_only_sharing = || {

@@ -3,6 +3,8 @@
 //! waits for this window here.
 use super::{Context, Desktop, Window};
 
+pub(in crate::frontend) const TASK_MANAGER_FADE: &str = "motion.taskManager";
+
 #[derive(Default)]
 pub(in crate::frontend) struct TaskManagerActivation {
     pub(super) pending: bool,

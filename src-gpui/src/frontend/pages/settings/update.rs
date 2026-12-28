@@ -246,11 +246,7 @@ impl Desktop {
             ),
             [title, current, detail, label("settings.update.check")],
         ));
-        // With updates disabled (the host stub on macOS) the check
-        // schedule, channel, route and proxy have nothing to act on; the
-        // check button above is already hidden in that state, and the
-        // star reminder below is independent of it.
-        if !self.held.settings.unread && state != Some(UpdatePhase::Disabled) {
+        if argus_view_logic::platform::UPDATES && !self.held.settings.unread {
             self.update_preferences(cards, window, cx);
         }
     }

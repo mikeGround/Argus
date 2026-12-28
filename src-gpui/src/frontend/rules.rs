@@ -6,9 +6,9 @@
 //! holds and is told of every sample; its commands go out with the main
 //! window (`in_main`), which is there to take their answers however soon this
 //! one closes.
+use super::caption::DragsWindow as _;
 use super::dialogs::{CoreHost, CorePicker};
 use super::tool_window::ToolWindow;
-use super::caption::DragsWindow as _;
 use super::*;
 use crate::frontend::backend::settings_edit::{self, SettingsEdit};
 use argus_core::rules::{ProcessRule, RuleCores, Unfit};

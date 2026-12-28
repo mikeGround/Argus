@@ -6,7 +6,7 @@
 //! Timer thread on its first expiry: `RawTask::run` polls the timer
 //! future, then wakes the task's awaiter through a waker whose vtable
 //! pointer is null (`call *0`, observed under gdb on a clean build;
-//! macOS/Windows dispatch paths are unaffected and keep the upstream
+//! The Windows dispatch path is unaffected and keeps the upstream
 //! timer).
 //!
 //! ponytail: one sleeping thread per timer on Linux. Argus timers are

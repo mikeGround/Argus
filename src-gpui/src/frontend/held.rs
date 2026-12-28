@@ -10,6 +10,10 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+#[cfg(not(windows))]
+use crate::service as argus_service;
+#[cfg(not(windows))]
+use crate::service::ServiceStatus;
 use argus_app::commands::{AppInfo, HistoryUsageView};
 use argus_core::Signature;
 use argus_core::details::ProcessDetails;
@@ -22,10 +26,6 @@ use argus_core::rules::RuleStats;
 use argus_core::watch::WatchView;
 #[cfg(windows)]
 use argus_service::ServiceStatus;
-#[cfg(not(windows))]
-use crate::service::ServiceStatus;
-#[cfg(not(windows))]
-use crate::service as argus_service;
 
 use super::answers::Answer;
 use crate::app_command::AppReply;
@@ -393,6 +393,8 @@ mod tests {
     use super::{Heard, Held};
     use crate::app_command::AppReply;
     use crate::frontend::answers::Answer;
+    #[cfg(not(windows))]
+    use crate::service as argus_service;
 
     fn debugger(name: Option<&str>) -> AppReply {
         AppReply::OptionalText(name.map(str::to_owned))
@@ -485,7 +487,10 @@ mod tests {
         assert!(held.keep(&Answer::Administrator, &status(None)));
         // A change made since, even before the start's is announced, and
         // one asked for again, are not the start's.
-        assert!(held.keep(&Answer::Administrator, &status(Some(AdminError::Busy))));
+        assert!(held.keep(
+            &Answer::Administrator,
+            &status(Some(AdminError::Development))
+        ));
         held.forget(&Answer::Administrator);
         assert!(held.keep(&Answer::Administrator, &status(Some(AdminError::Fallback))));
         assert_eq!(

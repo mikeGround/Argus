@@ -76,6 +76,7 @@ pub fn parse_after_exit(args: &[String]) -> Option<Predecessor> {
 }
 
 /// Whether `args` came from an in-place self-restart (`--after-exit`).
+#[cfg(any(windows, test))]
 pub fn has_after_exit(args: &[String]) -> bool {
     args.iter().any(|arg| arg == AFTER_EXIT_ARG)
 }

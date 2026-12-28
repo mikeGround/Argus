@@ -70,17 +70,6 @@ impl RestartError {
     }
 }
 
-
-#[cfg(target_os = "linux")]
-pub fn system_explorer() -> Result<String, RestartError> {
-    Ok("/usr/bin/xdg-open".to_owned())
-}
-
-#[cfg(not(any(windows, unix)))]
-pub fn system_explorer() -> Result<String, RestartError> {
-    Err(RestartError::unsupported())
-}
-
 #[cfg(not(windows))]
 pub fn current() -> Option<Identity> {
     None
