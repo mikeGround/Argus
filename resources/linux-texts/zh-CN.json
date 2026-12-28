@@ -13,13 +13,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux 已向进程和系统自身承诺提供的内存。每个已提交的页面都需要物理内存或分页文件中的空间。",
-      "commitLimitDescription": "剩余 {left}；自 Linux 启动以来，已提交内存的峰值为 {peak}"
+      "committedDescription": "Linux 已向进程和系统自身承诺提供的内存。每个已提交的页面都需要物理内存或交换空间中的空间。",
+      "commitLimitDescription": "剩余 {left}；自 Linux 启动以来，已提交内存的峰值为 {peak}",
+      "commitLimitSplit": "物理内存 {memory} 加交换空间 {file}",
+      "committedPageFile": "交换空间 {value}",
+      "pageFileUsage": "交换空间：使用中 {used}（峰值 {peak}），共 {size}",
+      "pageFileDescription": "有多个交换空间时，峰值为各交换空间峰值之和"
     },
     "gpu": {
       "utilSource": {
         "windows": "Linux 引擎"
-      }
+      },
+      "activityHint": "统计口径与 GPU 引擎利用率不同。"
     }
   },
   "processes": {
@@ -52,6 +57,10 @@
     },
     "type": {
       "windows": "系统进程"
+    },
+    "featured": {
+      "description": "逐项添加需要关注的程序。进程的文件名包含所填文字即视为关注，不区分大小写，如 argus 包括 argus 与 argus-helperd。",
+      "entryHint": "程序文件名或其中一部分，多项以 | 分隔，如 argus|code"
     }
   },
   "services": {
@@ -78,7 +87,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "页面和弹窗的过渡、滑动的选中标记，以及图标的动效。默认跟随 Linux 的“动画效果”设置。"
+        "desc": "页面和弹窗的过渡、滑动的选中标记，以及图标的动效。默认跟随 系统的动画设置。"
       }
     },
     "about": {
@@ -103,13 +112,20 @@
       }
     },
     "rules": {
-      "title": "程序启动时自动应用优先级与 CPU 核心"
+      "title": "程序启动时自动应用优先级与 CPU 核心",
+      "programs": {
+        "placeholder": "程序名称或路径，例如 firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "已提交、缓存、压缩"
+          "memoryDetailDesc": "已提交、缓存、压缩",
+          "sensorsDesc": "CPU 温度、风扇转速与各设备的温度"
         }
+      },
+      "minimized": {
+        "desc": "窗口最小化时生效。间隔越长，后台开销越低，但新进程规则与历史采样会相应延后。"
       }
     },
     "privilege": {
@@ -120,6 +136,9 @@
       "repair": {
         "body": "修复会重新安装服务文件，并授权当前账户使用服务。需要管理员权限。"
       }
+    },
+    "shortcuts": {
+      "clear": "取消选择；进程列表有搜索条件时先清空搜索。无可取消的内容时，将窗口最小化。"
     }
   },
   "onboarding": {
@@ -142,7 +161,8 @@
     "noAccess": "当前权限无法读取命令行和用户信息。",
     "inspector": {
       "modules": "库文件"
-    }
+    },
+    "netNeedsAdmin": "安装特权服务后可查看"
   },
   "startup": {
     "toggle": {
@@ -179,5 +199,23 @@
   },
   "connections": {
     "unowned": "进程未知"
+  },
+  "history": {
+    "error": {
+      "open": "无法在文件管理器中打开历史记录文件夹。"
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "此进程负责运行桌面，结束它会关闭整个会话，因此已阻止该操作。"
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox 或程序路径",
+    "error": {
+      "cancelled": "已取消授权，任务未启动。",
+      "accessDenied": "启动被拒绝，请检查访问权限。",
+      "os": "未能启动此任务。"
+    }
   }
 }

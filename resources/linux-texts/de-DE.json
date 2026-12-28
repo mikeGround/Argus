@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Speicher, den Linux Prozessen und sich selbst zugesichert hat. Jede zugesicherte Seite braucht Platz im RAM oder in der Auslagerungsdatei.",
-      "commitLimitDescription": "{left} frei; höchste Zusicherung seit dem Start von Linux: {peak}"
+      "committedDescription": "Speicher, den Linux Prozessen und sich selbst zugesichert hat. Jede zugesicherte Seite braucht Platz im RAM oder im Auslagerungsspeicher.",
+      "commitLimitDescription": "{left} frei; höchste Zusicherung seit dem Start von Linux: {peak}",
+      "commitLimitSplit": "Physischer Speicher {memory} plus Auslagerungsspeicher {file}",
+      "committedPageFile": "Auslagerungsspeicher {value}",
+      "pageFileUsage": "Auslagerungsspeicher: {used} belegt (Höchstwert {peak}), {size} insgesamt",
+      "pageFileDescription": "Bei mehreren Auslagerungsbereichen ist der Höchstwert die Summe der Höchstwerte aller Bereiche"
     },
     "gpu": {
       "utilSource": {
         "windows": "Linux-Engines"
-      }
+      },
+      "activityHint": "Andere Messgrundlage als die Auslastung der GPU-Engines."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Systemprozess"
+    },
+    "featured": {
+      "description": "Programme, die im Blick bleiben sollen, einzeln hinzufügen. Ein Prozess gilt als gemerkt, wenn sein Dateiname einen Eintrag enthält, unabhängig von Groß- und Kleinschreibung: argus umfasst argus und argus-helperd.",
+      "entryHint": "Dateiname oder Teil davon; mehrere mit | trennen, z. B. argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Seiten- und Dialogübergänge, die verschiebbare Auswahlmarkierung und Symbolanimationen. Folgt standardmäßig der Linux-Einstellung für Animationseffekte."
+        "desc": "Seiten- und Dialogübergänge, die verschiebbare Auswahlmarkierung und Symbolanimationen. Folgt standardmäßig der Animationseinstellung des Systems."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Prioritäten und CPU-Kerne beim Programmstart automatisch anwenden"
+      "title": "Prioritäten und CPU-Kerne beim Programmstart automatisch anwenden",
+      "programs": {
+        "placeholder": "Programmname oder Pfad, z. B. firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Zugesichert, im Cache, komprimiert"
+          "memoryDetailDesc": "Zugesichert, im Cache, komprimiert",
+          "sensorsDesc": "CPU-Temperatur, Lüfterdrehzahlen und Gerätetemperaturen"
         }
+      },
+      "minimized": {
+        "desc": "Gilt, solange das Fenster minimiert ist. Ein längeres Intervall senkt die Hintergrundlast, verzögert aber Regeln für neue Prozesse und die Verlaufsaufzeichnung entsprechend."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "Die Reparatur installiert die Dienstdateien neu und autorisiert das aktuelle Konto. Dafür sind Administratorrechte erforderlich."
       }
+    },
+    "shortcuts": {
+      "clear": "Auswahl löschen; löschen Sie zuerst die Prozesssuche, falls eine aktiv ist. Gibt es nichts zu löschen, wird das Fenster minimiert."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Die aktuellen Rechte reichen zum Lesen von Befehlszeile und Benutzerinformationen nicht aus.",
     "inspector": {
       "modules": "Bibliotheken"
-    }
+    },
+    "netNeedsAdmin": "Zum Anzeigen den privilegierten Dienst installieren"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Unbekannter Prozess"
+  },
+  "history": {
+    "error": {
+      "open": "Der Verlaufsordner konnte nicht im Dateimanager geöffnet werden."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Dieser Prozess betreibt den Desktop. Ihn zu beenden würde die ganze Sitzung schließen, daher wurde die Aktion blockiert."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox oder ein Programmpfad",
+    "error": {
+      "cancelled": "Die Autorisierung wurde abgebrochen. Die Aufgabe wurde nicht gestartet.",
+      "accessDenied": "Der Start wurde verweigert. Überprüfen Sie die Zugriffsberechtigungen.",
+      "os": "Diese Aufgabe konnte nicht gestartet werden."
+    }
   }
 }

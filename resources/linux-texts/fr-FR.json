@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Mémoire que Linux a promise aux processus et à lui-même. Chaque page validée a besoin de place dans la RAM ou dans le fichier d’échange.",
-      "commitLimitDescription": "Reste {left} ; pic de mémoire validée depuis le démarrage de Linux : {peak}"
+      "committedDescription": "Mémoire que Linux a promise aux processus et à lui-même. Chaque page validée a besoin de place dans la RAM ou dans l’espace d’échange.",
+      "commitLimitDescription": "Reste {left} ; pic de mémoire validée depuis le démarrage de Linux : {peak}",
+      "commitLimitSplit": "Mémoire physique {memory} plus espace d’échange {file}",
+      "committedPageFile": "Espace d’échange {value}",
+      "pageFileUsage": "Espace d’échange : {used} utilisés (pic {peak}), {size} au total",
+      "pageFileDescription": "Avec plusieurs espaces d’échange, le pic est la somme des pics de chacun"
     },
     "gpu": {
       "utilSource": {
         "windows": "Moteurs Linux"
-      }
+      },
+      "activityHint": "Mesuré différemment de l’utilisation des moteurs du GPU."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Processus système"
+    },
+    "featured": {
+      "description": "Ajoutez un à un les programmes à garder à l’œil. Un processus est suivi lorsque son nom de fichier contient une entrée, sans tenir compte de la casse : argus couvre argus et argus-helperd.",
+      "entryHint": "Nom de fichier ou une partie ; séparez-en plusieurs par |, par ex. argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Transitions de page et de boîte de dialogue, marqueur de sélection coulissant et animation des icônes. Suit le paramètre d’effets d’animation Linux par défaut."
+        "desc": "Transitions de page et de boîte de dialogue, marqueur de sélection coulissant et animation des icônes. Suit le réglage des animations du système par défaut."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Appliquer les priorités et les cœurs du CPU au démarrage d’un programme"
+      "title": "Appliquer les priorités et les cœurs du CPU au démarrage d’un programme",
+      "programs": {
+        "placeholder": "Nom ou chemin du programme, par ex. firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Validée, en cache, compressée"
+          "memoryDetailDesc": "Validée, en cache, compressée",
+          "sensorsDesc": "Température du CPU, vitesse des ventilateurs et températures des périphériques"
         }
+      },
+      "minimized": {
+        "desc": "S’applique lorsque la fenêtre est réduite. Un intervalle plus long réduit la charge en arrière-plan, mais retarde les règles pour les nouveaux processus et l’échantillonnage de l’historique."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "La réparation réinstalle les fichiers du service et autorise le compte actuel. Elle nécessite l'autorisation d'un administrateur."
       }
+    },
+    "shortcuts": {
+      "clear": "Effacer la sélection ; effacez d’abord la recherche de processus si elle est active. S’il n’y a rien à effacer, réduit la fenêtre."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Les droits actuels ne permettent pas de lire la ligne de commande ni les informations sur l’utilisateur.",
     "inspector": {
       "modules": "Bibliothèques"
-    }
+    },
+    "netNeedsAdmin": "Installez le service privilégié pour afficher"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Processus inconnu"
+  },
+  "history": {
+    "error": {
+      "open": "Impossible d’ouvrir le dossier de l’historique dans le gestionnaire de fichiers."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Ce processus fait fonctionner le bureau. L’arrêter fermerait toute la session ; l’action a donc été bloquée."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox ou le chemin d’un programme",
+    "error": {
+      "cancelled": "L’autorisation a été annulée. La tâche n’a pas été démarrée.",
+      "accessDenied": "Le lancement a été refusé. Vérifiez les autorisations d’accès.",
+      "os": "Impossible de démarrer cette tâche."
+    }
   }
 }

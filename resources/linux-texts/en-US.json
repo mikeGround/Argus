@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Memory Linux has promised to processes and to itself. Each committed page needs room in RAM or in the page file.",
-      "commitLimitDescription": "{left} left; commit has peaked at {peak} since Linux started"
+      "committedDescription": "Memory Linux has promised to processes and to itself. Each committed page needs room in RAM or in swap.",
+      "commitLimitDescription": "{left} left; commit has peaked at {peak} since Linux started",
+      "commitLimitSplit": "Physical memory {memory} plus swap {file}",
+      "committedPageFile": "Swap {value}",
+      "pageFileUsage": "Swap: {used} in use (peak {peak}), {size} in total",
+      "pageFileDescription": "With several swap spaces, the peak is the sum of the peaks of each"
     },
     "gpu": {
       "utilSource": {
         "windows": "Linux engines"
-      }
+      },
+      "activityHint": "Measured differently from GPU engine utilization."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "System process"
+    },
+    "featured": {
+      "description": "Add the programs to keep in view one at a time. A process is featured when its file name contains an entry, regardless of case: argus covers argus and argus-helperd.",
+      "entryHint": "File name or part of it; separate several with |, such as argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Page and dialog transitions, the sliding selection marker, and icon motion. Follows the Linux Animation effects setting by default."
+        "desc": "Page and dialog transitions, the sliding selection marker, and icon motion. Follows the system's animation setting by default."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Apply priorities and CPU cores when a program starts"
+      "title": "Apply priorities and CPU cores when a program starts",
+      "programs": {
+        "placeholder": "Program name or path, e.g. firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Committed, cached, compressed"
+          "memoryDetailDesc": "Committed, cached, compressed",
+          "sensorsDesc": "CPU temperature, fan speeds and device temperatures"
         }
+      },
+      "minimized": {
+        "desc": "Applies while the window is minimized. Longer intervals reduce background overhead, while rules for new processes and history sampling slow down accordingly."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "Repair reinstalls the service files and authorizes the current account. Requires administrator permission."
       }
+    },
+    "shortcuts": {
+      "clear": "Clear selection; clear the process search first if one is active. With nothing to clear, minimize the window."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Command line and user information are unavailable with current permissions.",
     "inspector": {
       "modules": "Libraries"
-    }
+    },
+    "netNeedsAdmin": "Install the privileged service to view"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Unknown process"
+  },
+  "history": {
+    "error": {
+      "open": "Could not open the history folder in the file manager."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "This process runs the desktop. Ending it would close the whole session, so the action was blocked."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox or a program path",
+    "error": {
+      "cancelled": "Authorization was canceled. The task was not started.",
+      "accessDenied": "Access to the program was denied. Check the access permissions.",
+      "os": "The task could not be started."
+    }
   }
 }

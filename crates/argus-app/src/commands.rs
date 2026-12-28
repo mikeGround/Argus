@@ -1829,32 +1829,23 @@ pub fn find_lockers(
     router: &dyn PrivilegeRouter,
     paths: Vec<String>,
 ) -> Result<LockReport, AppActionError> {
-    // Unix has no Restart Manager and the host router has no handle
-    // scan: report the base result alone instead of merging in an
-    // unavailable source whose summary would claim a second opinion.
-    #[cfg(unix)]
-    {
+    let base = filelock::find_lockers(&paths);
+    #[cfg(windows)]
+    let (means, report) = (
+        "Restart Manager and handle scan",
+        LockReport::combine(base, router.find_handle_lockers(paths)),
+    );
+    // Linux has no Restart Manager whose report a second scan would add to.
+    #[cfg(not(windows))]
+    let (means, report) = {
         let _ = router;
-        let base = filelock::find_lockers(&paths);
-        return action_result(
-            "find file locks",
-            "local filelock",
-            base.map_err(AppActionError::from),
-        );
-    }
-    #[allow(unreachable_code)]
-    {
-        #[cfg(any(windows, unix))]
-        let base = filelock::find_lockers(&paths);
-        #[cfg(not(any(windows, unix)))]
-        let base = unsupported();
-        action_result(
-            "find file locks",
-            "Restart Manager and handle scan",
-            LockReport::combine(base, router.find_handle_lockers(paths))
-                .map_err(AppActionError::from),
-        )
-    }
+        ("handle scan", base)
+    };
+    action_result(
+        "find file locks",
+        means,
+        report.map_err(AppActionError::from),
+    )
 }
 
 pub fn pick_path(shell: &dyn ShellPort, folder: bool, task: Option<bool>) -> Option<String> {

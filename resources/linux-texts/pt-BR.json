@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Memória que o Linux prometeu aos processos e a si mesmo. Cada página confirmada precisa de espaço na RAM ou no arquivo de paginação.",
-      "commitLimitDescription": "Restam {left}; pico de memória confirmada desde que o Linux foi iniciado: {peak}"
+      "committedDescription": "Memória que o Linux prometeu aos processos e a si mesmo. Cada página confirmada precisa de espaço na RAM ou na área de troca.",
+      "commitLimitDescription": "Restam {left}; pico de memória confirmada desde que o Linux foi iniciado: {peak}",
+      "commitLimitSplit": "Memória física {memory} mais área de troca {file}",
+      "committedPageFile": "Área de troca {value}",
+      "pageFileUsage": "Área de troca: {used} em uso (pico {peak}), {size} no total",
+      "pageFileDescription": "Com várias áreas de troca, o pico é a soma dos picos de cada uma"
     },
     "gpu": {
       "utilSource": {
         "windows": "Mecanismos do Linux"
-      }
+      },
+      "activityHint": "Medido de forma diferente do uso dos mecanismos da GPU."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Processo do sistema"
+    },
+    "featured": {
+      "description": "Adicione um a um os programas a acompanhar. Um processo fica em destaque quando o nome do arquivo contém uma entrada, sem diferenciar maiúsculas: argus abrange argus e argus-helperd.",
+      "entryHint": "Nome do arquivo ou parte dele; separe vários com |, como argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Transições de páginas e caixas de diálogo, marcador de seleção deslizante e animações de ícones. Segue a configuração de efeitos de animação do Linux por padrão."
+        "desc": "Transições de páginas e caixas de diálogo, marcador de seleção deslizante e animações de ícones. Segue a configuração de animações do sistema por padrão."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Aplicar prioridades e núcleos da CPU ao iniciar um programa"
+      "title": "Aplicar prioridades e núcleos da CPU ao iniciar um programa",
+      "programs": {
+        "placeholder": "Nome ou caminho do programa, ex.: firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Confirmada, em cache, compactada"
+          "memoryDetailDesc": "Confirmada, em cache, compactada",
+          "sensorsDesc": "Temperatura da CPU, velocidade das ventoinhas e temperaturas dos dispositivos"
         }
+      },
+      "minimized": {
+        "desc": "Vale enquanto a janela está minimizada. Intervalos maiores reduzem o uso em segundo plano, mas atrasam regras para novos processos e a amostragem do histórico."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "O reparo reinstala os arquivos do serviço e autoriza a conta atual. Requer permissão de administrador."
       }
+    },
+    "shortcuts": {
+      "clear": "Limpar seleção; limpa a pesquisa de processos primeiro se houver uma ativa. Sem nada para limpar, minimiza a janela."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "A linha de comando e as informações de usuário não estão disponíveis com as permissões atuais.",
     "inspector": {
       "modules": "Bibliotecas"
-    }
+    },
+    "netNeedsAdmin": "Instale o serviço privilegiado para visualizar"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Processo desconhecido"
+  },
+  "history": {
+    "error": {
+      "open": "Não foi possível abrir a pasta de histórico no gerenciador de arquivos."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Este processo mantém a área de trabalho. Encerrá-lo fecharia toda a sessão, por isso a ação foi bloqueada."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox ou caminho de um programa",
+    "error": {
+      "cancelled": "A autorização foi cancelada. A tarefa não foi iniciada.",
+      "accessDenied": "A inicialização foi negada. Verifique as permissões de acesso.",
+      "os": "Não foi possível iniciar esta tarefa."
+    }
   }
 }

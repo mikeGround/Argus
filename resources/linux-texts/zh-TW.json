@@ -13,13 +13,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux 已向處理程序與系統本身承諾提供的記憶體。每個已認可的頁面都需要實體記憶體或分頁檔中的空間。",
-      "commitLimitDescription": "剩餘 {left}；自 Linux 啟動以來，已認可記憶體的峰值為 {peak}"
+      "committedDescription": "Linux 已向處理程序與系統本身承諾提供的記憶體。每個已認可的頁面都需要實體記憶體或置換空間中的空間。",
+      "commitLimitDescription": "剩餘 {left}；自 Linux 啟動以來，已認可記憶體的峰值為 {peak}",
+      "commitLimitSplit": "實體記憶體 {memory} 加置換空間 {file}",
+      "committedPageFile": "置換空間 {value}",
+      "pageFileUsage": "置換空間：使用中 {used}（峰值 {peak}），共 {size}",
+      "pageFileDescription": "有多個置換空間時，峰值為各置換空間峰值的總和"
     },
     "gpu": {
       "utilSource": {
         "windows": "Linux 引擎"
-      }
+      },
+      "activityHint": "統計口徑與 GPU 引擎使用率不同。"
     }
   },
   "processes": {
@@ -52,6 +57,10 @@
     },
     "type": {
       "windows": "系統處理程序"
+    },
+    "featured": {
+      "description": "逐項新增需要關注的程式。處理程序的檔案名稱包含所填文字即視為關注，不區分大小寫，例如 argus 包括 argus 與 argus-helperd。",
+      "entryHint": "程式檔案名稱或其中一部分，多項以 | 分隔，例如 argus|code"
     }
   },
   "services": {
@@ -78,7 +87,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "頁面和彈出視窗的轉場、滑動的選取標記，以及圖示的動態效果。預設跟隨 Linux 的「動畫效果」設定。"
+        "desc": "頁面和彈出視窗的轉場、滑動的選取標記，以及圖示的動態效果。預設跟隨 系統的動畫設定。"
       }
     },
     "about": {
@@ -103,13 +112,20 @@
       }
     },
     "rules": {
-      "title": "程式啟動時自動套用優先順序與 CPU 核心"
+      "title": "程式啟動時自動套用優先順序與 CPU 核心",
+      "programs": {
+        "placeholder": "程式名稱或路徑，例如 firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "已認可、快取、壓縮"
+          "memoryDetailDesc": "已認可、快取、壓縮",
+          "sensorsDesc": "CPU 溫度、風扇轉速與各裝置的溫度"
         }
+      },
+      "minimized": {
+        "desc": "視窗最小化時生效。間隔越長，背景負荷越低，但新處理程序規則與歷史取樣也會相應延後。"
       }
     },
     "privilege": {
@@ -120,6 +136,9 @@
       "repair": {
         "body": "修復會重新安裝服務檔案，並授權目前帳戶使用服務。需要系統管理員權限。"
       }
+    },
+    "shortcuts": {
+      "clear": "取消選取；處理程序清單有搜尋條件時先清除搜尋。沒有可取消的內容時，將視窗最小化。"
     }
   },
   "onboarding": {
@@ -142,7 +161,8 @@
     "noAccess": "目前的權限無法讀取命令列和使用者資訊，可使用系統管理員權限重試。",
     "inspector": {
       "modules": "程式庫"
-    }
+    },
+    "netNeedsAdmin": "安裝特殊權限服務後可檢視"
   },
   "startup": {
     "toggle": {
@@ -179,5 +199,23 @@
   },
   "connections": {
     "unowned": "處理程序未知"
+  },
+  "history": {
+    "error": {
+      "open": "無法在檔案管理員中開啟歷程記錄資料夾。"
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "此處理程序負責執行桌面，結束它會關閉整個工作階段，因此已阻止該操作。"
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox 或程式路徑",
+    "error": {
+      "cancelled": "已取消授權，工作未啟動。",
+      "accessDenied": "啟動遭到拒絕，請檢查存取權限。",
+      "os": "未能啟動此工作。"
+    }
   }
 }

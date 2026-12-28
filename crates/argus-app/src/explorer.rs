@@ -77,13 +77,9 @@ pub fn current() -> Option<Identity> {
 
 /// Ending the desktop shell or window system takes the session with
 /// it; refuse those image names here the way Windows refuses Explorer.
-#[cfg(unix)]
+#[cfg(not(windows))]
 pub fn check_termination(pid: u32) -> Result<(), argus_core::actions::ActionError> {
     const PROTECTED: &[&str] = &[
-        "Finder",
-        "Dock",
-        "loginwindow",
-        "WindowServer",
         "plasmashell",
         "gnome-shell",
         "kwin_x11",
@@ -98,11 +94,6 @@ pub fn check_termination(pid: u32) -> Result<(), argus_core::actions::ActionErro
     {
         return Err(argus_core::actions::ActionError::DesktopShell);
     }
-    Ok(())
-}
-
-#[cfg(not(any(windows, unix)))]
-pub fn check_termination(_pid: u32) -> Result<(), argus_core::actions::ActionError> {
     Ok(())
 }
 

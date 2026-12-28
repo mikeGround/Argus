@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Memoria que Linux ha prometido a los procesos y a sí mismo. Cada página confirmada necesita espacio en la RAM o en el archivo de paginación.",
-      "commitLimitDescription": "Quedan {left}; máximo de memoria confirmada desde que se inició Linux: {peak}"
+      "committedDescription": "Memoria que Linux ha prometido a los procesos y a sí mismo. Cada página confirmada necesita espacio en la RAM o en el espacio de intercambio.",
+      "commitLimitDescription": "Quedan {left}; máximo de memoria confirmada desde que se inició Linux: {peak}",
+      "commitLimitSplit": "Memoria física {memory} más espacio de intercambio {file}",
+      "committedPageFile": "Espacio de intercambio {value}",
+      "pageFileUsage": "Espacio de intercambio: {used} en uso (máximo {peak}), {size} en total",
+      "pageFileDescription": "Con varios espacios de intercambio, el máximo es la suma de los máximos de cada uno"
     },
     "gpu": {
       "utilSource": {
         "windows": "Motores Linux"
-      }
+      },
+      "activityHint": "Se mide de forma distinta al uso de los motores de la GPU."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Proceso del sistema"
+    },
+    "featured": {
+      "description": "Añada uno a uno los programas que desea vigilar. Un proceso queda destacado si su nombre de archivo contiene una entrada, sin distinguir mayúsculas: argus abarca argus y argus-helperd.",
+      "entryHint": "Nombre de archivo o parte de él; separe varios con |, p. ej. argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Transiciones de páginas y diálogos, indicador de selección deslizante y animación de los iconos. Sigue «Efectos de animación» de Linux de forma predeterminada."
+        "desc": "Transiciones de páginas y diálogos, indicador de selección deslizante y animación de los iconos. Sigue el ajuste de animaciones del sistema de forma predeterminada."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Aplicar prioridades y núcleos de CPU al iniciar un programa"
+      "title": "Aplicar prioridades y núcleos de CPU al iniciar un programa",
+      "programs": {
+        "placeholder": "Nombre o ruta del programa, p. ej., firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Confirmada, en caché, comprimida"
+          "memoryDetailDesc": "Confirmada, en caché, comprimida",
+          "sensorsDesc": "Temperatura de la CPU, velocidad de los ventiladores y temperaturas de los dispositivos"
         }
+      },
+      "minimized": {
+        "desc": "Se aplica mientras la ventana está minimizada. Un intervalo más largo reduce la carga en segundo plano, pero retrasa las reglas para nuevos procesos y el muestreo del historial."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "La reparación reinstala los archivos del servicio y autoriza la cuenta actual. Requiere permiso de administrador."
       }
+    },
+    "shortcuts": {
+      "clear": "Borrar selección; borre primero la búsqueda de procesos si hay alguna activa. Si no hay nada que borrar, minimiza la ventana."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Los permisos actuales no permiten leer la línea de comandos ni los datos del usuario.",
     "inspector": {
       "modules": "Bibliotecas"
-    }
+    },
+    "netNeedsAdmin": "Instale el servicio privilegiado para verlo"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Proceso desconocido"
+  },
+  "history": {
+    "error": {
+      "open": "No se pudo abrir la carpeta del historial en el gestor de archivos."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Este proceso gestiona el escritorio. Finalizarlo cerraría toda la sesión, por lo que se bloqueó la acción."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox o la ruta de un programa",
+    "error": {
+      "cancelled": "Se ha cancelado la autorización. La tarea no se ha iniciado.",
+      "accessDenied": "Se denegó el inicio. Compruebe los permisos de acceso.",
+      "os": "No se pudo iniciar esta tarea."
+    }
   }
 }

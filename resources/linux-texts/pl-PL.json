@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Pamięć, którą Linux przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub w pliku stronicowania.",
-      "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia Linux to {peak}"
+      "committedDescription": "Pamięć, którą Linux przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub w przestrzeni wymiany.",
+      "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia Linux to {peak}",
+      "commitLimitSplit": "Pamięć fizyczna {memory} plus przestrzeń wymiany {file}",
+      "committedPageFile": "Przestrzeń wymiany {value}",
+      "pageFileUsage": "Przestrzeń wymiany: używane {used} (szczyt {peak}), łącznie {size}",
+      "pageFileDescription": "Przy kilku przestrzeniach wymiany szczyt jest sumą ich szczytów"
     },
     "gpu": {
       "utilSource": {
         "windows": "Silniki Linux"
-      }
+      },
+      "activityHint": "Mierzona inaczej niż wykorzystanie silników GPU."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Proces systemowy"
+    },
+    "featured": {
+      "description": "Dodawaj programy, które chcesz mieć na oku, pojedynczo. Proces jest wyróżniony, gdy nazwa jego pliku zawiera wpis, bez względu na wielkość liter: argus obejmuje argus i argus-helperd.",
+      "entryHint": "Nazwa pliku lub jej część; kilka rozdziel znakiem |, np. argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Przejścia stron i okien dialogowych, przesuwany znacznik zaznaczenia i ruch ikon. Domyślnie zgodne z ustawieniem efektów animacji Linux."
+        "desc": "Przejścia stron i okien dialogowych, przesuwany znacznik zaznaczenia i ruch ikon. Domyślnie zgodne z ustawieniem animacji w systemie."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Ustawiaj priorytety i rdzenie CPU przy uruchomieniu programu"
+      "title": "Ustawiaj priorytety i rdzenie CPU przy uruchomieniu programu",
+      "programs": {
+        "placeholder": "Nazwa lub ścieżka programu, np. firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Pamięć zadeklarowana, podręczna, skompresowana"
+          "memoryDetailDesc": "Pamięć zadeklarowana, podręczna, skompresowana",
+          "sensorsDesc": "Temperatura CPU, obroty wentylatorów i temperatury urządzeń"
         }
+      },
+      "minimized": {
+        "desc": "Działa, gdy okno jest zminimalizowane. Dłuższe interwały zmniejszają obciążenie w tle, a reguły dla nowych procesów i próbkowanie historii odpowiednio zwalniają."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "Naprawa ponownie instaluje pliki usługi i upoważnia bieżące konto. Wymaga uprawnień administratora."
       }
+    },
+    "shortcuts": {
+      "clear": "Wyczyść zaznaczenie; jeśli aktywne jest wyszukiwanie procesów, najpierw je wyczyść. Gdy nie ma nic do wyczyszczenia, minimalizuje okno."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Wiersz polecenia i informacje o użytkowniku są niedostępne przy bieżących uprawnieniach.",
     "inspector": {
       "modules": "Biblioteki"
-    }
+    },
+    "netNeedsAdmin": "Zainstaluj usługę uprzywilejowaną, aby zobaczyć"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Nieznany proces"
+  },
+  "history": {
+    "error": {
+      "open": "Nie udało się otworzyć folderu historii w menedżerze plików."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Ten proces obsługuje pulpit. Jego zakończenie zamknęłoby całą sesję, więc działanie zostało zablokowane."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox lub ścieżka programu",
+    "error": {
+      "cancelled": "Autoryzacja została anulowana. Zadanie nie zostało uruchomione.",
+      "accessDenied": "Odmówiono uruchomienia. Sprawdź uprawnienia dostępu.",
+      "os": "Nie udało się uruchomić tego zadania."
+    }
   }
 }

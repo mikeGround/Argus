@@ -5,15 +5,15 @@
 //! calloop timer source). In this build that runnable crashes the
 //! Timer thread on its first expiry: `RawTask::run` polls the timer
 //! future, then wakes the task's awaiter through a waker whose vtable
-//! pointer is null (`call *0`, observed under gdb on a clean build;
+//! pointer is null (`call *0`, observed under gdb on a clean build).
 //! The Windows dispatch path is unaffected and keeps the upstream
-//! timer).
+//! timer.
 //!
-//! ponytail: one sleeping thread per timer on Linux. Argus timers are
-//! a handful of sequential waits (chart clock, hover, debounce), so a
-//! thread each is acceptable for now. Upgrade: fix or update the
-//! upstream `dispatch_after` runnable transit and delete this module
-//! and its call site.
+//! One thread sleeps per timer on Linux. Argus timers are a handful of
+//! sequential waits (chart clock, hover, debounce), so a thread each is
+//! acceptable for now. To replace it, fix or update the upstream
+//! `dispatch_after` runnable transit and delete this module and its call
+//! site.
 
 use std::time::Duration;
 

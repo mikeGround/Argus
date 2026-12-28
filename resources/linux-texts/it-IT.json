@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Memoria che Linux ha promesso ai processi e a se stesso. Ogni pagina vincolata richiede spazio nella RAM o nel file di paging.",
-      "commitLimitDescription": "Restano {left}; picco di memoria vincolata dall'avvio di Linux: {peak}"
+      "committedDescription": "Memoria che Linux ha promesso ai processi e a se stesso. Ogni pagina vincolata richiede spazio nella RAM o nello spazio di swap.",
+      "commitLimitDescription": "Restano {left}; picco di memoria vincolata dall'avvio di Linux: {peak}",
+      "commitLimitSplit": "Memoria fisica {memory} più spazio di swap {file}",
+      "committedPageFile": "Spazio di swap {value}",
+      "pageFileUsage": "Spazio di swap: {used} in uso (picco {peak}), {size} in totale",
+      "pageFileDescription": "Con più spazi di swap, il picco è la somma dei picchi di ciascuno"
     },
     "gpu": {
       "utilSource": {
         "windows": "Motori Linux"
-      }
+      },
+      "activityHint": "Misurata diversamente dall'utilizzo dei motori della GPU."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Processo di sistema"
+    },
+    "featured": {
+      "description": "Aggiungere uno alla volta i programmi da tenere d'occhio. Un processo è in evidenza quando il nome del file contiene una voce, senza distinzione tra maiuscole e minuscole: argus include argus e argus-helperd.",
+      "entryHint": "Nome file o parte di esso; separare più voci con |, ad esempio argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Transizioni di pagine e finestre di dialogo, indicatore di selezione scorrevole e movimento delle icone. Segue l'impostazione Effetti di animazione di Linux per impostazione predefinita."
+        "desc": "Transizioni di pagine e finestre di dialogo, indicatore di selezione scorrevole e movimento delle icone. Segue l'impostazione delle animazioni del sistema per impostazione predefinita."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Applica priorità e core CPU all'avvio di un programma"
+      "title": "Applica priorità e core CPU all'avvio di un programma",
+      "programs": {
+        "placeholder": "Nome o percorso del programma, es. firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Vincolata, in cache, compressa"
+          "memoryDetailDesc": "Vincolata, in cache, compressa",
+          "sensorsDesc": "Temperatura CPU, velocità delle ventole e temperature dei dispositivi"
         }
+      },
+      "minimized": {
+        "desc": "Si applica mentre la finestra è ridotta a icona. Intervalli più lunghi riducono il carico in background, mentre le regole per i nuovi processi e il campionamento della cronologia rallentano di conseguenza."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "La riparazione reinstalla i file del servizio e autorizza l'account corrente. Richiede l'autorizzazione di un amministratore."
       }
+    },
+    "shortcuts": {
+      "clear": "Annulla la selezione; cancella prima la ricerca dei processi se è attiva. Se non c'è nulla da annullare, riduci a icona la finestra."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Riga di comando e informazioni utente non sono disponibili con le autorizzazioni attuali.",
     "inspector": {
       "modules": "Librerie"
-    }
+    },
+    "netNeedsAdmin": "Installare il servizio privilegiato per visualizzare"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Processo sconosciuto"
+  },
+  "history": {
+    "error": {
+      "open": "Impossibile aprire la cartella della cronologia nel gestore di file."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Questo processo gestisce il desktop. Terminarlo chiuderebbe l'intera sessione, quindi l'azione è stata bloccata."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox o il percorso di un programma",
+    "error": {
+      "cancelled": "L'autorizzazione è stata annullata. L'attività non è stata avviata.",
+      "accessDenied": "L'avvio è stato negato. Verificare le autorizzazioni di accesso.",
+      "os": "Impossibile avviare questa attività."
+    }
   }
 }

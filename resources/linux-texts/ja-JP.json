@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux がプロセスと自身に提供を約束したメモリです。コミットされた各ページには、物理メモリかページング ファイルに領域が必要です。",
-      "commitLimitDescription": "残り {left}、Linux 起動以降のコミット量のピーク {peak}"
+      "committedDescription": "Linux がプロセスと自身に提供を約束したメモリです。コミットされた各ページには、物理メモリかスワップ領域に領域が必要です。",
+      "commitLimitDescription": "残り {left}、Linux 起動以降のコミット量のピーク {peak}",
+      "commitLimitSplit": "物理メモリ {memory} とスワップ領域 {file}",
+      "committedPageFile": "スワップ領域 {value}",
+      "pageFileUsage": "スワップ領域：使用中 {used}（ピーク {peak}）、合計 {size}",
+      "pageFileDescription": "スワップ領域が複数ある場合、ピークは各領域のピークの合計"
     },
     "gpu": {
       "utilSource": {
         "windows": "Linuxエンジン"
-      }
+      },
+      "activityHint": "GPU エンジン使用率とは集計範囲が異なります。"
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "システム プロセス"
+    },
+    "featured": {
+      "description": "注目するプログラムを 1 つずつ追加します。ファイル名に項目の文字列を含むプロセスが対象です（大文字と小文字は区別しません）。例: argus は argus と argus-helperd を含みます。",
+      "entryHint": "ファイル名またはその一部。複数は | で区切ります（例: argus|code）"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "ページとダイアログの遷移、スライド選択マーカー、およびアイコンのアニメーション。デフォルトでは、Linux アニメーション効果設定に従います。"
+        "desc": "ページとダイアログの遷移、スライド選択マーカー、およびアイコンのアニメーション。デフォルトでは、システムのアニメーション設定に従います。"
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "プログラム起動時に優先度と CPU コアを自動適用"
+      "title": "プログラム起動時に優先度と CPU コアを自動適用",
+      "programs": {
+        "placeholder": "プログラム名またはパス、例：firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "コミット済み、キャッシュ済み、圧縮"
+          "memoryDetailDesc": "コミット済み、キャッシュ済み、圧縮",
+          "sensorsDesc": "CPU 温度、ファン回転数、各デバイスの温度"
         }
+      },
+      "minimized": {
+        "desc": "ウィンドウを最小化している間に適用されます。間隔が長いほどバックグラウンド負荷は下がりますが、新しいプロセスへのルール適用や履歴の記録もその分遅れます。"
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "修復すると、サービスのファイルが再インストールされ、現在のアカウントに使用が許可されます。管理者の許可が必要です。"
       }
+    },
+    "shortcuts": {
+      "clear": "選択をクリアします。プロセス検索がアクティブな場合は、最初にそれをクリアします。クリアするものがない場合は、ウィンドウを最小化します。"
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "現在の権限ではコマンドラインとユーザー情報を読み取れません。",
     "inspector": {
       "modules": "ライブラリ"
-    }
+    },
+    "netNeedsAdmin": "特権サービスをインストールすると表示できます"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "不明なプロセス"
+  },
+  "history": {
+    "error": {
+      "open": "履歴フォルダーをファイル マネージャーで開けませんでした。"
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "このプロセスはデスクトップを動かしています。終了するとセッション全体が閉じるため、操作をブロックしました。"
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox またはプログラムのパス",
+    "error": {
+      "cancelled": "承認がキャンセルされたため、タスクは起動していません。",
+      "accessDenied": "起動が拒否されました。アクセス権限を確認してください。",
+      "os": "このタスクを開始できませんでした。"
+    }
   }
 }

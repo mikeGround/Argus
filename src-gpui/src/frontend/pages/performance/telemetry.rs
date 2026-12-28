@@ -747,6 +747,9 @@ impl Desktop {
                         argus_core::hardware::CpuSensorSource::Smu => "SMU",
                         argus_core::hardware::CpuSensorSource::Svi2 => "SVI2",
                         argus_core::hardware::CpuSensorSource::Svi3 => "SVI3",
+                        argus_core::hardware::CpuSensorSource::Msr if cfg!(target_os = "linux") => {
+                            "hwmon"
+                        }
                         argus_core::hardware::CpuSensorSource::Msr => "MSR",
                     };
                     let tip = tr!("performance.cpu.source", source = source);

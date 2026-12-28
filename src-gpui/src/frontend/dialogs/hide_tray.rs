@@ -27,7 +27,9 @@ impl Reopen {
                 && !settings.hotkey.is_empty()
                 && view.hotkey_error.is_none())
             .then(|| settings.hotkey.clone()),
-            taskbar: settings.taskbar_monitor.enabled,
+            // Settings brought over from Windows can have it on.
+            taskbar: argus_view_logic::platform::TASKBAR_MONITOR
+                && settings.taskbar_monitor.enabled,
             // As `sync_monitors` shows it: not with nothing to show.
             desktop: settings.desktop_monitor.shown(),
         }
@@ -156,7 +158,8 @@ mod tests {
             v.settings.taskbar_monitor.enabled = true;
             v.settings.desktop_monitor.enabled = true;
         }));
-        assert!(reopen.hotkey.is_some() && reopen.taskbar);
+        assert!(reopen.hotkey.is_some());
+        assert_eq!(reopen.taskbar, argus_view_logic::platform::TASKBAR_MONITOR);
         // A desktop monitor with nothing to show is not on the desktop.
         assert_eq!(
             reopen.desktop,

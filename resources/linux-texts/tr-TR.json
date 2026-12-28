@@ -18,13 +18,18 @@
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux'un işlemlere ve kendisine sağlamayı taahhüt ettiği bellek. Kaydedilen her sayfa için RAM'de veya disk belleği dosyasında yer gerekir.",
-      "commitLimitDescription": "{left} kaldı; Linux başladığından beri kaydedilen belleğin en yüksek değeri: {peak}"
+      "committedDescription": "Linux'un işlemlere ve kendisine sağlamayı taahhüt ettiği bellek. Kaydedilen her sayfa için RAM'de veya takas alanında yer gerekir.",
+      "commitLimitDescription": "{left} kaldı; Linux başladığından beri kaydedilen belleğin en yüksek değeri: {peak}",
+      "commitLimitSplit": "Fiziksel bellek {memory} artı takas alanı {file}",
+      "committedPageFile": "Takas alanı {value}",
+      "pageFileUsage": "Takas alanı: {used} kullanımda (en yüksek {peak}), toplam {size}",
+      "pageFileDescription": "Birden fazla takas alanı varsa en yüksek değer, her birinin en yüksek değerinin toplamıdır"
     },
     "gpu": {
       "utilSource": {
         "windows": "Linux altyapıları"
-      }
+      },
+      "activityHint": "GPU motor kullanımından farklı bir kapsamla ölçülür."
     }
   },
   "processes": {
@@ -57,6 +62,10 @@
     },
     "type": {
       "windows": "Sistem işlemi"
+    },
+    "featured": {
+      "description": "İzlenecek programları tek tek ekleyin. Dosya adı bir girdiyi içeren işlem, büyük/küçük harf fark etmeksizin öne çıkar: argus, argus ve argus-helperd dosyalarını kapsar.",
+      "entryHint": "Dosya adı veya bir kısmı; birden çoğunu | ile ayırın, örneğin argus|code"
     }
   },
   "services": {
@@ -86,7 +95,7 @@
     },
     "motion": {
       "ui": {
-        "desc": "Sayfa ve iletişim kutusu geçişleri, kayan seçim işareti ve simge hareketi. Varsayılan olarak Linux Animasyon efektleri ayarını izler."
+        "desc": "Sayfa ve iletişim kutusu geçişleri, kayan seçim işareti ve simge hareketi. Varsayılan olarak sistemin animasyon ayarını izler."
       }
     },
     "about": {
@@ -112,13 +121,20 @@
       }
     },
     "rules": {
-      "title": "Bir program başladığında öncelikleri ve CPU çekirdeklerini uygula"
+      "title": "Bir program başladığında öncelikleri ve CPU çekirdeklerini uygula",
+      "programs": {
+        "placeholder": "Program adı veya yolu, ör. firefox"
+      }
     },
     "data": {
       "history": {
         "record": {
-          "memoryDetailDesc": "Kaydedilen, önbellekteki, sıkıştırılmış"
+          "memoryDetailDesc": "Kaydedilen, önbellekteki, sıkıştırılmış",
+          "sensorsDesc": "CPU sıcaklığı, fan hızları ve cihaz sıcaklıkları"
         }
+      },
+      "minimized": {
+        "desc": "Pencere simge durumuna küçültüldüğünde geçerlidir. Daha uzun aralıklar arka plan yükünü azaltır; ancak yeni işlemler için kurallar ve geçmiş kaydı buna bağlı olarak gecikir."
       }
     },
     "privilege": {
@@ -129,6 +145,9 @@
       "repair": {
         "body": "Onarma, hizmet dosyalarını yeniden yükler ve geçerli hesaba yetki verir. Yönetici izni gerektirir."
       }
+    },
+    "shortcuts": {
+      "clear": "Seçimi temizle; etkin bir işlem araması varsa önce onu temizle. Temizlenecek bir şey yoksa pencereyi simge durumuna küçült."
     }
   },
   "onboarding": {
@@ -151,7 +170,8 @@
     "noAccess": "Geçerli izinlerle komut satırı ve kullanıcı bilgileri kullanılamıyor.",
     "inspector": {
       "modules": "Kitaplıklar"
-    }
+    },
+    "netNeedsAdmin": "Görüntülemek için ayrıcalıklı hizmeti yükleyin"
   },
   "startup": {
     "toggle": {
@@ -188,5 +208,23 @@
   },
   "connections": {
     "unowned": "Bilinmeyen işlem"
+  },
+  "history": {
+    "error": {
+      "open": "Geçmiş klasörü dosya yöneticisinde açılamadı."
+    }
+  },
+  "native": {
+    "host": {
+      "desktopShellTerminate": "Bu işlem masaüstünü çalıştırıyor. Sonlandırmak tüm oturumu kapatacağından eylem engellendi."
+    }
+  },
+  "tasks": {
+    "placeholder": "firefox veya bir program yolu",
+    "error": {
+      "cancelled": "Yetkilendirme iptal edildi. Görev başlatılmadı.",
+      "accessDenied": "Başlatma reddedildi. Erişim izinlerini denetleyin.",
+      "os": "Bu görev başlatılamadı."
+    }
   }
 }

@@ -300,7 +300,7 @@ impl Desktop {
         // As `sync_monitors` and `shell::apply_taskbar_monitor` decide.
         let desktop =
             settings.desktop_monitor.enabled && !settings.desktop_monitor.metrics.is_empty();
-        let taskbar = settings.taskbar_monitor.enabled;
+        let taskbar = platform::TASKBAR_MONITOR && settings.taskbar_monitor.enabled;
         (desktop || taskbar).then_some((desktop, taskbar))
     }
 
