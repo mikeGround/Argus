@@ -73,6 +73,8 @@ mod portable_cleanup;
 #[cfg(not(windows))]
 #[path = "portable_cleanup_linux.rs"]
 mod portable_cleanup;
+#[cfg(not(windows))]
+mod program_linux;
 mod regional;
 mod restart;
 #[cfg(not(windows))]

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Argus
+GenericName=Task Manager
+GenericName[pl]=Menedżer zadań
+GenericName[zh_CN]=任务管理器
+Comment=Processes, performance, services and startup items
+Comment[pl]=Procesy, wydajność, usługi i autostart
+Comment[zh_CN]=进程、性能、服务与启动项
+Exec=@EXEC@
+Icon=dev.argus.taskmanager
+Terminal=false
+Categories=System;Monitor;
+Keywords=task;manager;process;monitor;cpu;memory;proces;menedżer;zadań;
+StartupNotify=true
+StartupWMClass=dev.argus.taskmanager

@@ -310,7 +310,7 @@ impl Program {
                 name = BINARY_NAME
             ))
         })?;
-        if std::env::var_os("APPIMAGE").is_none() {
+        if !crate::program_linux::is_appimage() {
             return Ok(Self { path, copy: None });
         }
         Self::copied(&path).map_err(|error| {

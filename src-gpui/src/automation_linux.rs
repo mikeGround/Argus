@@ -145,7 +145,7 @@ pub fn status(host: &Host) -> AccessStatus {
 /// What an AI client is to start: the running program itself with `--mcp`,
 /// and the identifier where it is not the program's own.
 fn command(identifier: &str) -> (PathBuf, Vec<String>) {
-    let exe = std::env::current_exe().unwrap_or_default();
+    let exe = crate::program_linux::path().unwrap_or_default();
     let mut args = vec!["--mcp".to_owned()];
     if identifier != crate::default_identifier() {
         args.extend(["--identifier".to_owned(), identifier.to_owned()]);

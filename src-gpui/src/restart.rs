@@ -159,7 +159,11 @@ fn wait_for_exit(previous: Predecessor, timeout: Duration) -> bool {
 /// Spawns the replacement Argus process with the current privilege level and
 /// requests a clean shutdown (`app.exit(0)`) once the child starts.
 pub fn relaunch(app: &Host) -> std::io::Result<()> {
-    let exe = std::env::current_exe().inspect_err(|error| {
+    #[cfg(windows)]
+    let exe = std::env::current_exe();
+    #[cfg(not(windows))]
+    let exe = crate::program_linux::path();
+    let exe = exe.inspect_err(|error| {
         argus_core::diagnostics::warn(
             "resolve executable for restart",
             argus_core::diagnostics::io(error),

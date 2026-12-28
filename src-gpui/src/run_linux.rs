@@ -12,10 +12,12 @@ use crate::service::RuleRunner;
 use crate::settings::{self, SettingsStore, Theme};
 use crate::{
     AppState, HistoryDir, Latest, Options, automation, catalog, disk_reads, frontend, helper_linux,
-    hotkey, instance, language_plugins, logging, platform, restart, shell, shutdown_all, updater,
+    hotkey, instance, language_plugins, logging, platform, program_linux, restart, shell,
+    shutdown_all, updater,
 };
 
 pub fn run() -> anyhow::Result<()> {
+    program_linux::init();
     let options = Options::parse();
     options.check()?;
     restart::record_identity(&options);

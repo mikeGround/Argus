@@ -1,4 +1,6 @@
-// Build the native host after its embedded task manager helpers.
+// Build the native host after its embedded task manager helpers. On Linux, the
+// host and the optional privileged helper: only --quick applies there, and
+// scripts/install-linux.sh and scripts/appimage.mjs take the result.
 //
 //   node scripts/build.mjs [--arch x64|arm64] [--installer | --bundle-only] [--skip-helpers]
 //   node scripts/build.mjs [--arch x64|arm64] --quick   target/[<triple>/]quick/argus.exe
@@ -7,6 +9,14 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { parseArchFlag, resolveWindowsTarget } from "./lib/windows-target.mjs";
 const root = resolve(import.meta.dirname, "..");
+if (process.platform === "linux") {
+  const options = process.argv.slice(2);
+  if (options.some((option) => option !== "--quick")) throw new Error(`only --quick applies on Linux, not ${options.join(" ")}`);
+  const profile = options.length ? ["--profile", "quick"] : ["--release"];
+  const built = spawnSync("cargo", ["build", "--locked", ...profile, "-p", "argus", "-p", "argus-helper-linux", "--bins"], { cwd: root, stdio: "inherit" });
+  if (built.error) throw built.error;
+  process.exit(built.status ?? 1);
+}
 const { arch: requestedArch, rest } = parseArchFlag(process.argv.slice(2));
 const target = resolveWindowsTarget(requestedArch);
 const args = new Set(rest);

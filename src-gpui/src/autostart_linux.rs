@@ -73,26 +73,19 @@ fn enable_with_name(entry: &str, display_name: &str, exe: &Path) -> Result<(), S
         .map_err(|error| argus_core::os_message::io_error(&error))
 }
 
-/// The installed executable, if a usual install location holds it. There
-/// is no uninstall registry here: a fixed lookup plus this process's own
-/// executable when it is not a build-tree binary.
-pub(crate) fn installed(product: &str) -> Option<PathBuf> {
-    let binary = product
-        .split(' ')
-        .next()
-        .unwrap_or("argus")
-        .to_ascii_lowercase();
-    let mut candidates = vec![
-        PathBuf::from("/usr/local/bin").join(&binary),
-        PathBuf::from("/usr/bin").join(&binary),
-        PathBuf::from("/opt/Argus").join(&binary),
-    ];
-    if let Ok(exe) = std::env::current_exe()
-        && !exe.to_string_lossy().contains("/target/")
-    {
-        candidates.push(exe);
-    }
-    candidates.into_iter().find(|path| path.is_file())
+/// A build-tree executable is rebuilt and moved; a sign-in entry naming it
+/// would start a stale or missing program.
+fn in_build_tree(exe: &Path) -> bool {
+    exe.to_string_lossy().contains("/target/")
+}
+
+/// This program where it is not a build-tree binary. There is no registry of
+/// installed programs here, and a program elsewhere by the name `argus` may be
+/// another one: distributions have a network tool called that.
+pub(crate) fn installed(_product: &str) -> Option<PathBuf> {
+    crate::program_linux::path()
+        .ok()
+        .filter(|exe| !in_build_tree(exe))
 }
 
 pub fn running_as_copy() -> bool {
@@ -121,10 +114,9 @@ pub fn enable_installed(product: &str) -> Result<(), String> {
 }
 
 pub fn enable_current(product: &str) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|error| argus_core::os_message::io_error(&error))?;
-    // A build-tree executable is rebuilt and moved; a sign-in entry
-    // naming it would start a stale or missing program.
-    if exe.to_string_lossy().contains("/target/") {
+    let exe =
+        crate::program_linux::path().map_err(|error| argus_core::os_message::io_error(&error))?;
+    if in_build_tree(&exe) {
         return Err(argus_core::os_message::io_error(&std::io::Error::other(
             "starting at sign-in cannot be enabled for a build-tree executable; install the app first",
         )));

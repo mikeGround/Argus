@@ -1,4 +1,4 @@
-// Collects the license texts of the third-party code shipped in argus.exe:
+// Collects the license texts of the third-party code shipped in Argus:
 // the Rust crates linked into it and the vendored components.
 // Writes THIRD-PARTY-NOTICES.txt; `--check` only reports whether it is current.
 // Needs the crate sources locally (any build or `cargo fetch` downloads them).
@@ -13,7 +13,7 @@ import { t } from "./lib/console-language.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = "THIRD-PARTY-NOTICES.txt";
-const TARGETS = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"];
+const TARGETS = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc", "x86_64-unknown-linux-gnu"];
 const LICENSE_FILE = /^(licen[cs]e|copying|copyright|notice|unlicense)([-_.].*)?$/i;
 const NOT_TEXT = /\.(rs|toml|json|js|ts|html|py|sh)$/i;
 
@@ -58,7 +58,7 @@ function cargo(...args) {
 }
 
 /**
- * Crates linked into argus.exe on any supported Windows target: its normal
+ * Crates linked into Argus on any supported target: its normal
  * dependencies, without procedural macros. `cargo metadata` has the packages
  * with the features that tests and tools turn on across the workspace, so the
  * list itself comes from `cargo tree`, which resolves argus alone.
