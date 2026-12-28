@@ -13,7 +13,7 @@
 
 AppImage 需要 glibc 2.39 或更高版本，即 Ubuntu 24.04 及同期的发行版。
 
-主要面向 AnduinOS 2.1.1（GNOME）与最新的 CachyOS（默认使用 KDE Plasma），其他发行版未逐一核对。
+主要面向 AnduinOS 2.1.1（GNOME）与最新的 CachyOS（默认使用 KDE Plasma）。目前仅在 AnduinOS 2.1.1 的 Wayland 会话中实测。
 
 ## 安装
 
@@ -52,7 +52,7 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 
 ### 全局快捷键
 
-全局快捷键经桌面的 GlobalShortcuts 门户注册，GNOME 48 与 KDE Plasma 6 及更高版本均支持。首次注册某个组合时，桌面会询问是否允许；拒绝后可在**设置 → 快捷键**中重试或更换组合。
+在 X11 会话中，全局快捷键直接向 X 服务器注册。在 Wayland 会话中经桌面的 GlobalShortcuts 门户注册，GNOME 48 与 KDE Plasma 6 及更高版本均支持。首次经门户注册某个组合时，桌面会询问是否允许；拒绝后可在**设置 → 快捷键**中重试或更换组合。
 
 ## 去除的功能
 

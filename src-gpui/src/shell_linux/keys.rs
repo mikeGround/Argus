@@ -192,6 +192,11 @@ fn typing_with<'a>(
     Some((code, shifted))
 }
 
+/// The number of the key in the active layout.
+pub(super) fn keycode(code: &str) -> Option<u8> {
+    Some(keymap()?.key(keysym(code)?)?.0)
+}
+
 /// What the key prints in the active layout.
 pub(crate) fn printed(code: &str) -> Option<char> {
     let keymap = keymap()?;

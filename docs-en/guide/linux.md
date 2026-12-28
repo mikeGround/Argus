@@ -13,7 +13,7 @@ This page is for Linux users. It covers installing the Linux version, the featur
 
 The AppImage needs glibc 2.39 or later, as in Ubuntu 24.04 and distributions of the same age.
 
-The main targets are AnduinOS 2.1.1 (GNOME) and the latest CachyOS (KDE Plasma by default). Other distributions have not been checked one by one.
+The main targets are AnduinOS 2.1.1 (GNOME) and the latest CachyOS (KDE Plasma by default). So far it has been tested only in the Wayland session of AnduinOS 2.1.1.
 
 ## Installation
 
@@ -52,7 +52,7 @@ Set the environment variable `ARGUS_WAYLAND` to `1` to use Wayland directly, wit
 
 ### Global shortcut
 
-The global shortcut is registered through the desktop's GlobalShortcuts portal, which GNOME 48, KDE Plasma 6 and later support. The desktop asks for permission the first time a combination is registered. If you decline, try again or choose another in **Settings → Shortcuts**.
+In an X11 session, the global shortcut is registered with the X server. In a Wayland session it goes through the desktop's GlobalShortcuts portal, which GNOME 48, KDE Plasma 6 and later support; the desktop then asks for permission the first time a combination is registered. If you decline, try again or choose another in **Settings → Shortcuts**.
 
 ## Removed features
 

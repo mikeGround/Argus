@@ -8,6 +8,7 @@
 pub(crate) mod desk;
 pub(crate) mod displays;
 pub(crate) mod flyout;
+mod grab;
 pub(crate) mod hotkey;
 mod keys;
 #[path = "../shell/pixels.rs"]

@@ -210,7 +210,6 @@ impl Accelerator {
     }
 
     /// Within the 0x0000–0xBFFF that RegisterHotKey leaves to applications.
-    #[cfg_attr(not(windows), allow(dead_code))]
     pub(crate) fn id(&self) -> i32 {
         1 + ((self.mods << 8) | u32::from(self.key().vk)) as i32
     }
@@ -373,7 +372,6 @@ impl HotkeyError {
 }
 
 pub(crate) enum RegisterError {
-    #[cfg_attr(not(windows), allow(dead_code))]
     Taken,
     Os(u32),
 }

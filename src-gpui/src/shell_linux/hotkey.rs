@@ -1,6 +1,8 @@
 //! The hotkey that shows or hides Argus: a change is registered first, then
 //! made in the settings and saved, and undone when it cannot be, as on
-//! Windows (`shell::hotkey` there). `portal` asks the desktop for the keys.
+//! Windows (`shell::hotkey` there). The keys are asked for
+//! from the desktop on Wayland (`portal`) and from the X server in a session
+//! of its own (`grab`).
 
 use std::time::Duration;
 
@@ -8,19 +10,35 @@ use crate::hotkey::{Accelerator, HotkeyError, RegisterError, Registrar, Staged, 
 use crate::native_runtime::{Host, HostEvent, NativeWindow};
 use crate::settings::{SettingsStore, Unsaved};
 
-use super::{keys, portal};
+use super::{grab, keys, portal};
 
 const SUSPEND_LIMIT: Duration = Duration::from_secs(60);
 
 struct System;
 
+/// Whether the session is Wayland's, also where Argus itself goes through
+/// XWayland.
+fn on_wayland() -> bool {
+    static WAYLAND: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WAYLAND
+        .get_or_init(|| std::env::var_os("WAYLAND_DISPLAY").is_some_and(|name| !name.is_empty()))
+}
+
 impl Registrar for System {
     fn register(&mut self, a: &Accelerator) -> Result<(), RegisterError> {
-        portal::register(a)
+        if on_wayland() {
+            portal::register(a)
+        } else {
+            grab::register(a)
+        }
     }
 
     fn unregister(&mut self, a: &Accelerator) {
-        portal::unregister(a);
+        if on_wayland() {
+            portal::unregister(a);
+        } else {
+            grab::unregister(a);
+        }
     }
 }
 
@@ -221,7 +239,8 @@ pub fn retry_failed(app: &Host) {
         !hotkey.suspended()
             && matches!(
                 hotkey.error(),
-                Some(HotkeyError::Failed { code, .. }) if *code != portal::REFUSED
+                Some(error) if matches!(error, HotkeyError::Taken { .. })
+                    || matches!(error, HotkeyError::Failed { code, .. } if *code != portal::REFUSED)
             )
     };
     if failed(app) {
