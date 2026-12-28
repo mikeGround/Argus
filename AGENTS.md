@@ -69,6 +69,7 @@ Argus 是 Windows 任务管理器，本分支另有 Linux 版：Rust 采集层 `
 规范与流程见 `docs/development/release.md#提交信息`；发布、更新日志与工作流另见 `changelog/AGENTS.md` 与 `.github/AGENTS.md`。
 
 - 完成相符验证后可直接提交到当前分支。
+- 提交信息（首行、正文与页脚）一律用英文书写。
 - 使用 Conventional Commits（按实际性质选 `fix`/`perf`/`docs` 等 type；scope 用 `core`/`service`/`host`/`ui`，跨模块省略；不兼容改动加 `!` 与 `BREAKING CHANGE:` 页脚），提交前用 `pnpm commitlint --message "<首行>"` 自查。首行写用户能看懂的变化，正文写原因与影响，不写入常规检查通过记录、测试过程或代理工作说明。
 - 环境不支持交互式 `git add -p`：同一文件需拆分暂存或存在他人未提交改动时，用 `node scripts/stage-part.mjs <文件> [块号,…]` 按块暂存，提交前用 `git diff --cached` 核对。
 - 历史文件、观察文件与特权服务 IPC 协议的版本号自上一发布标签最多变更一次，旧开发布局由开发脚本清除，变动前按 `crates/argus-core/AGENTS.md#格式与协议的版本号` 办理。

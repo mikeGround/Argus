@@ -48,7 +48,7 @@ Argus 已达到 15 种内置界面语言的上限。请将其他语言的译文�
 
 ### 提交信息
 
-提交信息与拉取请求标题都须遵循 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/)，格式为 `<type>(<scope>): <描述>`。拉取请求中会自动检查；本地可运行：
+提交信息与拉取请求标题都须遵循 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/)，格式为 `<type>(<scope>): <描述>`，一律用英文书写。拉取请求中会自动检查；本地可运行：
 
 ```bash
 pnpm commitlint origin/main..HEAD

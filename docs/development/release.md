@@ -242,7 +242,8 @@ node scripts/issue-ai.mjs backtest --repo Ray-lea/Argus --sample dup:3,other:2 -
 
 各部分的写法：
 
-- `type` 与 `scope` 用英文小写，描述用中文，说明改了什么，结尾不加句号；首行不超过 100 个字符。
+- 首行、正文与页脚一律用英文书写。
+- `type` 与 `scope` 用小写，描述说明改了什么，结尾不加句号；首行不超过 100 个字符。
 - 首行与正文之间空一行。正文解释原因和影响，只补充有助于理解改动的实现细节。
 - 常规检查、测试或构建是否通过不写入提交信息。性能验证以简短结论或关键对照数据概括，不罗列测试过程、原始资料存放位置或工作记录。
 - 一个提交只做一类事。功能、附带的重构和文档宜分开提交。
@@ -278,11 +279,11 @@ node scripts/issue-ai.mjs backtest --repo Ray-lea/Argus --sample dup:3,other:2 -
 示例：
 
 ```text
-feat(ui): 进程页支持按列筛选
-fix(host): 修复调整窗口大小时闪现的对角线白线
-perf(core): 进程快照复用缓冲区
-build(deps): 升级 GPUI Kit
-docs: 补充特权服务的验证步骤
+feat(ui): filter the process list by column
+fix(host): remove the white diagonal that flashed while resizing the window
+perf(core): reuse buffers for process snapshots
+build(deps): upgrade GPUI Kit
+docs: add steps for verifying the privileged service
 ```
 
 ### 破坏性变更
@@ -297,9 +298,9 @@ docs: 补充特权服务的验证步骤
 破坏性变更在冒号前加 `!`，并在页脚写 `BREAKING CHANGE: <说明>`。说明会单独列在发布说明的“破坏性变更”里。
 
 ```text
-feat(service)!: 特权服务改用新的 IPC 协议
+feat(service)!: use a new IPC protocol for the privileged service
 
-BREAKING CHANGE: 升级后需要在设置中重新安装特权服务
+BREAKING CHANGE: the privileged service has to be reinstalled in Settings after upgrading
 ```
 
 ### 检查提交信息
@@ -307,8 +308,8 @@ BREAKING CHANGE: 升级后需要在设置中重新安装特权服务
 用 `pnpm commitlint` 在本地检查提交信息：
 
 ```bash
-pnpm commitlint origin/main..HEAD             # 检查尚未推送的提交
-pnpm commitlint --message "feat(ui): 新功能"  # 检查一条信息
+pnpm commitlint origin/main..HEAD                  # 检查尚未推送的提交
+pnpm commitlint --message "feat(ui): new feature"  # 检查一条信息
 ```
 
 ## 版本号
