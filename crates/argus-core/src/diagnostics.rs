@@ -167,6 +167,62 @@ pub fn path(value: &Path) -> String {
 /// `value` with an account's profile folder named `<user>`: any folder right
 /// under `Users` on a drive or share but the shared ones, and `own` (this
 /// account's profile, which can have been moved elsewhere) wherever it is.
+#[cfg(windows)]
+pub fn without_account<'a>(value: &'a Path, own: Option<&Path>) -> Cow<'a, Path> {
+    use std::path::{Component, PathBuf};
+    const SHARED: [&str; 4] = ["Public", "Default", "Default User", "All Users"];
+    let parts: Vec<Component> = value.components().collect();
+    let under_users = match parts.as_slice() {
+        [
+            Component::Prefix(_),
+            Component::RootDir,
+            Component::Normal(users),
+            Component::Normal(name),
+            ..,
+        ] => {
+            users.eq_ignore_ascii_case("Users")
+                && !SHARED
+                    .iter()
+                    .any(|shared| name.eq_ignore_ascii_case(shared))
+        }
+        _ => false,
+    };
+    // The system profile (a service's) names no person.
+    let own = own
+        .map(|own| own.components().collect::<Vec<_>>())
+        .filter(|own| {
+            own.len() >= 3
+                && !own
+                    .iter()
+                    .any(|part| part.as_os_str().eq_ignore_ascii_case("system32"))
+        });
+    let at = if under_users {
+        3
+    } else if let Some(own) = own.filter(|own| {
+        parts.len() >= own.len()
+            && own
+                .iter()
+                .zip(&parts)
+                .all(|(a, b)| a.as_os_str().eq_ignore_ascii_case(b.as_os_str()))
+    }) {
+        own.len() - 1
+    } else {
+        return Cow::Borrowed(value);
+    };
+    let mut redacted = PathBuf::new();
+    for (index, part) in parts.iter().enumerate() {
+        redacted.push(if index == at {
+            std::ffi::OsStr::new("<user>")
+        } else {
+            part.as_os_str()
+        });
+    }
+    Cow::Owned(redacted)
+}
+
+/// The same by the text of the path, so that a Windows path reads the same on
+/// every host.
+#[cfg(not(windows))]
 pub fn without_account<'a>(value: &'a Path, own: Option<&Path>) -> Cow<'a, Path> {
     use std::path::PathBuf;
     const SHARED: [&str; 4] = ["Public", "Default", "Default User", "All Users"];

@@ -37,7 +37,6 @@ mod vendor_gpu;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-#[cfg(any(windows, target_os = "linux"))]
 #[cfg(windows)]
 use crate::gpu_process::GpuAdapters;
 use serde::{Deserialize, Serialize};

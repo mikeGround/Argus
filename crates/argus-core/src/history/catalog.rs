@@ -248,10 +248,10 @@ pub(super) fn readings(catalog: &mut Catalog, s: &Snapshot, groups: RecordGroups
     for (key, value) in [
         ("memUsed", Some(sys.mem_used)),
         ("memTotal", Some(sys.mem_total)),
-        ("memCached", Some(sys.cached)),
-        ("memCompressed", sys.memory_compression.map(|c| c.resident)),
         ("commitUsed", Some(sys.commit_used)),
         ("commitLimit", Some(sys.commit_limit)),
+        ("memCached", Some(sys.cached)),
+        ("memCompressed", sys.memory_compression.map(|c| c.resident)),
     ] {
         set(key, "bytes", "memory", "", None, value.map(|v| v as f64));
     }
