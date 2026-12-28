@@ -1,0 +1,110 @@
+# Argus on Linux
+
+This page is for Linux users. It covers installing the Linux version, the features it leaves out, the privileged service and known limitations. The Linux and Windows versions share one interface, and features not listed here work the same way.
+
+## System requirements
+
+| Item | Requirement |
+| --- | --- |
+| Processor | x86-64 |
+| System | A distribution with systemd; building from source needs a Rust version matching `.rust-version` |
+| Graphics | A driver supporting Vulkan or OpenGL; X11, or a Wayland desktop with XWayland |
+| Optional | UDisks2 (disk health), polkit's `pkexec` (privileged service and running as root), and NVML from the NVIDIA driver (NVIDIA readings) |
+
+The AppImage needs glibc 2.39 or later, as in Ubuntu 24.04 and distributions of the same age.
+
+## Installation
+
+The Linux version installs for the current user only and doesn't need root. Build it from source, then run the install script:
+
+```bash
+node scripts/build.mjs
+scripts/install-linux.sh
+```
+
+The program goes to `~/.local/opt/argus`, with an application menu entry and a link at `~/.local/bin/argus`. To update, build again and rerun the script. `scripts/install-linux.sh --uninstall` removes the program and keeps settings and history in `~/.config/dev.argus.taskmanager` and `~/.local/share/dev.argus.taskmanager`.
+
+### Build an AppImage
+
+An AppImage is a single file that runs without installation. Building one needs `mksquashfs` and the AppImage runtime. The script prints the runtime's address and refuses a file whose digest doesn't match:
+
+```bash
+curl --fail --location --output runtime-x86_64 "$(node scripts/appimage.mjs --runtime-url)"
+node scripts/appimage.mjs --runtime runtime-x86_64
+```
+
+The result is in `target/appimage`. An AppImage needs at least the glibc of the system it was built on, so build it on an older system if it is meant for other computers.
+
+### Choose the window system
+
+On Wayland desktops, Argus shows its windows through XWayland by default, because Wayland doesn't let programs place their windows, keep them on top or register global shortcuts. Set the environment variable `ARGUS_WAYLAND` to `1` to use Wayland directly, without those features.
+
+## Removed features
+
+The following features have no equivalent mechanism or reliable data source on Linux, so the interface doesn't show them. Values for them in the settings file are kept and do no harm.
+
+### System integration
+
+| Removed feature | Reason | Alternative |
+| --- | --- | --- |
+| Replacing Task Manager and opening with Ctrl+Shift+Esc | Relies on Windows' Image File Execution Options | Argus's global shortcut, or a desktop shortcut for `argus` |
+| Restarting File Explorer | Linux has no equivalent shell process; ending the desktop may end the session | None |
+| Taskbar monitor | Desktops offer no common way to place a window in the panel | Tray icon and desktop monitor |
+| Tray hover card and quick panel | The desktop draws the tray and doesn't tell where the icon is | Tray menu and tooltip |
+| Mica and the Windows accent color | Window effects of Windows alone | Theme and accent color settings |
+| Fading windows in and out | Left to the window manager | The desktop's animation settings |
+| Running the whole interface as administrator | Graphical programs shouldn't run as root | [Privileged service](#privileged-service) |
+| In-app updates, installer and portable cleanup | Upstream publishes no Linux files | Build again and rerun the install script |
+
+### Processes and rules
+
+| Removed feature | Reason | Alternative |
+| --- | --- | --- |
+| Efficiency mode, memory priority and CPU sets | Specific to the Windows scheduler | Priority (nice), I/O priority and CPU affinity |
+| Digital signatures, company and publisher | Linux programs carry no Authenticode signature or version resource | Check the program's path and package |
+| Paged and non-paged pool, peak commit | The kernel keeps no such figures | Physical, private and shared memory |
+| "Other" I/O and disk operations per process | The kernel doesn't count them | Disk bytes read and written |
+| Memory dump files | Left to the system's core dumps | `gcore` or `coredumpctl` |
+| Trimming working sets and clearing the standby list | Needs privileges, and the kernel reclaims memory by itself | None |
+| Window titles, "not responding" and picking a process by its window | Wayland doesn't show programs each other's windows | Search by name, PID or path |
+| Running a new task as another user, SYSTEM or TrustedInstaller | The last two are Windows accounts; another user would need that user's password | The current user, or root through `pkexec` |
+
+### Services, connections and hardware
+
+| Removed feature | Reason | Alternative |
+| --- | --- | --- |
+| Deleting services, and Automatic (Delayed Start) | Units belong to packages, and systemd has no delayed start type | Start, stop, enable and disable |
+| Opening the Services console | A Windows program | `systemctl` |
+| Closing a TCP connection | The kernel lets only root close another program's connection | End the process |
+| Kernel sensors (PawnIO) | PawnIO is a Windows driver | Temperatures and fan speeds from hwmon, and RAPL power |
+| Core voltage, memory timings and full SMU readings | Not provided by hwmon, or not named reliably | None |
+| DirectX version and graphics driver date | Linux has no such information | Driver version |
+| Shared GPU memory the driver doesn't report | No data source | Dedicated GPU memory |
+
+## Privileged service
+
+The privileged service, `argus-helperd`, is optional and not installed by default. Without it, Argus can't read the program path, disk activity and network connections of other users' processes, or manage those processes.
+
+Install or uninstall it in **Settings → Permissions**; polkit asks for administrator approval. The service then offers these operations:
+
+- Read the program path and I/O counters of other users' processes, and which process a socket belongs to.
+- Read the processor's energy counters and memory module information.
+- Send processes the signals to end, suspend and resume, and change their priority.
+
+> [!WARNING]
+> The service checks the account, not the program: anything running under that account can use these operations. Install it only on a personal account.
+
+The service runs no command and opens no path named in a request. It refuses to act on process 1, kernel threads and itself, and compares a process's start time before acting, so a reused PID isn't affected.
+
+## Known limitations
+
+These come from the data sources or the desktop:
+
+- Network traffic per process covers TCP only. Connections opened and closed between two samples aren't counted.
+- GPU use of other users' processes can't be read on AMD and Intel graphics.
+- Disk health is as UDisks2 interprets it; some vendor attributes aren't shown.
+- Usually only root may read the processor's energy counters. Without the privileged service, power isn't shown.
+- The tray icon needs a desktop supporting StatusNotifierItem. GNOME needs the AppIndicator extension.
+- Scheduled tasks come from systemd timers, which can be enabled and disabled but not deleted.
+
+AMD and Intel graphics, NPUs, batteries and the KDE desktop are implemented but not yet verified on real hardware.

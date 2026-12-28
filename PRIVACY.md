@@ -16,6 +16,8 @@ Argus 在本机处理进程、硬件、网络连接与资源占用数据，设�
 
 AI 访问默认关闭。开启后，本机同一 Windows 用户的 AI 客户端可只读查询进程、性能、历史记录、服务与启动项数据；Argus 不提供命令行、账户名、网络连接与地址。AI 客户端可能把读取的数据发送给其使用的模型服务，适用该客户端的隐私规则。详见 [AI 访问](docs/guide/settings/ai-access.md)。
 
+Linux 版不检查更新，也不下载 PawnIO，并将数据保存在 `~/.config` 与 `~/.local/share` 下以应用标识命名的目录中。可选的特权服务只在本机的 Unix 套接字上应答所授权的账户，不联网，也不保存数据。
+
 官网、文档和下载文件由 Cloudflare 托管。访问时，Cloudflare 可处理 IP 地址、请求时间、资源路径和浏览器或客户端标识。文档搜索在浏览器本地执行。通过域名邮箱发送的来信由 Cloudflare 转交维护者。详见 [Cloudflare 隐私政策](https://www.cloudflare.com/privacypolicy/)。
 
 Argus 服务器从 GitHub 获取项目的公开统计数据。浏览器向 Argus 读取统计数据时不附带 Cookie 或来源页面地址。官方下载镜像按文件统计整包下载请求次数，计数时不记录访客标识。
@@ -43,6 +45,8 @@ Argus processes information about processes, hardware, network connections, and 
 | External links and feedback | Clicking the project, release, PawnIO, QQ group, Discord server, or Telegram channel links opens the browser or associated application. Submitting issues, group messages, logs, or screenshots shares the submitted content and associated account information with the recipient. Opening the GitHub form from the hardware support report puts the processor name and the hardware code in the address, not the report. | The user opens links, selects attachments, and submits content. Logs may contain system and hardware information and paths involved in failures, including user directory names; sensitive content can be reviewed and removed before submission. The hardware support report contains hardware models, the BIOS version, and raw sensor data, without serial numbers, account names, or paths. For a disk that is not supported yet, it also contains the SMART attributes, such as power-on hours and total data written. All of it is shown before it is copied, and the user pastes it. Public issues and their attachments are visible to others. |
 
 AI access is off by default. When it is on, AI clients run by the same Windows user on this computer can read process, performance, history, service, and startup item data. Argus does not provide command lines, account names, network connections, or addresses. AI clients may send what they read to the model services they use, under those clients' privacy policies. See [AI access](docs/guide/settings/ai-access.md) (in Chinese).
+
+The Linux version neither checks for updates nor downloads PawnIO. It keeps its data in folders named after the application identifier under `~/.config` and `~/.local/share`. The optional privileged service answers only the authorized account over a local Unix socket, uses no network and stores no data.
 
 Cloudflare serves the official website, documentation and downloads. It can process the IP address, request time, resource path and browser or client identifier. Documentation search runs in the browser. Cloudflare forwards mail addressed to the project to its maintainer. See the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 

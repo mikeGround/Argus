@@ -19,6 +19,19 @@ pnpm check:portable
 
 CI 的 `check.yml` 运行同一项检查；`pnpm verify` 在这四个包有改动时运行它。
 
+### Linux 构建
+
+在 Linux 上，`node scripts/build.mjs` 构建 `argus` 与特权服务程序 `argus-helperd`，参数只支持 `--quick`。需要 C 编译器、`pkg-config`，以及 xcb、xkbcommon（含 x11）、fontconfig 与 wayland 的开发包；Ubuntu 上的包名见 `.github/workflows/package-linux.yml`。
+
+`argus-service` 与窗口探针只支持 Windows。在 Linux 上检查和测试时，用 `-p` 指定包，不使用 `--workspace`：
+
+```bash
+cargo clippy -p argus -p argus-core -p argus-app -p argus-view-logic -p argus-helper-linux
+ARGUS_LOCALE=en-US cargo test --lib --bins --tests -p argus -p argus-core -p argus-app -p argus-view-logic -p argus-helper-linux
+```
+
+安装与 AppImage 的步骤见 [Linux 版](../guide/linux.md#安装)。
+
 ## 构建脚本
 
 `scripts/build.mjs` 先构建任务管理器启动器与恢复程序，再将它们嵌入 `argus.exe`。`scripts/bundle.mjs` 调用 NSIS 生成安装包，并校验主程序 PE 架构，以及主程序从 `comctl32.dll` 导入的函数在系统自带的 5.82 版中均存在（原因见[程序资源与图标](#程序资源与图标)）。

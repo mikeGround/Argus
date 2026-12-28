@@ -21,6 +21,7 @@ export const VENDORED = [
   { name: "gpui", omit: [...PACKAGING, "benches/", "examples/"], keep: ["examples/image/exif-orientation-rotate-180.jpg"] },
   { name: "gpui_platform_windows", omit: PACKAGING },
   { name: "gpui_renderer_d3d11", omit: PACKAGING },
+  { name: "gpui_renderer_wgpu", omit: PACKAGING },
 ];
 
 /** Whether the vendored snapshot of `spec` keeps `path` (relative to the package root). */

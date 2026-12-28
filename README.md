@@ -132,6 +132,36 @@ Argus 在本机处理进程、硬件、网络连接与资源占用数据。设�
 
 已验证的系统版本、功能差异与权限要求详见[兼容范围](docs/guide/hardware-data.md#系统兼容范围)。
 
+## 🐧 Linux 版
+
+本分支可在 x86-64 的 Linux 桌面上运行，界面与 Windows 版相同。需要使用 systemd 的发行版，以及支持 Vulkan 或 OpenGL 的显卡驱动。上游项目不提供官方 Linux 版。
+
+```bash
+node scripts/build.mjs             # 发布构建：生成 target/release/argus 与 argus-helperd
+scripts/install-linux.sh           # 安装到当前用户，无需 root；--uninstall 卸载
+```
+
+以下功能在 Linux 上无法实现，已从 Linux 版去除：
+
+| 去除的功能 | 原因 | 替代做法 |
+| --- | --- | --- |
+| 替换任务管理器、Ctrl+Shift+Esc、重启资源管理器 | Windows 专有机制 | 全局快捷键 |
+| 任务栏监控、托盘悬停卡片与快捷面板 | 桌面环境没有通用接口 | 托盘图标与桌面监控 |
+| 云母材质、Windows 强调色、窗口淡入淡出 | Windows 专有，或由窗口管理器负责 | 主题设置 |
+| 以管理员身份运行界面，以及 SYSTEM、TrustedInstaller 等身份 | 没有对应的账户与权限模型 | 可选的特权服务，或经 `pkexec` 以 root 运行任务 |
+| 效率模式、内存优先级、CPU 集 | Windows 调度器专有 | nice、I/O 优先级与 CPU 相关性 |
+| 数字签名、公司与发布者 | Linux 程序不含这些信息 | 程序路径 |
+| 分页与非分页缓冲池、峰值提交、“其他”I/O、每进程磁盘操作次数 | 内核不统计 | 物理内存与磁盘读写字节数 |
+| 内存转储、释放工作集、清空备用列表 | 由系统负责或需要特权 | `coredumpctl`、`gcore` |
+| 窗口标题、“未响应”状态、按窗口选取进程 | Wayland 不提供其他程序的窗口 | 按名称、PID 或路径搜索 |
+| 删除服务、延迟启动、服务控制台 | systemd 没有对应功能，或单元属于软件包 | 启动、停止、启用与停用 |
+| 断开 TCP 连接 | 内核只允许 root 操作 | 结束对应的进程 |
+| PawnIO 内核传感器、核心电压、内存时序 | PawnIO 是 Windows 驱动 | hwmon 温度与风扇，RAPL 功耗 |
+| DirectX 版本、驱动日期、未报告的共享 GPU 内存 | 没有数据来源 | 驱动版本与专用 GPU 内存 |
+| 应用内更新、安装程序、便携版清理 | 上游不发布 Linux 文件 | 重新构建后再次安装 |
+
+AppImage 的生成方法、特权服务与已知限制见 [Linux 版](docs/guide/linux.md)。
+
 ## 🔑 快捷键
 
 | 操作 | 按键 |

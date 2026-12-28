@@ -132,6 +132,36 @@ For details about updates, driver downloads, third-party services and feedback, 
 
 See [compatibility](../docs-en/guide/hardware-data.md#system-compatibility) for tested Windows versions, feature differences, and permission requirements.
 
+## 🐧 Linux version
+
+This fork runs on x86-64 Linux desktops with the same interface as on Windows. It needs a distribution with systemd and a graphics driver supporting Vulkan or OpenGL. The upstream project offers no official Linux version.
+
+```bash
+node scripts/build.mjs             # release build: outputs target/release/argus and argus-helperd
+scripts/install-linux.sh           # installs for the current user, without root; --uninstall removes it
+```
+
+The following features can't be implemented on Linux and were removed from the Linux version:
+
+| Removed feature | Reason | Alternative |
+| --- | --- | --- |
+| Replacing Task Manager, Ctrl+Shift+Esc, restarting File Explorer | Windows mechanisms | Global shortcut |
+| Taskbar monitor, tray hover card and quick panel | Desktops offer no common interface | Tray icon and desktop monitor |
+| Mica, the Windows accent color, window fades | Specific to Windows, or left to the window manager | Theme settings |
+| Running the interface as administrator; SYSTEM, TrustedInstaller and other identities | No equivalent accounts and permission model | Optional privileged service, or running a task as root through `pkexec` |
+| Efficiency mode, memory priority, CPU sets | Specific to the Windows scheduler | nice, I/O priority and CPU affinity |
+| Digital signatures, company and publisher | Linux programs don't carry them | Program path |
+| Paged and non-paged pool, peak commit, "other" I/O, disk operations per process | Not counted by the kernel | Physical memory and disk bytes |
+| Memory dumps, trimming working sets, clearing the standby list | Left to the system, or needs privileges | `coredumpctl`, `gcore` |
+| Window titles, "not responding", picking a process by its window | Wayland doesn't show other programs' windows | Search by name, PID or path |
+| Deleting services, delayed start, Services console | No systemd equivalent, or units belong to packages | Start, stop, enable and disable |
+| Closing TCP connections | The kernel allows it to root alone | End the process |
+| PawnIO kernel sensors, core voltage, memory timings | PawnIO is a Windows driver | hwmon temperatures and fans, RAPL power |
+| DirectX version, driver date, unreported shared GPU memory | No data source | Driver version and dedicated GPU memory |
+| In-app updates, installer, portable cleanup | Upstream publishes no Linux files | Build again and reinstall |
+
+For the AppImage, the privileged service and known limitations, see [Argus on Linux](../docs-en/guide/linux.md).
+
 ## 🔑 Keyboard shortcuts
 
 | Action | Keys |

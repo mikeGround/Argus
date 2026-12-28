@@ -16,7 +16,7 @@
 
 ## 项目
 
-Argus 是 Windows 任务管理器：Rust 采集层 `argus-core`（NT 原生接口，不用 WMI）+ GPUI Kit 原生界面与宿主。目标是流畅、美观、现代、信息丰富；卡顿和性能回退按缺陷处理。进度见 `docs/roadmap.md`。
+Argus 是 Windows 任务管理器，本分支另有 Linux 版：Rust 采集层 `argus-core`（Windows 用 NT 原生接口，不用 WMI；Linux 用 `/proc`、`/sys` 与 netlink）+ GPUI Kit 原生界面与宿主。Linux 版去除的功能由 `crates/argus-view-logic/src/platform.rs` 统一控制并列于 `docs/guide/linux.md`，两者同步修改；Linux 用语见 `docs/development/i18n.md#linux-版的用语`。目标是流畅、美观、现代、信息丰富；卡顿和性能回退按缺陷处理。进度见 `docs/roadmap.md`。
 
 ## 硬性约束
 

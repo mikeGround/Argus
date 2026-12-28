@@ -21,7 +21,7 @@ Argus 是 Windows 上的本机任务管理器，读取并管理当前电脑的�
 
 | 需求 | 原因 | 替代做法 | 讨论 |
 | --- | --- | --- | --- |
-| Linux 官方桌面版 | 官方支持的平台只规划了 Windows 与 macOS | 参与[社区移植的讨论](https://github.com/Ray-lea/Argus/discussions/611) | [#608](https://github.com/Ray-lea/Argus/issues/608)、[#182](https://github.com/Ray-lea/Argus/issues/182) |
+| Linux 官方桌面版 | 官方支持的平台只规划了 Windows 与 macOS | 使用本分支的 [Linux 版](guide/linux.md)，或参与[社区移植的讨论](https://github.com/Ray-lea/Argus/discussions/611) | [#608](https://github.com/Ray-lea/Argus/issues/608)、[#182](https://github.com/Ray-lea/Argus/issues/182) |
 | WSL 2 内的进程、服务与端口 | 位于独立虚拟机的 Linux 内核中，Windows 原生接口无法读取 | 在发行版内查看，例如端口用 `ss -tulnp` | [#329](https://github.com/Ray-lea/Argus/issues/329)、[#381](https://github.com/Ray-lea/Argus/issues/381)、[#342](https://github.com/Ray-lea/Argus/pull/342) |
 | 经 SSH 监控远程电脑 | 需要长期维护多个平台的代理程序、界面与历史记录 | 无 | [#615](https://github.com/Ray-lea/Argus/issues/615) |
 | Windows 10 22H2 之前的版本 | 低于[最低系统要求](start/install.md) | 升级系统 | [#246](https://github.com/Ray-lea/Argus/issues/246) |
@@ -144,7 +144,7 @@ macOS 支持已列入[路线图](roadmap.md)。社区的 macOS 分支稳定之�
 
 ### 界面语言
 
-界面语言以现有的 15 种为限，最后加入的是意大利语，见 [#519](https://github.com/Ray-lea/Argus/issues/519)。此后不再新增语言，包括已附完整译文的拉取请求，例如 [#933](https://github.com/Ray-lea/Argus/pull/933)。每种语言都包含界面、安装程序与更新日志的译文，需要随各版本持续更新。
+上游的界面语言以现有的 15 种为限（本分支另有波兰文），最后加入的是意大利语，见 [#519](https://github.com/Ray-lea/Argus/issues/519)。此后不再新增语言，包括已附完整译文的拉取请求，例如 [#933](https://github.com/Ray-lea/Argus/pull/933)。每种语言都包含界面、安装程序与更新日志的译文，需要随各版本持续更新。
 
 其他语言可由第三方以[语言插件](guide/settings/language-plugins.md)提供，译文由插件作者维护，不收入本仓库。制作方法见[编写语言插件](development/plugins.md)。
 

@@ -20,6 +20,7 @@ For the project overview and download links, see the [English README](../readme/
 - [Connections](guide/connections.md): TCP and UDP endpoints, closing connections, and grouping by app
 - [History](guide/history.md): recorded data, chart controls, storage location, and watching processes
 - [Background mode, tray, and shortcuts](guide/resident-mode.md): system tray, hover card, desktop monitor, and taskbar monitor
+- [Argus on Linux](guide/linux.md) — installation, removed features, the privileged service and known limitations
 - [Community language plugins](guide/community-language-plugins.md) — find, try, update and share translations
 - [Settings](guide/settings.md): layout, search, general behavior, and importing or exporting settings
   - [Language and appearance](guide/settings/appearance.md): display language, regional format, theme, navigation bar, UI scaling, and Processes page display

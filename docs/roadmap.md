@@ -5,6 +5,7 @@
 ## 平台与硬件
 
 - [ ] **macOS 支持**：`argus-core` 领域模型、`argus-view-logic` 与 `argus-app` 已完成平台解耦并通过 `aarch64-apple-darwin` 编译检查。后续复用 GPUI 界面与应用层服务，适配 macOS 采集、进程控制、托盘、快捷键、权限和分发。
+- [ ] **Linux 版的实机验证**：在 AMD 与 Intel 显卡、NPU、电池供电的笔记本和 KDE 桌面上核对读数与窗口行为。现状见 [Linux 版](guide/linux.md#已知限制)。
 - [ ] **更多磁盘协议**：现有支持包括 NVMe 控制器／设备级查询回退，ATA／SATA、USB-SAT、SCSI／SAS 与 USB→NVMe 桥接查询，主流 SATA SSD 映射，以及 SATA／PATA HDD 的运行与扇区统计。后续扩展其余型号与固件的 SMART 属性解释，核对尚未确定的主机计数单位，按实测扩充 USB 桥接型号表，并支持需要厂商专用命令的 RAID 控制器与 USB RAID 硬盘盒。
 - [ ] **厂商存储驱动管理的磁盘**：由 Intel RST／VMD、厂商 NVMe 或 RAID 驱动管理的磁盘暂不查询温度与 NVMe 健康日志。按驱动及版本确认查询能够正常返回后，对确认的范围开放。
 - [ ] **旧款 Intel 核显**：在已支持的 Comet Lake S/H 基础上，按型号扩展寄存器布局，并核对驱动频率和实测基准时钟的来源。
