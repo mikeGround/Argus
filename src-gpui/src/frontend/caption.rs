@@ -245,7 +245,9 @@ pub(super) fn window_buttons(
             WindowControlArea::Close,
             IconName::WindowClose,
             close,
-        ),
+        )
+        // Its fill reaches the window's corner.
+        .rounded_tr(theme::window_corners(window, cx).top_right),
     ]
 }
 

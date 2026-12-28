@@ -1,5 +1,5 @@
 //! Semantic application roles backed by the active GPUI theme.
-use gpui_kit::component::{ActiveTheme, Icon, Theme, ThemeMode};
+use gpui_kit::component::{ActiveTheme, Icon, Theme, ThemeMode, window_corner_radii};
 use gpui_kit::*;
 
 use super::units::{ByteUnit, ByteUnitExt};
@@ -15,6 +15,38 @@ pub const LABEL_WEIGHT: FontWeight = FontWeight::MEDIUM;
 /// dialog (`widgets::selection_mark`); the component tables' `table_active`
 /// too.
 pub(in crate::frontend) const SELECTED_TINT: f32 = 0.15;
+
+/// The corners of a window that draws its own frame, as on Linux, where the
+/// desktop rounds none: the radius of GNOME's own windows. Windows rounds
+/// them itself, and there `window_corner_radii` answers zero.
+const WINDOW_RADIUS: Pixels = px(15.);
+
+/// The corners of what fills a window from inside its frame: the frame's line
+/// is a pixel wide, and a curve as wide as its outer one would leave a gap. Half
+/// a pixel more keeps the two smoothed edges from showing a seam.
+pub(in crate::frontend) fn window_corners(window: &Window, cx: &App) -> Corners<Pixels> {
+    window_corner_radii(window, cx).map(|radius| (*radius - px(1.5)).max(px(0.)))
+}
+
+/// An element whose fill reaches corners of its window. A window clips its
+/// content to a rectangle, so each such fill follows the rounding itself.
+pub(in crate::frontend) trait WindowCorners: Styled + Sized {
+    /// All four corners.
+    fn window_corners(self, window: &Window, cx: &App) -> Self {
+        let radii = window_corners(window, cx);
+        self.window_top_corners(window, cx)
+            .rounded_bl(radii.bottom_left)
+            .rounded_br(radii.bottom_right)
+    }
+
+    /// The corners of a title row.
+    fn window_top_corners(self, window: &Window, cx: &App) -> Self {
+        let radii = window_corners(window, cx);
+        self.rounded_tl(radii.top_left).rounded_tr(radii.top_right)
+    }
+}
+
+impl<E: Styled> WindowCorners for E {}
 
 #[derive(Clone, Copy)]
 #[cfg_attr(test, derive(Default))]
@@ -302,6 +334,7 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
     theme.colors.overlay = color("scrim").opacity(0.);
     // Dialogs, menus and notices use an 8 px corner radius.
     theme.radius_lg = px(8.);
+    theme.window_radius = WINDOW_RADIUS;
     theme.tokens = theme.colors.into();
     Theme::sync_base(cx);
     if backdrop_subpixel_text() {

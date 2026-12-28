@@ -951,6 +951,7 @@ impl Desktop {
             .flex()
             .flex_col()
             .bg(p.background)
+            .window_top_corners(window, cx)
             .child(
                 self.title_row(
                     div()
@@ -2413,6 +2414,7 @@ impl Render for Desktop {
             .flex()
             .flex_col()
             .bg(p.background)
+            .window_corners(window, cx)
             .text_color(p.ink)
             .font_family(cx.theme().font_family.clone())
             .text_size(cx.theme().font_size)

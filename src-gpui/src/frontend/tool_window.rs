@@ -71,6 +71,9 @@ impl Desktop {
             } else {
                 WindowBackgroundAppearance::Opaque
             },
+            // Its title row takes the place of the window manager's.
+            #[cfg(target_os = "linux")]
+            window_decorations: Some(gpui_kit::gpui::WindowDecorations::Client),
             ..TitleBar::window_options()
         };
         let owner = cx.weak_entity();

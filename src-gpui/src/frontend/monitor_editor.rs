@@ -387,6 +387,7 @@ impl Desktop {
             .flex()
             .flex_col()
             .bg(p.background)
+            .window_corners(window, cx)
             .text_color(p.ink)
             .font_family(cx.theme().font_family.clone())
             .text_size(theme::font(13.))

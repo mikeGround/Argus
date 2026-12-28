@@ -96,6 +96,7 @@ impl Render for Scrim {
         div()
             .absolute()
             .inset_0()
+            .window_corners(window, cx)
             .when(level > 0., |d| d.bg(color.opacity(level)))
             .into_any_element()
     }

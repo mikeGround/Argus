@@ -48,6 +48,8 @@ The result is in `target/appimage`. An AppImage needs at least the glibc of the 
 
 In a Wayland session, the main window, tool windows and dialogs of Argus are native Wayland windows, and closing to the tray and returning to the front go through Wayland too. Only the desktop monitor and its cards are shown through XWayland, because Wayland doesn't let a program decide where its windows go. With the desktop monitor off, Argus shows no window through XWayland.
 
+The main window and tool windows draw their own frame, shadow and rounded corners. Corners are square when the window is maximized or tiled against that edge of the screen.
+
 The desktop decides where the main window goes: its size and maximized state are kept when it opens again or returns from the tray, but its position isn't.
 
 In an X11 session all windows are X11 windows, and the position is restored as well. To show all windows through XWayland in a Wayland session, and so keep the position, set the environment variable `ARGUS_X11` to `1`.

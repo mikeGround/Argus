@@ -48,6 +48,8 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 
 在 Wayland 会话中，Argus 的主窗口、工具窗口与对话框均为原生 Wayland 窗口，收起到托盘与重新调到前台也经 Wayland 完成。只有桌面监控及其卡片经 XWayland 显示，因为 Wayland 不允许程序决定窗口的位置。未开启桌面监控时，Argus 不经 XWayland 显示任何窗口。
 
+主窗口与工具窗口自行绘制边框、阴影与圆角，最大化或贴靠屏幕边缘时，对应的角为直角。
+
 主窗口的位置由桌面决定：再次打开或从托盘恢复时，保留的是大小与最大化状态，不是位置。
 
 在 X11 会话中，全部窗口均为 X11 窗口，位置也会恢复。将环境变量 `ARGUS_X11` 设为 `1`，可在 Wayland 会话中让全部窗口经 XWayland 显示，从而恢复窗口位置。

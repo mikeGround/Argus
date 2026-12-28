@@ -96,7 +96,7 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use theme::{Palette, icon, label};
+use theme::{Palette, WindowCorners as _, icon, label};
 use units::ByteUnitExt as _;
 /// The preference for SMART raw values in hexadecimal (default decimal).
 const DISK_RAW_HEX: &str = "diskRawHex";
