@@ -404,7 +404,7 @@ fn decode(connection: &[u8], v2: Option<&[u8]>) -> Option<UsbLink> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 pub(super) fn fuzz(data: &[u8]) {
     let (connection, v2) = data.split_at(data.len().min(CONNECTION_SIZE + 22));
     std::hint::black_box((decode(connection, None), decode(connection, Some(v2))));

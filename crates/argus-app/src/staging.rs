@@ -154,8 +154,11 @@ fn is_staging(name: &str, file: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{HELD_PATIENCE, create, is_staging, replace_waiting};
+    #[cfg(windows)]
+    use super::HELD_PATIENCE;
+    use super::{create, is_staging, replace_waiting};
     use std::io::Write;
+    #[cfg(windows)]
     use std::time::Duration;
     // Files are not locked by being open elsewhere.
     #[cfg(windows)]

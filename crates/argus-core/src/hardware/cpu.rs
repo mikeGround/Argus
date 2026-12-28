@@ -210,7 +210,7 @@ fn intel_core_type(thread: &CpuThread) -> Option<u8> {
     (__cpuid(0).eax >= 0x1a).then(|| (__cpuid_count(0x1a, 0).eax >> 24) as u8)
 }
 
-#[cfg(all(any(windows, test), not(all(windows, target_arch = "x86_64"))))]
+#[cfg(all(windows, not(target_arch = "x86_64")))]
 fn intel_core_type(_thread: &CpuThread) -> Option<u8> {
     None
 }

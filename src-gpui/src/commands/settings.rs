@@ -138,12 +138,12 @@ pub fn set_administrator_mode(
     defer: bool,
     repair: Option<bool>,
 ) -> Result<argus_service::admin::Status, Guided> {
-    crate::admin::set_mode(app, enabled, defer, repair).map_err(Guided::from)
+    crate::admin::set_mode(app, enabled, defer, repair)
 }
 
 /// Applies a deferred administrator start change.
 pub fn apply_administrator_mode(app: &Host) -> Result<(), Guided> {
-    crate::admin::apply_mode(app).map_err(Guided::from)
+    crate::admin::apply_mode(app)
 }
 
 /// Records that the onboarding of `version` was completed or skipped.

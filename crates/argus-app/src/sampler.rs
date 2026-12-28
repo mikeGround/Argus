@@ -562,7 +562,7 @@ impl Sampler {
         Self { tx }
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub(crate) fn from_sender(tx: Sender<Control>) -> Self {
         Self { tx }
     }

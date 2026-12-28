@@ -242,6 +242,7 @@ pub struct CpuIdle {
 }
 
 #[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Debug, Clone, Default)]
 pub struct SensorSample {
     /// Overall clock in MHz; direct Windows readings take priority.

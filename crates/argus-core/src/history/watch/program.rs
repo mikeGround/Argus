@@ -148,7 +148,7 @@ impl ProgramWatch {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub fn open(dir: &Path) -> Result<Self, WatchError> {
         let store = Store::open_dir(dir, super::now_ms())?.ok_or(WatchError::Storage)?;
         Ok(Self::from_store(store))
@@ -238,7 +238,7 @@ impl ProgramWatch {
         self.store.flush()
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     fn record(&mut self, snapshot: &Snapshot) -> Result<(), WatchError> {
         self.record_at_interval(snapshot, Duration::from_secs(1))
     }

@@ -1279,9 +1279,11 @@ fn stopped(scm: Option<ServiceState>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
+    use super::uninstall_lead;
     use super::{
         AdministratorView, SensorsView, administrator_view, sensors_view, service_update_key,
-        stopped, uninstall_lead,
+        stopped,
     };
     use crate::help::Help;
     #[cfg(not(windows))]
@@ -1289,6 +1291,7 @@ mod tests {
     use argus_core::hardware::SensorState;
     use argus_service::ServiceState;
 
+    #[allow(clippy::field_reassign_with_default)]
     #[test]
     fn only_a_connected_matching_development_service_has_an_optional_update() {
         let mut status = argus_service::ServiceStatus::default();

@@ -1,6 +1,8 @@
 //! Hardware that Argus does not decode yet: what the pages say of it in
 //! place, and the way to its support report (`dialogs::support_report`).
 use super::*;
+#[cfg(not(windows))]
+use crate::service as argus_service;
 use argus_core::hardware::DiskStats;
 use argus_core::hardware::disk_details::DiskDetails;
 use argus_core::hardware::{
@@ -243,7 +245,7 @@ impl Desktop {
         self.held
             .privilege
             .get()
-            .filter(|service| service.state == crate::service::ServiceState::Running)
+            .filter(|service| service.state == argus_service::ServiceState::Running)
             .and_then(|service| service.version.as_deref())
     }
 

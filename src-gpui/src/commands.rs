@@ -388,13 +388,17 @@ pub fn pick_path(app: &Host, folder: bool, task: Option<bool>) -> Option<String>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app_command::{AppCommand, AppReply, HostActionError};
+    #[cfg(windows)]
+    use crate::AppState;
+    #[cfg(windows)]
+    use crate::app_command::HostActionError;
+    use crate::app_command::{AppCommand, AppReply};
     use crate::native_runtime::Host;
-    #[cfg(not(windows))]
-    use crate::service as argus_service;
+    #[cfg(windows)]
     use crate::settings::SettingsView;
-    use crate::{AppState, updater};
+    use crate::updater;
     use argus_core::history as core_history;
+    #[cfg(windows)]
     use std::time::Duration;
 
     fn unwrap_series(reply: AppReply) -> core_history::HistorySeries {
@@ -404,6 +408,7 @@ mod tests {
         }
     }
 
+    #[cfg(windows)]
     fn unwrap_settings(reply: AppReply) -> SettingsView {
         match reply {
             AppReply::Settings(settings) => settings,

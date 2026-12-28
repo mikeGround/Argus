@@ -121,7 +121,7 @@ impl GpuEngineUsage {
 }
 
 /// `VideoDecode` -> `Video Decode`; numbered duplicates like `Copy_1` stay distinct.
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub(crate) fn pretty_engine(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len() + 4);
     let mut prev_lower = false;

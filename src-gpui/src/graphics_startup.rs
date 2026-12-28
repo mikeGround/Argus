@@ -140,7 +140,7 @@ pub(crate) fn remove_marker(path: &Path) -> bool {
         && fs::remove_file(path).is_ok()
 }
 
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub(crate) fn begin(dir: &Path) -> bool {
     START.get_or_init(|| Startup::begin(dir)).software
 }

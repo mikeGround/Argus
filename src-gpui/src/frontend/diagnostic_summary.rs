@@ -357,6 +357,7 @@ mod tests {
         }
     }
 
+    #[allow(clippy::field_reassign_with_default)]
     #[test]
     fn report_uses_current_values_and_omits_private_snapshot_and_settings_fields() {
         crate::catalog::register();

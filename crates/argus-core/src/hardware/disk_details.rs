@@ -170,6 +170,7 @@ pub struct DiskQueryStatus {
 }
 
 #[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Debug)]
 pub(super) struct Failure {
     pub state: DiskQueryState,

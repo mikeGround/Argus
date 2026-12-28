@@ -186,7 +186,7 @@ impl CompactPoint {
         self.present != 0
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub(super) fn has_memory(&self) -> bool {
         self.present & 1 != 0
     }

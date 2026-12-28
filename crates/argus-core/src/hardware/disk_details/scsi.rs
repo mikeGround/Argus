@@ -15,7 +15,7 @@ pub struct ScsiCounter {
     pub value: u64,
 }
 
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub(super) fn serial(data: &[u8]) -> Option<ScsiIdentity> {
     if data.get(1) != Some(&0x80) {
         return None;

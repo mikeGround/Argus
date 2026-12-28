@@ -400,6 +400,7 @@ mod tests {
         AppReply::OptionalText(name.map(str::to_owned))
     }
 
+    #[allow(clippy::field_reassign_with_default)]
     #[test]
     fn a_new_service_check_unlocks_sampling_even_when_versions_were_already_equal() {
         let mut held = Held::fresh();

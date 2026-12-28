@@ -109,7 +109,7 @@ static ACTIVE: OnceLock<&'static Logger> = OnceLock::new();
 
 /// Closes the active diagnostic log file and stops further file writes so the
 /// local data folder can be removed cleanly before exit.
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub fn close() {
     CLOSED.store(true, Ordering::Release);
     if let Some(logger) = ACTIVE.get() {

@@ -449,6 +449,21 @@ mod native_linux {
 #[cfg(target_os = "linux")]
 pub use native_linux::*;
 
+/// Details of the instance of `pid` created at `create_time`: nothing when
+/// the PID now names another process. Without a known creation time, the
+/// current holder of the PID.
+#[cfg(target_os = "linux")]
+pub fn query_instance(
+    pid: u32,
+    create_time: crate::identity::ProcessBirthMs,
+    path: Option<&str>,
+) -> ProcessDetails {
+    if create_time.is_known() && crate::procfs::birth_ms_of(pid) != Some(create_time.0) {
+        return ProcessDetails::default();
+    }
+    query(pid, path)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -512,19 +527,4 @@ mod tests {
         // A name no level goes by is not read as one.
         assert!(serde_json::from_value::<ProcessDetails>(json!({"integrity": "trusted"})).is_err());
     }
-}
-
-/// Details of the instance of `pid` created at `create_time`: nothing when
-/// the PID now names another process. Without a known creation time, the
-/// current holder of the PID.
-#[cfg(target_os = "linux")]
-pub fn query_instance(
-    pid: u32,
-    create_time: crate::identity::ProcessBirthMs,
-    path: Option<&str>,
-) -> ProcessDetails {
-    if create_time.is_known() && crate::procfs::birth_ms_of(pid) != Some(create_time.0) {
-        return ProcessDetails::default();
-    }
-    query(pid, path)
 }

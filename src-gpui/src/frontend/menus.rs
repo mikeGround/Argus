@@ -2,6 +2,10 @@
 use super::cores::CoreItem;
 use super::menu_presence::Presence;
 use super::*;
+#[cfg(not(windows))]
+use crate::service::is_own_service;
+#[cfg(windows)]
+use argus_service::is_own_service;
 
 mod tabs;
 
@@ -3163,8 +3167,3 @@ mod tests {
         );
     }
 }
-
-#[cfg(not(windows))]
-use crate::service::is_own_service;
-#[cfg(windows)]
-use argus_service::is_own_service;

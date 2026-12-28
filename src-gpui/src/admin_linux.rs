@@ -2,6 +2,7 @@
 //! polkit or the helper (`helper_linux`). So there is no administrator start
 //! to turn on.
 
+use crate::help::Guided;
 use crate::native_runtime::Host;
 use crate::service::admin::Status;
 
@@ -16,10 +17,10 @@ pub fn set_mode(
     _enabled: bool,
     _defer: bool,
     _repair: Option<bool>,
-) -> Result<Status, String> {
-    Err(argus_core::tr!("service.incompatible"))
+) -> Result<Status, Guided> {
+    Err(argus_core::tr!("service.incompatible").into())
 }
 
-pub fn apply_mode(_app: &Host) -> Result<(), String> {
+pub fn apply_mode(_app: &Host) -> Result<(), Guided> {
     Ok(())
 }
