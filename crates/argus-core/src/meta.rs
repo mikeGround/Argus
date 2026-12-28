@@ -88,7 +88,7 @@ struct Inner {
     pending_bytes: usize,
     /// IDs are never reused. A displayed snapshot pins its PNGs until replaced.
     icons: HashMap<u32, Arc<[u8]>>,
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     next_icon: u32,
     /// Icon ids by PNG content. Most executables show one of a few icons
     /// (the generic program icon above all), so each image is kept once.
@@ -287,6 +287,22 @@ impl MetaStore {
         let mut icons = Estimate::sampled_map(&inner.icons, |_, png| png.len());
         icons.bytes += Estimate::map(&inner.icon_ids).bytes;
         Some([paths, icons])
+    }
+
+    /// Keeps a PNG icon resolved outside the path workers (the Linux app
+    /// icons) and returns its ID; identical images share one ID.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn intern_icon(&self, png: Vec<u8>) -> Option<u32> {
+        let png: Arc<[u8]> = png.into();
+        let mut inner = self.inner.write().unwrap();
+        if let Some(&id) = inner.icon_ids.get(&png) {
+            return Some(id);
+        }
+        let id = inner.next_icon;
+        inner.next_icon = id.checked_add(1)?;
+        inner.icons.insert(id, png.clone());
+        inner.icon_ids.insert(png, id);
+        Some(id)
     }
 
     /// PNG bytes of a previously resolved icon.

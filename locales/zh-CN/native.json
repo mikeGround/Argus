@@ -153,6 +153,11 @@
       "unavailable": "查询暂不可用",
       "serviceOutdated": "特权服务未提供句柄查询，请更新服务；以下为本地查询结果",
       "serviceUnavailable": "特权服务不可用，以下为本地查询结果：{error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec 不可用，因此 Argus 无法请求管理员权限；请安装 polkit（pkexec 命令）后重试",
+      "helperMissing": "辅助程序“{name}”不在 Argus 旁边，因此无法安装服务；请将其与 Argus 一起构建或安装，然后重试",
+      "failed": "设置特权服务失败（退出代码 {code}）；详细信息见 Argus 日志"
     }
   },
   "taskManager": {

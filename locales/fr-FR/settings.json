@@ -580,6 +580,7 @@
     "tagline": "Un gestionnaire de tâches rapide, moderne et riche en informations pour Windows.",
     "admin": "Exécuté en tant qu’administrateur.",
     "service": "Exécution en tant qu’utilisateur standard. Le service privilégié est connecté et effectue des actions nécessitant des droits d’administrateur.",
+    "helper": "Droits d’administrateur via le service privilégié : il est connecté, lit les données qui nécessitent root et effectue les actions sur les processus système.",
     "standard": "Exécution en tant qu’utilisateur standard. Les informations et les actions pour certains processus système sont limitées.",
     "whatsNew": "Nouveautés",
     "quit": "Quitter Argus",
@@ -695,6 +696,9 @@
     "currentStandard": "Processus actuel : autorisations standard",
     "restart": "Argus redémarre après la commutation, en conservant les paramètres et l’historique.",
     "afterOnboarding": "Après l’autorisation, vous pouvez poursuivre le guide. Argus redémarre avec les droits choisis à la fin du guide.",
+    "standardAccount": "Ce compte n’a pas d’identité d’administrateur, le démarrage automatique de l’administrateur n’est donc pas disponible. Le service privilégié peut effectuer des actions administratives prises en charge.",
+    "approval": "L'assistant privilégié attend une approbation. Autorisez Argus dans les réglages système, sous Général > Éléments de connexion et extensions, puis réactivez le commutateur.",
+    "openApprovalSettings": "Ouvrir les réglages des éléments de connexion",
     "portableConfirm": {
       "title": "Activer l’exécution en tant qu’administrateur dans la version portable ?",
       "body": "Cela enregistre une tâche persistante dans le Planificateur de tâches et conserve une copie protégée dans Program Files\\Argus Privileged. La version portable n’a pas d’entrée de désinstallation ; désactivez cette option ou utilisez « Nettoyer les composants système » avant de déplacer ou supprimer ce fichier. L’installeur est recommandé au quotidien.",

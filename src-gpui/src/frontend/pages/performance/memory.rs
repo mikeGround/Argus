@@ -245,7 +245,7 @@ impl Desktop {
         } else {
             gb_stat("performance.memory.inUse", used)
         };
-        let stats = vec![
+        let mut stats = vec![
             in_use,
             gb_stat("performance.memory.available", sys.mem_available as f64),
             self.stat(
@@ -259,15 +259,19 @@ impl Desktop {
                 None,
             ),
             gb_stat("performance.memory.cached", sys.cached as f64),
-            self.stat_parts(
+        ];
+        // Pool counts come from Windows kernel counters; on macOS they have
+        // no source and would only ever read zero.
+        if cfg!(windows) {
+            stats.push(self.stat_parts(
                 label("performance.memory.pagedPool"),
                 theme::memory(sys.kernel_paged as f64),
-            ),
-            self.stat_parts(
+            ));
+            stats.push(self.stat_parts(
                 label("performance.memory.nonPagedPool"),
                 theme::memory(sys.kernel_nonpaged as f64),
-            ),
-        ];
+            ));
+        }
         let plain = |value: String| div().child(value).into_any_element();
         let reserved = (memory.installed as f64 - total).max(0.);
         let form_factor = memory.form_factor.as_deref();

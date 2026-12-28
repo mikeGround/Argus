@@ -573,6 +573,7 @@
     "tagline": "Hızlı, modern ve bilgi dolu bir Windows görev yöneticisi.",
     "admin": "Yönetici olarak çalışıyor.",
     "service": "Standart kullanıcı olarak çalışıyor. Ayrıcalıklı hizmet bağlı ve yönetici hakları gerektiren eylemleri yürütüyor.",
+    "helper": "Ayrıcalıklı hizmet üzerinden yönetici hakları: hizmet bağlı, root gerektiren verileri okuyor ve sistem işlemleri üzerindeki eylemleri yürütüyor.",
     "standard": "Standart kullanıcı olarak çalışıyor. Bazı sistem işlemlerine ait bilgiler ve eylemler sınırlı.",
     "whatsNew": "Yenilikler",
     "quit": "Argus'tan çık",
@@ -688,6 +689,9 @@
     "currentStandard": "Geçerli işlem: standart izinler",
     "restart": "Argus geçişten sonra ayarları ve geçmişi koruyarak yeniden başlar.",
     "afterOnboarding": "Yetkilendirdikten sonra kuruluma devam edin. Kurulum bittiğinde Argus seçilen izinlerle yeniden başlar.",
+    "standardAccount": "Bu hesabın yönetici kimliği olmadığından otomatik yönetici başlatması kullanılamıyor. Ayrıcalıklı hizmet desteklenen yönetim eylemlerini gerçekleştirebilir.",
+    "approval": "Ayrıcalıklı yardımcı onay bekliyor. Sistem Ayarları'nda Genel > Giriş Öğeleri ve Uzantılar altında Argus'a izin verin, ardından anahtarı yeniden açın.",
+    "openApprovalSettings": "Giriş öğeleri ayarlarını aç",
     "portableConfirm": {
       "title": "Taşınabilir sürümde yönetici olarak çalıştırma açılsın mı?",
       "body": "Bu seçenek Görev Zamanlayıcı'ya kalıcı bir görev kaydeder ve Program Files\\Argus Privileged altında korumalı bir kopya tutar. Taşınabilir sürümde kaldırma girdisi yoktur; bu dosyayı taşımadan veya silmeden önce kapatın ya da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",

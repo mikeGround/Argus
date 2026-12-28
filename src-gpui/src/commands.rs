@@ -13,12 +13,13 @@ use crate::native_runtime::Host;
 use crate::settings::{Settings, TaskbarMonitor, Theme};
 
 use argus_app::commands as app_commands;
-use argus_app::ports::{
-    PrivilegeRouter, PrivilegedOperation, PrivilegedReply, PrivilegedRoute, ShellPort,
-};
+use argus_app::ports::{PrivilegeRouter, PrivilegedOperation, PrivilegedRoute, ShellPort};
+#[cfg(windows)]
+use argus_app::ports::PrivilegedReply;
 use argus_core::actions::ActionError;
 use argus_core::handles::HandleReport;
 use argus_core::{os_message, tr};
+#[cfg(windows)]
 use argus_service::{Operation, Reply, Routed};
 
 pub use dispatch::{OnMain, execute, execute_on_main};
@@ -44,12 +45,13 @@ pub use services::{
 pub use settings::{
     administrator_status, ai_access_status, apply_administrator_mode, apply_imported_settings,
     complete_onboarding, export_config, finish_config_import, finish_hotkey, get_settings,
-    manage_privileged_service, note_version_seen, privileged_service_status, read_config_import,
-    resume_hotkey, rule_stats, save_change, set_administrator_mode, set_ai_access, set_autostart,
-    set_background_intervals, set_close_to_tray, set_desktop_monitor, set_graphics_adapter,
-    set_hardware_acceleration, set_hotkey, set_hotkey_enabled, set_kernel_sensors, set_language,
-    set_rules, set_taskbar_monitor, set_theme, set_thresholds, set_tray, set_update_notify,
-    set_whats_new, suspend_hotkey,
+    manage_privileged_service, note_version_seen, open_helper_approval_settings,
+    privileged_service_status, read_config_import, resume_hotkey, rule_stats, save_change,
+    set_administrator_mode, set_ai_access, set_autostart, set_background_intervals,
+    set_close_to_tray, set_desktop_monitor, set_graphics_adapter, set_hardware_acceleration,
+    set_hotkey, set_hotkey_enabled, set_kernel_sensors, set_language, set_rules,
+    set_taskbar_monitor, set_theme, set_thresholds, set_tray, set_update_notify, set_whats_new,
+    suspend_hotkey,
 };
 pub use updates::{
     check_update, install_update, open_channel, open_community, open_download_page, open_help,
@@ -79,6 +81,27 @@ impl ShellPort for HostShellPort<'_> {
     }
 
     fn open_services_console(&self) -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        {
+            // There is no services console; the launchd daemon plists
+            // are the closest honest destination.
+            let dir = std::path::Path::new("/Library/LaunchDaemons");
+            if !dir.is_dir() {
+                return Err(tr!("host.fileMissing"));
+            }
+            std::process::Command::new("/usr/bin/open")
+                .arg(dir)
+                .spawn()
+                .map(|_| ())
+                .map_err(|e| os_message::io_error(&e))
+        }
+        #[cfg(target_os = "linux")]
+        {
+            // No services console on Linux; refuse honestly instead of
+            // naming a Windows tool that does not exist here.
+            Err(tr!("service.incompatible"))
+        }
+        #[cfg(all(not(target_os = "macos"), not(target_os = "linux")))]
         std::process::Command::new("mmc.exe")
             .arg("services.msc")
             .spawn()
@@ -136,13 +159,21 @@ impl ShellPort for HostShellPort<'_> {
         }
     }
 
+    #[cfg(windows)]
     fn windows_system_pointer_ignored(&self) -> bool {
         gpui_kit::gpui::windows_system_pointer_ignored()
+    }
+
+    /// The system's pointer is not ignored on macOS.
+    #[cfg(not(windows))]
+    fn windows_system_pointer_ignored(&self) -> bool {
+        false
     }
 }
 
 pub(super) struct ServicePrivilegeRouter;
 
+#[cfg(windows)]
 fn to_service_operation(op: &PrivilegedOperation) -> Operation {
     match op {
         PrivilegedOperation::Terminate { pid, create_time } => Operation::Terminate {
@@ -234,6 +265,7 @@ fn to_service_operation(op: &PrivilegedOperation) -> Operation {
     }
 }
 
+#[cfg(windows)]
 impl PrivilegeRouter for ServicePrivilegeRouter {
     fn is_own_service(&self, name: &str) -> bool {
         argus_service::is_own_service(name)
@@ -281,17 +313,67 @@ impl PrivilegeRouter for ServicePrivilegeRouter {
     }
 }
 
+/// There is no privileged service on macOS: every privileged route is absent
+/// and every kernel-sensor request is refused.
+#[cfg(not(windows))]
+impl PrivilegeRouter for ServicePrivilegeRouter {
+    fn is_own_service(&self, _name: &str) -> bool {
+        false
+    }
+
+    fn validate_operation(&self, _op: &PrivilegedOperation) -> Result<(), ActionError> {
+        Ok(())
+    }
+
+    fn route(&self, _op: &PrivilegedOperation) -> Result<PrivilegedRoute, String> {
+        Ok(PrivilegedRoute::Absent)
+    }
+
+    fn ensure_kernel_sensors_ready(
+        &self,
+        _replace: bool,
+    ) -> Result<(), argus_app::ports::KernelSensorError> {
+        Err(argus_app::ports::KernelSensorError {
+            message: crate::errors::format_driver_error(&crate::service::DriverError::Unsupported),
+            reboot_required: false,
+            replaceable: false,
+            help: None,
+        })
+    }
+
+    fn kernel_sensors_diagnostic_status(&self) -> String {
+        crate::service::driver::diagnostic_status()
+    }
+
+    fn find_handle_lockers(&self, _paths: Vec<String>) -> HandleReport {
+        HandleReport::default()
+    }
+}
+
 fn open_folder(dir: &std::path::Path) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| os_message::io_error(&e))?;
-    let explorer = argus_app::explorer::system_explorer().map_err(|_| tr!("host.fileMissing"))?;
-    let quote = argus_app::tasks::quote;
-    let command = format!(
-        "{} {}",
-        quote(&explorer),
-        quote(dir.to_str().ok_or_else(|| tr!("host.fileMissing"))?)
-    );
-    argus_app::tasks::launch(0, command, false)
-        .map_err(|e| os_message::io_error(&std::io::Error::from_raw_os_error(e.code as i32)))
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("/usr/bin/open")
+            .arg(dir)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| os_message::io_error(&e))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let explorer =
+            argus_app::explorer::system_explorer().map_err(|_| tr!("host.fileMissing"))?;
+        let quote = argus_app::tasks::quote;
+        let command = format!(
+            "{} {}",
+            quote(&explorer),
+            quote(dir.to_str().ok_or_else(|| tr!("host.fileMissing"))?)
+        );
+        argus_app::tasks::launch(0, command, false).map_err(|e| {
+            os_message::io_error(&std::io::Error::from_raw_os_error(e.code as i32))
+        })
+    }
 }
 
 pub fn quit(app: &Host) {
@@ -315,6 +397,8 @@ pub fn pick_path(_app: &Host, folder: bool, task: Option<bool>) -> Option<String
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(windows))]
+    use crate::service as argus_service;
     use crate::app_command::{AppCommand, AppReply, HostActionError};
     use crate::native_runtime::Host;
     use crate::settings::SettingsView;
@@ -492,6 +576,7 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
+    #[cfg(windows)]
     #[test]
     fn history_settings_move_clear_and_reset_through_sampler_and_dispatch() {
         use serde_json::json;
@@ -682,6 +767,7 @@ mod tests {
 
     /// A deletion that fails comes back with its cause, which the log keeps
     /// too, with the stage that failed but not the entry's name.
+    #[cfg(windows)]
     #[test]
     fn a_failed_deletion_is_logged_with_its_cause() {
         argus_core::diagnostics::capture_helper_failures();
@@ -690,7 +776,11 @@ mod tests {
         let log = argus_core::diagnostics::take_helper_failures();
         // Nothing of that name is there, so nothing is deleted either way:
         // without administrator rights the key does not open.
-        if argus_core::privilege::is_elevated() {
+        #[cfg(windows)]
+        let elevated = argus_core::privilege::is_elevated();
+        #[cfg(not(windows))]
+        let elevated = false;
+        if elevated {
             assert!(matches!(
                 result,
                 Err(HostActionError::Action(ActionError::NotFound))
@@ -735,12 +825,12 @@ mod tests {
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
-            .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
+            .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa | Locale::PlPl))
             .map(|locale| {
                 app_commands::website_page("https://argustask.com", *locale, "/download/")
             })
             .collect::<std::collections::HashSet<_>>();
-        assert_eq!(pages.len(), Locale::ALL.len() - 3);
+        assert_eq!(pages.len(), Locale::ALL.len() - 4);
         assert_eq!(
             app_commands::website_page("https://argustask.com", Locale::KoKr, "/download/"),
             "https://argustask.com/ko/download/"

@@ -573,6 +573,7 @@
     "tagline": "Ein schneller, moderner und informativer Task-Manager für Windows.",
     "admin": "Wird als Administrator ausgeführt.",
     "service": "Wird als Standardbenutzer ausgeführt. Der privilegierte Dienst ist verbunden und führt Aktionen aus, die Administratorrechte erfordern.",
+    "helper": "Administratorrechte über den privilegierten Dienst: Er ist verbunden, liest Daten, die Root-Rechte erfordern, und führt Aktionen an Systemprozessen aus.",
     "standard": "Wird als Standardbenutzer ausgeführt. Informationen und Aktionen für einige Systemprozesse sind begrenzt.",
     "whatsNew": "Neuerungen",
     "quit": "Argus beenden",
@@ -688,6 +689,9 @@
     "currentStandard": "Aktueller Prozess: Standardberechtigungen",
     "restart": "Argus startet nach dem Wechsel neu und behält Einstellungen und Verlauf bei.",
     "afterOnboarding": "Setzen Sie die Einrichtung nach der Autorisierung fort. Argus startet mit den ausgewählten Berechtigungen neu, wenn das Setup abgeschlossen ist.",
+    "standardAccount": "Dieses Konto hat keine Administratoridentität, daher ist der automatische Administratorstart nicht verfügbar. Der privilegierte Dienst kann unterstützte Verwaltungsaktionen ausführen.",
+    "approval": "Der privilegierte Helfer wartet auf eine Genehmigung. Erlauben Sie Argus in den Systemeinstellungen unter Allgemein > Anmeldeobjekte und Erweiterungen und schalten Sie den Schalter dann erneut ein.",
+    "openApprovalSettings": "Anmeldeobjekte-Einstellungen öffnen",
     "portableConfirm": {
       "title": "Als Administrator ausführen in der portablen Version aktivieren?",
       "body": "Dadurch wird eine dauerhafte Aufgabe in der Aufgabenplanung registriert und eine geschützte Kopie unter Program Files\\Argus Privileged abgelegt. Die portable Version hat keinen Deinstallationseintrag; deaktivieren Sie dies oder nutzen Sie „Systemkomponenten bereinigen“, bevor Sie die Datei verschieben oder löschen. Für den Alltag wird die installierte Version empfohlen.",

@@ -36,6 +36,19 @@ use crate::sessions::SessionTracker;
 use crate::system::SystemTracker;
 use crate::system::{CompressionStore, CycleUsage, SystemStats};
 
+#[cfg(target_os = "linux")]
+pub(crate) mod linux;
+#[cfg(target_os = "linux")]
+pub(crate) mod linux_icons;
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub mod macos_gpu;
+#[cfg(target_os = "linux")]
+pub use linux::{HelperProcessFn, HelperProcessRow, set_helper_process_fn};
+#[cfg(target_os = "macos")]
+pub use macos::{ENRICH_FN, EnrichFn, mach_ticks_to_ns, set_enrich_fn};
+
 /// Source of host-wide system metrics, sessions, and memory compression counters.
 pub trait SystemSource {
     fn sample(&mut self) -> SystemStats;
@@ -233,6 +246,26 @@ impl HardwareSource for HardwareTracker {
 #[cfg(windows)]
 pub type Collector =
     CollectorWith<WinSystemSource, ProcessTracker, GpuProcessTracker, HardwareTracker>;
+
+/// macOS collector: Mach/sysctl system source, libproc process source, and
+/// stub GPU/hardware sources that report nothing instead of fake readings.
+#[cfg(target_os = "macos")]
+pub type Collector = CollectorWith<
+    macos::MacSystemSource,
+    macos::MacProcessSource,
+    macos::MacGpuSource,
+    macos::MacHardwareSource,
+>;
+
+/// Linux collector: `/proc` system and process sources, a stub GPU
+/// source, and the `/proc`+`/sys` hardware tracker.
+#[cfg(target_os = "linux")]
+pub type Collector = CollectorWith<
+    linux::LinuxSystemSource,
+    linux::LinuxProcessSource,
+    linux::LinuxGpuSource,
+    linux::LinuxHardwareSource,
+>;
 
 /// Local ETW only. The service can supply readings independently of this state.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -504,6 +537,46 @@ impl Collector {
     }
 }
 
+#[cfg(target_os = "macos")]
+impl Collector {
+    /// Creates a collector and takes a priming process sample, so the first
+    /// real snapshot already has rates, as on Windows. The metadata store is
+    /// accepted for signature parity; the macOS sources do not resolve file
+    /// metadata yet, so descriptions, companies, versions, and icons stay
+    /// absent.
+    pub fn new(_meta: Arc<crate::meta::MetaStore>) -> Self {
+        let system = macos::MacSystemSource::new();
+        let mut processes = macos::MacProcessSource::new();
+        processes.sample(system.logical_cpus(), system.precise_idle_fraction());
+        Self::with_sources(
+            system,
+            processes,
+            macos::MacHardwareSource::new(),
+            Some(macos::MacGpuSource::new()),
+        )
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Collector {
+    /// Creates a collector and takes a priming process sample, so the first
+    /// real snapshot already has rates, as on macOS. Icons come from the
+    /// desktop entries of the apps processes belong to and are kept in the
+    /// metadata store; descriptions, companies and versions stay absent.
+    pub fn new(meta: Arc<crate::meta::MetaStore>) -> Self {
+        let system = linux::LinuxSystemSource::new();
+        let mut processes = linux::LinuxProcessSource::new();
+        processes.set_icons(linux_icons::AppIcons::new(meta));
+        processes.sample(system.logical_cpus(), system.precise_idle_fraction());
+        Self::with_sources(
+            system,
+            processes,
+            linux::LinuxHardwareSource::new(),
+            Some(linux::LinuxGpuSource::new()),
+        )
+    }
+}
+
 impl<S, P, G, H> CollectorWith<S, P, G, H>
 where
     S: SystemSource,
@@ -623,7 +696,16 @@ where
         let windows = self.processes.taskbar_windows();
         let apps: HashSet<u32> = windows.iter().map(|w| w.pid).collect();
         for p in &mut processes {
-            p.app_window = apps.contains(&p.pid);
+            // Wayland shows no client another's windows: the Linux source
+            // marks each app's lead process itself (`linux_icons`).
+            #[cfg(target_os = "linux")]
+            {
+                p.app_window |= apps.contains(&p.pid);
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                p.app_window = apps.contains(&p.pid);
+            }
         }
 
         // Where the processor clock checks out, total and per-processor usage

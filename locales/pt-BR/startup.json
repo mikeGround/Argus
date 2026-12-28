@@ -9,7 +9,9 @@
     "userTask": "Tarefa agendada (usuário atual)",
     "commonTask": "Tarefa agendada (todos os usuários)",
     "systemTask": "Tarefa agendada (SYSTEM)",
-    "otherTask": "Tarefa agendada (outro usuário)"
+    "otherTask": "Tarefa agendada (outro usuário)",
+    "userAutostart": "Pasta de inicialização automática (usuário atual)",
+    "systemAutostart": "Pasta de inicialização automática (todos os usuários)"
   },
   "menu": {
     "copyCommand": "Copiar comando"
@@ -55,7 +57,8 @@
     }
   },
   "blocked": {
-    "unavailable": "Não foi possível ler o estado desta tarefa de inicialização. Nenhuma alteração foi feita."
+    "unavailable": "Não foi possível ler o estado desta tarefa de inicialização. Nenhuma alteração foi feita.",
+    "condition": "Só inicia quando sua condição é atendida (como uma configuração ou um arquivo); o botão não pode mudar isso."
   },
   "stateUnavailable": "Indisponível",
   "loading": "Lendo itens de inicialização…",

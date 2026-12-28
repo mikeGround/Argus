@@ -185,8 +185,16 @@ impl Desktop {
             window.request_animation_frame();
         }
         let tray = self.tray_cards(window, cx);
-        let desktop = self.desktop_cards(window, cx);
-        let (taskbar, taskbar_overlays) = self.taskbar_cards(window, cx);
+        // The taskbar monitor is an on-screen part of Windows and stays
+        // absent on macOS; the desktop monitor is a window of its own
+        // there too (`shell::desk` on macOS), so its section is built.
+        let (desktop, taskbar, taskbar_overlays) = if cfg!(target_os = "macos") {
+            (self.desktop_cards(window, cx), Vec::new(), Vec::new())
+        } else {
+            let desktop = self.desktop_cards(window, cx);
+            let (taskbar, taskbar_overlays) = self.taskbar_cards(window, cx);
+            (desktop, taskbar, taskbar_overlays)
+        };
         let thresholds = self.threshold_cards(window, cx);
         let planned = COMPONENTS
             .iter()
@@ -222,13 +230,16 @@ impl Desktop {
                 cards,
                 overlays,
             };
-        let sections = vec![
+        let mut sections = vec![
             section("tray", tray, Vec::new()),
             section("desktop", desktop, Vec::new()),
             section("taskbar", taskbar, taskbar_overlays),
             section("thresholds", thresholds, Vec::new()),
             section("planned", planned, Vec::new()),
         ];
+        if cfg!(target_os = "macos") {
+            sections.retain(|section| section.entry.key != "taskbar");
+        }
         let page = self.section_page(
             "components",
             |this| &mut this.nav.components_rail,
@@ -252,7 +263,13 @@ impl Desktop {
         cx: &mut Context<Self>,
     ) {
         self.clear_section_search("components", window, cx);
-        if let Some(index) = SECTIONS.iter().position(|key| *key == section) {
+        // The rail's indexes count only the sections the page shows.
+        let visible: Vec<&'static str> = SECTIONS
+            .iter()
+            .copied()
+            .filter(|key| !(cfg!(target_os = "macos") && *key == "taskbar"))
+            .collect();
+        if let Some(index) = visible.iter().position(|key| *key == section) {
             self.nav.components_rail.open_at(index);
         }
         if self.nav.page != Page::Components {

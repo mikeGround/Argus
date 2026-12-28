@@ -8186,9 +8186,9 @@ impl Window {
         f: impl Fn(&mut Window, &mut App) -> bool + 'static,
     ) {
         let mut cx = self.to_async(cx);
-        self.platform_window.on_should_close(Box::new(move || {
-            cx.update(|window, cx| f(window, cx)).unwrap_or(true)
-        }))
+        let f = std::rc::Rc::new(f);
+        self.platform_window
+            .on_should_close(Box::new(move || argus_platform::decide_close(&mut cx, &f)))
     }
 
     /// Register an action listener on this node for the next frame. The type of action

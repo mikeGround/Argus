@@ -1,0 +1,23 @@
+[package]
+name = "argus-helper-linux"
+description = "Linux privileged helper (systemd service) for Argus: memory modules, other users' process counters, and process actions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "argus_helper_linux"
+
+[[bin]]
+name = "argus-helperd"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

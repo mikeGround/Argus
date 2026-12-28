@@ -156,6 +156,11 @@
       "unavailable": "Search is temporarily unavailable",
       "serviceOutdated": "The privileged service doesn't support handle searches, so update the service; local search results are shown",
       "serviceUnavailable": "The privileged service is unavailable, so local search results are shown: {error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec isn't available, so Argus can't ask for administrator permission; install polkit (the pkexec command) and try again",
+      "helperMissing": "The helper program “{name}” isn't next to Argus, so the service can't be installed; build or install it together with Argus, then try again",
+      "failed": "Setting up the privileged service failed (exit code {code}); the Argus log has the details"
     }
   },
   "taskManager": {

@@ -157,6 +157,11 @@
       "unavailable": "La búsqueda no está disponible temporalmente",
       "serviceOutdated": "El servicio privilegiado no admite búsquedas de identificadores, así que actualice el servicio; se muestran los resultados de la búsqueda local.",
       "serviceUnavailable": "El servicio privilegiado no está disponible, por lo que se muestran los resultados de la búsqueda local: {error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec no está disponible, así que Argus no puede pedir permiso de administrador; instala polkit (el comando pkexec) y vuelve a intentarlo",
+      "helperMissing": "El programa auxiliar «{name}» no está junto a Argus, así que no se puede instalar el servicio; compílalo o instálalo junto con Argus y vuelve a intentarlo",
+      "failed": "No se pudo configurar el servicio con privilegios (código de salida {code}); el registro de Argus tiene los detalles"
     }
   },
   "taskManager": {

@@ -153,6 +153,11 @@
       "unavailable": "지금은 검색할 수 없습니다.",
       "serviceOutdated": "특권 서비스에서 핸들 검색을 지원하지 않아 로컬 검색 결과를 표시합니다. 서비스를 업데이트하세요.",
       "serviceUnavailable": "특권 서비스를 사용할 수 없어 로컬 검색 결과를 표시합니다: {error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec을 사용할 수 없어 Argus가 관리자 권한을 요청할 수 없습니다. polkit(pkexec 명령)을 설치한 뒤 다시 시도하세요",
+      "helperMissing": "도우미 프로그램 “{name}”이(가) Argus 옆에 없어 서비스를 설치할 수 없습니다. Argus와 함께 빌드하거나 설치한 뒤 다시 시도하세요",
+      "failed": "권한 있는 서비스를 설정하지 못했습니다(종료 코드 {code}). 자세한 내용은 Argus 로그를 확인하세요"
     }
   },
   "taskManager": {

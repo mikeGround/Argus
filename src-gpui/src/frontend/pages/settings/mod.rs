@@ -460,7 +460,11 @@ impl Desktop {
                 ));
             }
             "privilege" => {
-                cards.push(self.administrator_card(window, cx));
+                // Linux: no running of the whole interface as root; the
+                // privileged helper below carries what needs root.
+                if !cfg!(target_os = "linux") {
+                    cards.push(self.administrator_card(window, cx));
+                }
                 cards.push(self.service_card(cx));
                 if self.kernel_sensors_supported() {
                     cards.push(self.sensors_card(window, cx));

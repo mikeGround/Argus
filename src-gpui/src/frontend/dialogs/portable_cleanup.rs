@@ -5,8 +5,14 @@ use super::Modal;
 use crate::frontend::layout::anchor_probe;
 use crate::frontend::pages::section_rail::SectionCard;
 use crate::portable_cleanup::{PortableCleanupReport, format_leftover_paths};
+#[cfg(windows)]
 use argus_service::ServiceState;
+#[cfg(windows)]
 use argus_service::taskmgr::TaskmgrState;
+#[cfg(not(windows))]
+use crate::service::ServiceState;
+#[cfg(not(windows))]
+use crate::service::taskmgr::TaskmgrState;
 use gpui_kit::component::dialog::Dialog;
 use widgets::{ButtonExt, Tone};
 
@@ -804,7 +810,7 @@ impl Desktop {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::{ItemStatus, PortableIntegrationState};
     use argus_service::ServiceState;

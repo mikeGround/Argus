@@ -9,7 +9,9 @@
     "userTask": "Tarea programada (usuario actual)",
     "commonTask": "Tarea programada (todos los usuarios)",
     "systemTask": "Tarea programada (SYSTEM)",
-    "otherTask": "Tarea programada (otro usuario)"
+    "otherTask": "Tarea programada (otro usuario)",
+    "userAutostart": "Carpeta de inicio automático (usuario actual)",
+    "systemAutostart": "Carpeta de inicio automático (todos los usuarios)"
   },
   "menu": {
     "copyCommand": "Copiar comando"
@@ -55,7 +57,8 @@
     }
   },
   "blocked": {
-    "unavailable": "No se pudo leer el estado de esta tarea de inicio. No se realizaron cambios."
+    "unavailable": "No se pudo leer el estado de esta tarea de inicio. No se realizaron cambios.",
+    "condition": "Solo se inicia cuando se cumple su condición (como un ajuste o un archivo); el interruptor no puede cambiarlo."
   },
   "stateUnavailable": "No disponible",
   "loading": "Leyendo aplicaciones de inicio…",

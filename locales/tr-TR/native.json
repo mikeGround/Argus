@@ -156,6 +156,11 @@
       "unavailable": "Arama geçici olarak kullanılamıyor",
       "serviceOutdated": "Ayrıcalıklı hizmet tanıtıcı aramalarını desteklemiyor, hizmeti güncelleyin; yerel arama sonuçları gösteriliyor",
       "serviceUnavailable": "Ayrıcalıklı hizmet kullanılamadığından yerel arama sonuçları gösteriliyor: {error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec kullanılamıyor, bu yüzden Argus yönetici izni isteyemiyor; polkit'i (pkexec komutunu) yükleyip yeniden deneyin",
+      "helperMissing": "“{name}” yardımcı programı Argus'un yanında değil, bu yüzden hizmet yüklenemiyor; Argus ile birlikte derleyin veya yükleyin, sonra yeniden deneyin",
+      "failed": "Ayrıcalıklı hizmet kurulamadı (çıkış kodu {code}); ayrıntılar Argus günlüğünde"
     }
   },
   "taskManager": {

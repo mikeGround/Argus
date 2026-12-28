@@ -30,7 +30,12 @@ use argus_core::rules::{ProcessRule, RuleStats};
 use argus_core::services::{ServiceAction, ServiceInfo, StartType};
 use argus_core::startup::StartupItem;
 use argus_core::watch::{WatchAction, WatchView};
+#[cfg(windows)]
 use argus_service::ServiceStatus;
+#[cfg(not(windows))]
+use crate::service::ServiceStatus;
+#[cfg(not(windows))]
+use crate::service as argus_service;
 
 /// Host-level command failure, wrapping core action errors together with
 /// host-only escalation/service mismatch variants and task/hotkey/updater errors.
@@ -759,6 +764,7 @@ pub enum AppCommand {
         version: String,
     },
     OpenSensorDriverPage,
+    OpenHelperApprovalSettings,
     OpenHomepage,
     OpenRepository,
     OpenDownloadPage,
@@ -1221,6 +1227,7 @@ impl AppCommand {
             Self::SetUpdateSettings { .. } => "set_update_settings",
             Self::OpenReleasePage { .. } => "open_release_page",
             Self::OpenSensorDriverPage => "open_sensor_driver_page",
+            Self::OpenHelperApprovalSettings => "open_helper_approval_settings",
             Self::OpenHomepage => "open_homepage",
             Self::OpenRepository => "open_repository",
             Self::OpenDownloadPage => "open_download_page",
@@ -1806,6 +1813,8 @@ impl AppCommand {
 #[cfg(test)]
 mod tests {
     use super::{AppCommand, AppReply, HostActionError};
+    #[cfg(not(windows))]
+    use crate::service as argus_service;
     use serde_json::{Value, json};
 
     /// Every `hold` and `resolve` inside a step file: the command and its

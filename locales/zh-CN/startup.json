@@ -9,7 +9,9 @@
     "userTask": "计划任务（当前用户）",
     "commonTask": "计划任务（所有用户）",
     "systemTask": "计划任务（SYSTEM）",
-    "otherTask": "计划任务（其他用户）"
+    "otherTask": "计划任务（其他用户）",
+    "userAutostart": "自启动文件夹（当前用户）",
+    "systemAutostart": "自启动文件夹（所有用户）"
   },
   "menu": {
     "copyCommand": "复制命令"
@@ -55,7 +57,8 @@
     }
   },
   "blocked": {
-    "unavailable": "暂时无法读取此启动项的状态，未进行更改。"
+    "unavailable": "暂时无法读取此启动项的状态，未进行更改。",
+    "condition": "仅在满足其条件（如某项设置或文件）时启动；开关无法改变这一点。"
   },
   "stateUnavailable": "无法读取",
   "loading": "正在读取启动项…",

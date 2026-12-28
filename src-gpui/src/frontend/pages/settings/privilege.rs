@@ -1,8 +1,16 @@
 //! Privileges: running as administrator, the privileged service, the kernel
 //! sensors and the task manager replacement, with what each card offers.
 use argus_core::hardware::SensorState;
+#[cfg(windows)]
 use argus_service::taskmgr::TaskmgrState;
+#[cfg(windows)]
 use argus_service::{ManageServiceAction, RepairAction, ServiceState};
+#[cfg(not(windows))]
+use crate::service::taskmgr::TaskmgrState;
+#[cfg(not(windows))]
+use crate::service::{ManageServiceAction, RepairAction, ServiceState};
+#[cfg(not(windows))]
+use crate::service as argus_service;
 
 use super::super::section_rail::SectionCard;
 use super::*;
@@ -115,6 +123,22 @@ pub(in crate::frontend) struct AdministratorView {
     pub repair: bool,
     pub checked: bool,
     pub disabled: bool,
+    /// The macOS helper daemon is registered but waits for approval in
+    /// System Settings (`SMAppService` `RequiresApproval`).
+    pub requires_approval: bool,
+}
+
+/// Whether the macOS helper sits at `RequiresApproval` right now. The
+/// host `Status` carries no SMAppService state, so the card reads it
+/// directly; off macOS there is no helper and never a pending approval.
+#[cfg(target_os = "macos")]
+fn helper_requires_approval() -> bool {
+    crate::helper_macos::sm_status() == crate::helper_macos::STATUS_REQUIRES_APPROVAL
+}
+
+#[cfg(not(target_os = "macos"))]
+fn helper_requires_approval() -> bool {
+    false
 }
 
 /// `status` is the host's `admin::Status` (none before it arrives or after it
@@ -124,6 +148,7 @@ pub(in crate::frontend) fn administrator_view(
     loading: bool,
     busy: bool,
     onboarding: bool,
+    requires_approval: bool,
 ) -> AdministratorView {
     let flag = |of: fn(&argus_service::admin::Status) -> bool| status.is_some_and(of);
     let (supported, enabled, ready, eligible) = (
@@ -147,7 +172,7 @@ pub(in crate::frontend) fn administrator_view(
         "busy"
     } else if ready {
         "ok"
-    } else if enabled {
+    } else if enabled || requires_approval {
         "warn"
     } else {
         "off"
@@ -170,6 +195,9 @@ pub(in crate::frontend) fn administrator_view(
     if supported && !eligible {
         notes.push("admin.standardAccount");
     }
+    if requires_approval {
+        notes.push("settings.administrator.approval");
+    }
     AdministratorView {
         state,
         tone,
@@ -177,6 +205,7 @@ pub(in crate::frontend) fn administrator_view(
         repair: supported && enabled && (!ready || failed),
         checked: enabled,
         disabled: working || !eligible || (!supported && !enabled),
+        requires_approval,
     }
 }
 
@@ -289,7 +318,11 @@ impl Desktop {
             }))
             .into_any_element(),
         ];
-        if let Some(status) = status {
+        // Installing or managing the service is a Windows part; the card
+        // keeps its status and the refresh above on macOS.
+        if !cfg!(target_os = "macos")
+            && let Some(status) = status
+        {
             match status.state {
                 ServiceState::NotInstalled => controls.push(action(
                     self,
@@ -861,8 +894,10 @@ impl Desktop {
         } else {
             "settings.taskManager.openNative"
         });
-        controls.push(
-            self.btn("taskmgr-open-native", "", None, Tone::Plain)
+        // There is no native Task Manager to open on macOS.
+        if !cfg!(target_os = "macos") {
+            controls.push(
+                self.btn("taskmgr-open-native", "", None, Tone::Plain)
                 .accessibility_label(open_label.clone())
                 .child(div().flex_shrink_0().child(self.glyph("ExternalLinkIcon")))
                 .child(div().min_w_0().whitespace_normal().child(open_label))
@@ -892,7 +927,8 @@ impl Desktop {
                     );
                 }))
                 .into_any_element(),
-        );
+            );
+        }
         let note = status.map_or_else(
             || label("settings.taskManager.retry"),
             |status| crate::errors::format_taskmgr_detail(&status.detail),
@@ -993,7 +1029,18 @@ impl Desktop {
         let loading = (!self.held.administrator.came()
             && !self.overlay.errors.contains_key("administratorStatus"))
             || self.overlay.busy.contains("administratorStatus");
-        let view = administrator_view(status, loading, busy, onboarding);
+        let view = administrator_view(
+            status,
+            loading,
+            busy,
+            onboarding,
+            helper_requires_approval(),
+        );
+        let note = div()
+            .flex()
+            .flex_col()
+            .children(view.notes.iter().map(|key| div().child(label(key))))
+            .into_any_element();
         let error = self
             .overlay
             .errors
@@ -1012,6 +1059,29 @@ impl Desktop {
             .or_else(|| self.overlay.errors.get("administratorStatus").cloned());
         let error = self.card_error_opt(id, error, cx);
         let mut controls = vec![];
+        // A helper waiting for approval can only be approved in System
+        // Settings; offer the Login Items pane where the helper exists.
+        if view.requires_approval && cfg!(target_os = "macos") {
+            controls.push(
+                self.btn(
+                    "administrator-approval-settings",
+                    label("settings.administrator.openApprovalSettings"),
+                    Some("ExternalIcon"),
+                    Tone::Plain,
+                )
+                .inert(busy)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.request(
+                        crate::app_command::AppCommand::OpenHelperApprovalSettings,
+                        None,
+                        crate::app_command::RequestMeta::default(),
+                        window,
+                        cx,
+                    );
+                }))
+                .into_any_element(),
+            );
+        }
         if view.repair {
             controls.push(
                 self.btn(
@@ -1244,6 +1314,8 @@ mod tests {
     use crate::help::Help;
     use argus_core::hardware::SensorState;
     use argus_service::ServiceState;
+    #[cfg(not(windows))]
+    use crate::service as argus_service;
 
     #[test]
     fn the_removal_says_what_becomes_of_the_task_manager_entry() {
@@ -1337,6 +1409,7 @@ mod tests {
             false,
             false,
             false,
+            false,
         );
         assert_eq!(
             off,
@@ -1350,10 +1423,17 @@ mod tests {
                 repair: false,
                 checked: false,
                 disabled: false,
+                requires_approval: false,
             }
         );
         // Authorized and running elevated.
-        let on = administrator_view(Some(&status(true, true, true, None)), false, false, false);
+        let on = administrator_view(
+            Some(&status(true, true, true, None)),
+            false,
+            false,
+            false,
+            false,
+        );
         assert_eq!(
             (on.state, on.tone, on.repair, on.checked, on.disabled),
             (
@@ -1366,8 +1446,13 @@ mod tests {
         );
         assert_eq!(on.notes[0], "settings.administrator.currentAdmin");
         // Enabled but not ready: the state asks for a repair, which is offered.
-        let broken =
-            administrator_view(Some(&status(true, false, false, None)), false, false, false);
+        let broken = administrator_view(
+            Some(&status(true, false, false, None)),
+            false,
+            false,
+            false,
+            false,
+        );
         assert_eq!(
             (broken.state, broken.tone, broken.repair),
             ("settings.administrator.repair", "warn", true)
@@ -1375,6 +1460,7 @@ mod tests {
         // Ready, but this start fell back: repair stays offered.
         let fallback = administrator_view(
             Some(&status(true, true, false, Some(AdminError::Fallback))),
+            false,
             false,
             false,
             false,
@@ -1388,7 +1474,7 @@ mod tests {
     #[test]
     fn administrator_card_waits_and_explains() {
         // Before the status arrives, and while a change runs.
-        let loading = administrator_view(None, true, false, false);
+        let loading = administrator_view(None, true, false, false, false);
         assert_eq!(
             (
                 loading.state,
@@ -1398,7 +1484,13 @@ mod tests {
             ),
             ("settings.administrator.busy", "busy", true, false)
         );
-        let busy = administrator_view(Some(&status(false, false, false, None)), false, true, true);
+        let busy = administrator_view(
+            Some(&status(false, false, false, None)),
+            false,
+            true,
+            true,
+            false,
+        );
         assert_eq!(
             (busy.state, busy.disabled),
             ("settings.administrator.busy", true)
@@ -1407,24 +1499,41 @@ mod tests {
         // A development build: off and locked, with the reason.
         let mut development = status(false, false, false, None);
         development.supported = false;
-        let view = administrator_view(Some(&development), false, false, false);
+        let view = administrator_view(Some(&development), false, false, false, false);
         assert!(view.disabled);
         assert!(view.notes.contains(&"admin.development"));
         // An enabled grant can still be turned off there, but not repaired.
         development.enabled = true;
-        let view = administrator_view(Some(&development), false, false, false);
+        let view = administrator_view(Some(&development), false, false, false, false);
         assert!(!view.disabled && !view.repair);
         // An account without an administrator identity.
         let mut standard = status(false, false, false, None);
         standard.eligible = false;
-        let view = administrator_view(Some(&standard), false, false, false);
+        let view = administrator_view(Some(&standard), false, false, false, false);
         assert!(view.disabled);
         assert!(view.notes.contains(&"admin.standardAccount"));
         // A failed read: no status, nothing to explain beyond the two lines.
-        let failed = administrator_view(None, false, false, false);
+        let failed = administrator_view(None, false, false, false, false);
         assert_eq!(
             (failed.state, failed.disabled, failed.notes.len()),
             ("settings.administrator.off", true, 2)
+        );
+        // A helper waiting for approval: warn tone and the approval note,
+        // with no repair offered for a grant that was never enabled.
+        let pending = administrator_view(
+            Some(&status(false, false, false, None)),
+            false,
+            false,
+            false,
+            true,
+        );
+        assert!(pending.requires_approval);
+        assert_eq!(pending.tone, "warn");
+        assert!(!pending.repair && !pending.checked);
+        assert!(
+            pending
+                .notes
+                .contains(&"settings.administrator.approval")
         );
     }
 

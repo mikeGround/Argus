@@ -9,7 +9,9 @@
     "userTask": "Tâche planifiée (utilisateur actuel)",
     "commonTask": "Tâche planifiée (tous les utilisateurs)",
     "systemTask": "Tâche planifiée (SYSTEM)",
-    "otherTask": "Tâche planifiée (autre utilisateur)"
+    "otherTask": "Tâche planifiée (autre utilisateur)",
+    "userAutostart": "Dossier de démarrage automatique (utilisateur actuel)",
+    "systemAutostart": "Dossier de démarrage automatique (tous les utilisateurs)"
   },
   "menu": {
     "copyCommand": "Copier la commande"
@@ -55,7 +57,8 @@
     }
   },
   "blocked": {
-    "unavailable": "L’état de cette tâche de démarrage n’a pas pu être lu. Aucune modification n’a été apportée."
+    "unavailable": "L’état de cette tâche de démarrage n’a pas pu être lu. Aucune modification n’a été apportée.",
+    "condition": "Ne démarre que lorsque sa condition est remplie (un paramètre ou un fichier, par exemple) ; l'interrupteur ne peut pas changer cela."
   },
   "stateUnavailable": "Indisponible",
   "loading": "Lecture des applications de démarrage…",

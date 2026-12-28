@@ -143,9 +143,23 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
             create_time,
             path,
         ))),
-        AppCommand::InspectProcess(request) => Ok(AppReply::Inspection(
-            argus_service::inspector::query(request),
-        )),
+        AppCommand::InspectProcess(request) => Ok(AppReply::Inspection({
+            #[cfg(windows)]
+            {
+                argus_service::inspector::query(request)
+            }
+            // The inspection reads handles, modules and threads through the
+            // Windows worker; elsewhere the dialog reports it unsupported.
+            #[cfg(not(windows))]
+            {
+                argus_core::inspector::Report {
+                    request,
+                    error: Some(argus_core::actions::ActionError::UnsupportedPlatform),
+                    incomplete: true,
+                    ..Default::default()
+                }
+            }
+        })),
         AppCommand::DiskDetails { index } => Ok(AppReply::DiskDetails(Box::new(
             commands::disk_details(index),
         ))),
@@ -355,6 +369,10 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         }
         AppCommand::OpenSensorDriverPage => {
             commands::open_sensor_driver_page()?;
+            Ok(AppReply::Unit)
+        }
+        AppCommand::OpenHelperApprovalSettings => {
+            commands::open_helper_approval_settings()?;
             Ok(AppReply::Unit)
         }
         AppCommand::OpenHomepage => {

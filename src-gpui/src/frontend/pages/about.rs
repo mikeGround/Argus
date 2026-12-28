@@ -202,6 +202,8 @@ impl Desktop {
             )
             .child(line(label(if self.held.info.elevated {
                 "settings.about.admin"
+            } else if connected && cfg!(target_os = "linux") {
+                "settings.about.helper"
             } else if connected {
                 "settings.about.service"
             } else {

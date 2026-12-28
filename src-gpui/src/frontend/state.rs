@@ -3,6 +3,8 @@
 //! indirections while grouping state cleanly by domain.
 
 use super::*;
+#[cfg(not(windows))]
+use crate::service as argus_service;
 
 /// A failure shown on a card, with the section of the guide that tells how to
 /// resolve it, where there is one.

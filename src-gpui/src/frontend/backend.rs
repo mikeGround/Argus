@@ -10,11 +10,36 @@ mod admission;
 mod failure_texts;
 pub(in crate::frontend) mod settings_edit;
 mod settings_reply;
+#[cfg(windows)]
+mod task_manager;
+#[cfg(not(windows))]
+#[path = "backend/task_manager_stub.rs"]
 mod task_manager;
 pub(super) use task_manager::TaskManagerActivation;
 
 use admission::Admission;
 use settings_edit::{Quit, SettingsEdit};
+
+/// The modifier in-app shortcuts are bound to: Cmd (`platform`) on
+/// macOS, Ctrl elsewhere. The other modifier where it is not welcome
+/// (`other_modifier`) never triggers a shortcut, so the Windows key
+/// alone does nothing on Windows either.
+pub(super) fn secondary(m: Modifiers) -> bool {
+    if cfg!(target_os = "macos") {
+        m.platform
+    } else {
+        m.control
+    }
+}
+
+/// The modifier that is not `secondary` on this platform.
+pub(super) fn other_modifier(m: Modifiers) -> bool {
+    if cfg!(target_os = "macos") {
+        m.control
+    } else {
+        m.platform
+    }
+}
 
 fn navigation_row<'a>(
     rows: &'a [Row],
@@ -1653,9 +1678,9 @@ impl Desktop {
         if self.overlay.modal.is_some() {
             return;
         }
-        // Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous page, as
-        // Ctrl+1–9 also while typing in the search box.
-        if key == "tab" && m.control && !m.alt && !m.platform {
+        // Secondary+Tab and Secondary+Shift+Tab: the next and the previous
+        // page, as Secondary+1–9 also while typing in the search box.
+        if key == "tab" && secondary(m) && !m.alt && !other_modifier(m) {
             self.act(
                 FrontendAction::Page(self.nav.page.cycle(m.shift)),
                 window,
@@ -1664,7 +1689,7 @@ impl Desktop {
             cx.stop_propagation();
             return;
         }
-        if m.control && !m.alt && !m.shift && !m.platform {
+        if secondary(m) && !m.alt && !m.shift && !other_modifier(m) {
             if let Ok(index) = key.parse::<usize>()
                 && index > 0
                 && index <= PAGES.len()
@@ -1741,7 +1766,7 @@ impl Desktop {
                 // With Shift they take the rows from the anchor on the process
                 // list, with Ctrl too besides those picked.
                 let action = if m.shift && self.nav.page == Page::Processes {
-                    FrontendAction::Pick(picks::Pick::Range(key.clone(), m.control))
+                    FrontendAction::Pick(picks::Pick::Range(key.clone(), secondary(m)))
                 } else {
                     FrontendAction::Select(key.clone())
                 };
@@ -1799,29 +1824,29 @@ impl Desktop {
             cx.stop_propagation();
             return;
         }
-        // Ctrl+A picks every row the process list shows, unless text is
-        // selected, as Ctrl+C below leaves that to the window.
+        // Secondary+A picks every row the process list shows, unless text
+        // is selected, as Secondary+C below leaves that to the window.
         if self.nav.page == Page::Processes
             && key == "a"
-            && m.control
+            && secondary(m)
             && !m.shift
             && !m.alt
-            && !m.platform
+            && !other_modifier(m)
             && !gpui_kit::base::TextSelection::has_selection(window, cx)
         {
             self.act(FrontendAction::Pick(picks::Pick::All), window, cx);
             cx.stop_propagation();
             return;
         }
-        // Ctrl+C copies the selected row's name and Ctrl+Shift+C its
+        // Secondary+C copies the selected row's name and Secondary+Shift+C its
         // details, unless text is selected: the window copies that instead.
         // A process's details are the details pane's, another list's the
         // columns it shows (`list_copy`).
         if self.nav.page.is_list()
             && key == "c"
-            && m.control
+            && secondary(m)
             && !m.alt
-            && !m.platform
+            && !other_modifier(m)
             && !gpui_kit::base::TextSelection::has_selection(window, cx)
         {
             // Rows picked together copy a line each.
@@ -1853,12 +1878,12 @@ impl Desktop {
             return;
         }
         if self.nav.page == Page::Processes
-            && (key == "delete" || (m.alt && !m.shift && key == "e"))
+            && (matches!(key, "delete" | "backspace") || (m.alt && !m.shift && key == "e"))
         {
             self.open_selected_action("end", window, cx);
             // Shift+Delete ends it without asking; so does Delete when the
             // dialog no longer asks (`dialogs::CONFIRM_END`), having done so.
-            if key == "delete" && m.shift && self.prefs.get(super::dialogs::CONFIRM_END, true) {
+            if matches!(key, "delete" | "backspace") && m.shift && self.prefs.get(super::dialogs::CONFIRM_END, true) {
                 self.confirm_dialog(window, cx);
             }
             return;
@@ -1908,9 +1933,9 @@ impl Desktop {
         }
         // Typing a letter or digit on the process list starts or extends a search.
         if self.nav.page == Page::Processes
-            && !m.control
+            && !secondary(m)
             && !m.alt
-            && !m.platform
+            && !other_modifier(m)
             && !event.is_held
             && let Some(typed) = event.keystroke.key_char.as_deref()
             && typed.chars().count() == 1
@@ -2101,7 +2126,7 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let paused = event.modifiers.control
+        let paused = secondary(event.modifiers)
             && matches!(self.nav.page, Page::Processes | Page::Performance)
             && self.overlay.modal.is_none()
             && !self

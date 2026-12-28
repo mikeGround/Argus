@@ -44,13 +44,15 @@ pub enum Locale {
     UkUa,
     #[serde(rename = "ar-SA")]
     ArSa,
+    #[serde(rename = "pl-PL")]
+    PlPl,
 }
 
 impl Locale {
     /// The catalog every other one is translated from, and the fallback for a
     /// missing key.
     pub const SOURCE: Locale = Locale::ZhCn;
-    pub const ALL: [Locale; 14] = [
+    pub const ALL: [Locale; 15] = [
         Self::ZhCn,
         Self::ZhTw,
         Self::EnUs,
@@ -65,6 +67,7 @@ impl Locale {
         Self::HeIl,
         Self::UkUa,
         Self::ArSa,
+        Self::PlPl,
     ];
 
     pub fn tag(self) -> &'static str {
@@ -83,6 +86,7 @@ impl Locale {
             Locale::HeIl => "he-IL",
             Locale::UkUa => "uk-UA",
             Locale::ArSa => "ar-SA",
+            Locale::PlPl => "pl-PL",
         }
     }
 
@@ -137,6 +141,7 @@ impl Locale {
             0x0d => Some(Self::HeIl),
             0x22 => Some(Self::UkUa),
             0x01 => Some(Self::ArSa),
+            0x15 => Some(Self::PlPl),
             _ => None,
         }
     }
@@ -178,9 +183,31 @@ impl Locale {
         Self::EnUs
     }
 
+    /// POSIX picks the message language from LC_ALL, then LC_MESSAGES, then
+    /// LANG; LANGUAGE may list several, in order of preference.
     #[cfg(not(windows))]
     pub fn system() -> Locale {
-        Self::EnUs
+        let set = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
+        if let Some(list) = set("LANGUAGE") {
+            if let Some(locale) = list.split(':').find_map(Self::from_posix) {
+                return locale;
+            }
+        }
+        ["LC_ALL", "LC_MESSAGES", "LANG"]
+            .into_iter()
+            .find_map(set)
+            .and_then(|value| Self::from_posix(&value))
+            .unwrap_or(Self::EnUs)
+    }
+
+    /// `pl_PL.UTF-8@euro` → `pl_PL`; the C and POSIX locales name no language.
+    #[cfg(not(windows))]
+    fn from_posix(value: &str) -> Option<Locale> {
+        let tag = value.split(['.', '@']).next()?;
+        if tag.eq_ignore_ascii_case("C") || tag.eq_ignore_ascii_case("POSIX") {
+            return None;
+        }
+        Self::from_tag(tag)
     }
 
     fn catalog(self) -> &'static HashMap<String, String> {
@@ -198,6 +225,7 @@ impl Locale {
                 Locale::FrFr => include_str!("../../../locales/fr-FR/native.json"),
                 Locale::RuRu => include_str!("../../../locales/ru-RU/native.json"),
                 Locale::TrTr => include_str!("../../../locales/tr-TR/native.json"),
+                Locale::PlPl => include_str!("../../../locales/pl-PL/native.json"),
                 Locale::PtBr => include_str!("../../../locales/pt-BR/native.json"),
                 Locale::HeIl => include_str!("../../../locales/he-IL/native.json"),
                 Locale::UkUa => include_str!("../../../locales/uk-UA/native.json"),
@@ -394,6 +422,11 @@ fn plural(locale: Locale, count: &str) -> &'static str {
                 _ => "many",
             }
         }
+        Locale::PlPl if !fraction && n.fract() == 0. => match (integer % 10, integer % 100) {
+            _ if integer == 1 => "one",
+            (2..=4, last) if !(12..=14).contains(&last) => "few",
+            _ => "many",
+        },
         Locale::HeIl if !fraction && n.fract() == 0. && integer == 1 => "one",
         Locale::HeIl if !fraction && n.fract() == 0. && integer == 2 => "two",
         Locale::HeIl if integer == 0 && fraction => "one",
@@ -537,6 +570,8 @@ mod tests {
             ("he", Locale::HeIl),
             ("uk-UA", Locale::UkUa),
             ("uk", Locale::UkUa),
+            ("pl", Locale::PlPl),
+            ("pl_PL", Locale::PlPl),
             ("ar", Locale::ArSa),
             ("AR_eg", Locale::ArSa),
             ("zh-Hant-TW", Locale::ZhTw),
@@ -570,6 +605,7 @@ mod tests {
             (0x0816, Locale::PtBr),
             (0x040d, Locale::HeIl),
             (0x0422, Locale::UkUa),
+            (0x0415, Locale::PlPl),
             (0x0401, Locale::ArSa),
             (0x0c01, Locale::ArSa),
             (0x0404, Locale::ZhTw),
@@ -606,6 +642,21 @@ mod tests {
         ] {
             assert_eq!(plural(Locale::RuRu, count), form, "{count}");
             assert_eq!(plural(Locale::UkUa, count), form, "{count}");
+        }
+        for (count, form) in [
+            ("0", "many"),
+            ("1", "one"),
+            ("2", "few"),
+            ("4", "few"),
+            ("5", "many"),
+            ("12", "many"),
+            ("21", "many"),
+            ("22", "few"),
+            ("112", "many"),
+            ("1.0", "other"),
+            ("2.5", "other"),
+        ] {
+            assert_eq!(plural(Locale::PlPl, count), form, "{count}");
         }
         for locale in [Locale::ZhCn, Locale::ZhTw, Locale::JaJp, Locale::KoKr] {
             for count in ["0", "1", "2", "1.5"] {

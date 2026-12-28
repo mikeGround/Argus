@@ -7,7 +7,12 @@ use argus_app::commands as app_commands;
 use argus_app::preferences::Preferences;
 use argus_app::settings::transfer::{ImportedConfig, TransferError, TransferOp};
 use argus_core::rules::{ProcessRule, RuleStats};
+#[cfg(windows)]
 use argus_service::ServiceStatus;
+#[cfg(not(windows))]
+use crate::service::ServiceStatus;
+#[cfg(not(windows))]
+use crate::service as argus_service;
 
 use super::{HostShellPort, ServicePrivilegeRouter};
 use crate::AppState;
@@ -119,12 +124,23 @@ pub fn set_administrator_mode(
     defer: bool,
     repair: Option<bool>,
 ) -> Result<argus_service::admin::Status, Guided> {
-    crate::admin::set_mode(app, enabled, defer, repair)
+    crate::admin::set_mode(app, enabled, defer, repair).map_err(Guided::from)
 }
 
 /// Applies a deferred administrator start change.
 pub fn apply_administrator_mode(app: &Host) -> Result<(), Guided> {
-    crate::admin::apply_mode(app)
+    crate::admin::apply_mode(app).map_err(Guided::from)
+}
+
+/// System Settings pane for approving background items (macOS Login
+/// Items); the button that opens it exists only there.
+const LOGIN_ITEMS_SETTINGS_URL: &str =
+    "x-apple.systempreferences:com.apple.LoginItems-Settings.extension";
+
+/// Opens the Login Items pane so a helper at `RequiresApproval` can be
+/// approved there.
+pub fn open_helper_approval_settings() -> Result<(), String> {
+    crate::shell::open_url(LOGIN_ITEMS_SETTINGS_URL)
 }
 
 /// Records that the onboarding of `version` was completed or skipped.

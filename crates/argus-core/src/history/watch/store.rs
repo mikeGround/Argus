@@ -68,9 +68,34 @@ fn open_with_share(opts: &mut OpenOptions, mode: u32, path: &Path) -> std::io::R
         use std::os::windows::fs::OpenOptionsExt;
         opts.share_mode(mode);
     }
+    let file = opts.open(path)?;
+    // Outside Windows an exclusive flock stands in for a share mode without
+    // write sharing, so a second writer fails as it does on Windows.
     #[cfg(not(windows))]
-    let _ = mode;
-    opts.open(path)
+    if mode & 2 == 0 {
+        lock_writer(&file)?;
+    }
+    Ok(file)
+}
+
+/// Writer exclusion outside Windows: an exclusive flock on the writer
+/// handle mirrors the Windows share mode that makes a second writer fail.
+#[cfg(not(windows))]
+fn lock_writer(file: &File) -> std::io::Result<()> {
+    match file.try_lock() {
+        Ok(()) => Ok(()),
+        Err(std::fs::TryLockError::WouldBlock) => Err(std::io::Error::new(
+            std::io::ErrorKind::WouldBlock,
+            "watch store is open by another writer",
+        )),
+        Err(std::fs::TryLockError::Error(error)) => Err(error),
+    }
+}
+
+/// Whether an open failed because another writer holds the store: the
+/// Windows sharing violation, or the flock that stands in for it elsewhere.
+fn held_by_writer(e: &std::io::Error) -> bool {
+    e.raw_os_error() == Some(32) || e.kind() == std::io::ErrorKind::WouldBlock
 }
 
 pub const FILE_NAME: &str = "program-watch.v2.bin";
@@ -562,7 +587,7 @@ impl Store {
                     Err(_) => Err(std::io::ErrorKind::InvalidData.into()),
                 },
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-                Err(e) if e.raw_os_error() == Some(32) => {
+                Err(e) if held_by_writer(&e) => {
                     if v1_path.try_exists().unwrap_or(false)
                         && Self::read_only(&v2_path, now).is_ok()
                     {
@@ -587,7 +612,7 @@ impl Store {
                     Err(_) => Err(std::io::ErrorKind::InvalidData.into()),
                 },
                 Err(e)
-                    if e.kind() == std::io::ErrorKind::NotFound || e.raw_os_error() == Some(32) =>
+                    if e.kind() == std::io::ErrorKind::NotFound || held_by_writer(&e) =>
                 {
                     Ok(())
                 }

@@ -9,6 +9,14 @@
 //! an ordinary control of the client area.
 use super::*;
 use gpui_kit::component::{ActiveTheme, GlobalState, Icon, IconName, Sizable};
+#[cfg(target_os = "linux")]
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// A press on a drag area that may become a window move (Linux): set on
+/// mouse-down, consumed by the first move with the button held, cleared on
+/// release.
+#[cfg(target_os = "linux")]
+static DRAG_PENDING: AtomicBool = AtomicBool::new(false);
 
 /// A caption button, as Windows draws its own.
 const BUTTON_WIDTH: f32 = 46.;
@@ -62,8 +70,8 @@ impl Desktop {
                     .w_0()
                     .flex_grow(1.)
                     .min_w_0()
-                    .window_control_area(WindowControlArea::Drag)
-                    .child(content),
+                    .child(content)
+                    .drags_window(),
             )
             .child(
                 div()
@@ -74,12 +82,7 @@ impl Desktop {
                     // Keep the glyphs above the same dim that covers the page
                     // and the transparent space between the caption buttons.
                     .child(deferred(self.caption_buttons(window, cx)))
-                    .child(
-                        div()
-                            .w_full()
-                            .flex_grow(1.)
-                            .window_control_area(WindowControlArea::Drag),
-                    ),
+                    .child(div().w_full().flex_grow(1.).drags_window()),
             )
     }
 
@@ -109,10 +112,27 @@ impl Desktop {
                 .hover(move |s| s.bg(hover).text_color(hover_ink))
                 .active(move |s| s.bg(press).text_color(hover_ink))
         };
-        let native = |id, area, glyph: IconName, colors| {
-            button(id, colors)
+        // On Windows the system answers a press on a caption area itself;
+        // GPUI's other platforms ignore those areas, so a click acts here.
+        #[cfg(not(windows))]
+        let host = self.host.clone();
+        let native = move |id, area, glyph: IconName, colors| {
+            let control = button(id, colors)
                 .window_control_area(area)
-                .child(Icon::new(glyph).small())
+                .child(Icon::new(glyph).small());
+            #[cfg(not(windows))]
+            let control = {
+                let host = host.clone();
+                control
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(move |_, window, _| match area {
+                        WindowControlArea::Min => window.minimize_window(),
+                        WindowControlArea::Max => window.zoom_window(),
+                        WindowControlArea::Close => close_main_window(&host, window),
+                        _ => {}
+                    })
+            };
+            control
         };
         let on_top = self.keeps_on_top();
         let control: SharedString = KEEP_ON_TOP_BUTTON.into();
@@ -178,5 +198,62 @@ impl Desktop {
                 IconName::WindowClose,
                 close,
             ))
+    }
+}
+
+/// The caption's close button outside Windows: what the system's close
+/// asks of the main window (`platform::attach_window`). With close to tray
+/// on, the window goes out of sight and the tray icon or the hotkey brings
+/// it back; otherwise Argus exits, as the tray's Exit does (and Windows'
+/// `WM_CLOSE`), so open monitor windows don't keep it running.
+#[cfg(not(windows))]
+fn close_main_window(host: &crate::native_runtime::Host, window: &mut Window) {
+    if host.settings().get().close_to_tray {
+        log::info!("caption close hidden to background (minimized)");
+        window.minimize_window();
+    } else {
+        log::info!("caption close exits Argus");
+        host.exit(0);
+    }
+}
+
+/// An area of the window's own title that moves the window.
+pub(super) trait DragsWindow: Sized {
+    fn drags_window(self) -> Self;
+}
+
+impl DragsWindow for Div {
+    /// On Windows the system's hit test answers `WindowControlArea::Drag`
+    /// (moving, snapping and maximizing on a double click); GPUI's Linux
+    /// windows ignore it. There a press that moves hands the window to the
+    /// compositor (X11 `_NET_WM_MOVERESIZE`, Wayland `xdg_toplevel.move`),
+    /// and a double click maximizes or restores it, as on Windows. Moving on
+    /// the first motion rather than on the press keeps the double click.
+    fn drags_window(self) -> Self {
+        let area = self.window_control_area(WindowControlArea::Drag);
+        #[cfg(target_os = "linux")]
+        let area = area
+            .on_mouse_down(MouseButton::Left, |event, window, _| {
+                let double = event.click_count >= 2;
+                DRAG_PENDING.store(!double, Ordering::Relaxed);
+                if double {
+                    window.zoom_window();
+                }
+            })
+            .on_mouse_move(|event: &MouseMoveEvent, window, cx| {
+                if event.pressed_button == Some(MouseButton::Left)
+                    && DRAG_PENDING.swap(false, Ordering::Relaxed)
+                {
+                    window.start_window_move();
+                    cx.stop_propagation();
+                }
+            })
+            .on_mouse_up(MouseButton::Left, |_, _, _| {
+                DRAG_PENDING.store(false, Ordering::Relaxed)
+            })
+            .on_mouse_up_out(MouseButton::Left, |_, _, _| {
+                DRAG_PENDING.store(false, Ordering::Relaxed)
+            });
+        area
     }
 }

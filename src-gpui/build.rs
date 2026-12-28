@@ -19,10 +19,13 @@ fn main() {
     });
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     println!("cargo:rerun-if-env-changed=ARGUS_BUILD_ASSETS");
+    // The task manager helpers are Windows programs: other targets embed none.
+    let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
     let assets = std::env::var_os("ARGUS_BUILD_ASSETS")
         .map(std::path::PathBuf::from)
+        .filter(|_| windows)
         .or_else(|| {
-            (std::env::var("PROFILE").as_deref() == Ok("release")).then(|| {
+            (windows && std::env::var("PROFILE").as_deref() == Ok("release")).then(|| {
                 // The helpers are next to Cargo's `build` directory. How deep
                 // OUT_DIR lies below it depends on the Cargo version
                 // (`build/<package>-<hash>/out`, `build/<package>/<hash>/out`

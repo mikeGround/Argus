@@ -9,7 +9,9 @@
     "userTask": "排程工作（目前使用者）",
     "commonTask": "排程工作（所有使用者）",
     "systemTask": "排程工作（SYSTEM）",
-    "otherTask": "排程工作（其他使用者）"
+    "otherTask": "排程工作（其他使用者）",
+    "userAutostart": "自動啟動資料夾（目前使用者）",
+    "systemAutostart": "自動啟動資料夾（所有使用者）"
   },
   "menu": {
     "copyCommand": "複製命令"
@@ -55,7 +57,8 @@
     }
   },
   "blocked": {
-    "unavailable": "暫時無法讀取此啟動項目的狀態，未進行變更。"
+    "unavailable": "暫時無法讀取此啟動項目的狀態，未進行變更。",
+    "condition": "僅在符合其條件（如某項設定或檔案）時啟動；開關無法改變這一點。"
   },
   "stateUnavailable": "無法讀取",
   "loading": "正在讀取啟動項目…",

@@ -580,6 +580,7 @@
     "tagline": "Um gerenciador de tarefas rápido, moderno e rico em informações para Windows.",
     "admin": "Executando como administrador.",
     "service": "Executando como usuário padrão. O serviço privilegiado está conectado e executa ações que exigem direitos de administrador.",
+    "helper": "Direitos de administrador pelo serviço privilegiado: ele está conectado, lê os dados que exigem root e executa ações em processos do sistema.",
     "standard": "Executando como usuário padrão. Informações e ações para alguns processos do sistema são limitadas.",
     "whatsNew": "Novidades",
     "quit": "Sair do Argus",
@@ -695,6 +696,9 @@
     "currentStandard": "Processo atual: permissões padrão",
     "restart": "O Argus será reiniciado após a alteração, mantendo configurações e histórico.",
     "afterOnboarding": "Após autorizar, continue o guia de boas-vindas. O Argus será reiniciado com as permissões selecionadas ao final.",
+    "standardAccount": "Esta conta não possui privilégios de administrador, portanto a inicialização automática como administrador não está disponível. O serviço privilegiado pode realizar as ações administrativas suportadas.",
+    "approval": "O auxiliar privilegiado está aguardando aprovação. Permita o Argus nos Ajustes do Sistema, em Geral > Itens de Início e Extensões, e ative a chave novamente.",
+    "openApprovalSettings": "Abrir ajustes de itens de início",
     "portableConfirm": {
       "title": "Ativar execução como administrador na versão portátil?",
       "body": "Isso registra uma tarefa persistente no Agendador de Tarefas e mantém uma cópia protegida em Program Files\\Argus Privileged. A versão portátil não tem entrada de desinstalação; desative esta opção ou use “Limpar componentes do sistema” antes de mover ou excluir este arquivo. O instalador é recomendado para uso diário.",

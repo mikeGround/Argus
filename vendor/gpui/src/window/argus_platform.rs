@@ -3,6 +3,35 @@
 //! behind a translucent window and the native caption hit test.
 use super::*;
 
+/// Runs a window's should-close callback for the platform. On Linux the X11
+/// and Wayland backends ask while their event dispatch still borrows the app,
+/// so the callback cannot run then: the window stays open, and the callback
+/// runs right after the dispatch returns, closing the window if it allows.
+/// Elsewhere, and when the app is free, it runs at once as upstream does.
+pub(super) fn decide_close<F>(cx: &mut AsyncWindowContext, f: &std::rc::Rc<F>) -> bool
+where
+    F: Fn(&mut Window, &mut App) -> bool + 'static,
+{
+    match cx.update(|window, cx| f(window, cx)) {
+        Ok(close) => close,
+        #[cfg(target_os = "linux")]
+        Err(_) => {
+            let f = f.clone();
+            cx.spawn(async move |cx| {
+                let _ = cx.update(|window, cx| {
+                    if f(window, cx) {
+                        window.remove_window();
+                    }
+                });
+            })
+            .detach();
+            false
+        }
+        #[cfg(not(target_os = "linux"))]
+        Err(_) => true,
+    }
+}
+
 impl Window {
     /// Notify position observers without invalidating unchanged local geometry.
     pub(super) fn position_changed(&mut self, cx: &mut App) {

@@ -1769,7 +1769,11 @@ impl Desktop {
             )
             .icon("DumpIcon")
             .disabled(!identity_ready || kernel);
-            advanced.push(if argus_core::dump::holds_credentials(&primary.name) {
+            #[cfg(windows)]
+            let holds_credentials = argus_core::dump::holds_credentials(&primary.name);
+            #[cfg(not(windows))]
+            let holds_credentials = false;
+            advanced.push(if holds_credentials {
                 dump.disabled(true)
                     .detail(label("processes.menu.dumpCredentials"))
             } else {
@@ -2211,7 +2215,7 @@ impl Desktop {
             )
             .icon("TrashIcon")
             .danger()
-            .disabled(argus_service::is_own_service(name)),
+            .disabled(is_own_service(name)),
             MenuItem::separator(),
         ]);
         items
@@ -3179,3 +3183,8 @@ mod tests {
         );
     }
 }
+
+#[cfg(windows)]
+use argus_service::is_own_service;
+#[cfg(not(windows))]
+use crate::service::is_own_service;

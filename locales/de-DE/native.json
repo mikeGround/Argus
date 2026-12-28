@@ -156,6 +156,11 @@
       "unavailable": "Die Suche ist vorübergehend nicht verfügbar",
       "serviceOutdated": "Der privilegierte Dienst unterstützt keine Handle-Suchen. Aktualisieren Sie daher den Dienst. Lokale Suchergebnisse werden angezeigt",
       "serviceUnavailable": "Der privilegierte Dienst ist nicht verfügbar, daher werden lokale Suchergebnisse angezeigt: {error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec ist nicht verfügbar, daher kann Argus nicht nach Administratorrechten fragen; installieren Sie polkit (den Befehl pkexec) und versuchen Sie es erneut",
+      "helperMissing": "Das Hilfsprogramm „{name}“ liegt nicht neben Argus, daher kann der Dienst nicht installiert werden; erstellen oder installieren Sie es zusammen mit Argus und versuchen Sie es erneut",
+      "failed": "Die Einrichtung des privilegierten Dienstes ist fehlgeschlagen (Exitcode {code}); Einzelheiten stehen im Argus-Protokoll"
     }
   },
   "taskManager": {

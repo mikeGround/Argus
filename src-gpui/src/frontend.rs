@@ -901,7 +901,13 @@ pub fn run(host: Host, options: Options) -> anyhow::Result<()> {
     let open_error: Arc<std::sync::Mutex<Option<anyhow::Error>>> =
         Arc::new(std::sync::Mutex::new(None));
     let run_open_error = open_error.clone();
-    gpui_kit::application()
+    let application = gpui_kit::application();
+    #[cfg(target_os = "linux")]
+    let application = match crate::platform::preferred_windowing() {
+        Some(request) => application.with_windowing(request),
+        None => application,
+    };
+    application
         .with_assets(assets::Assets)
         .run(move |cx| {
             gpui_kit::init(cx);
@@ -925,7 +931,12 @@ pub fn run(host: Host, options: Options) -> anyhow::Result<()> {
             let minimum = cx.primary_display().map_or(minimum, |display| {
                 minimum.min(&display.visible_bounds().size)
             });
-            let opts = WindowOptions {
+            // The title row's traffic-light inset (76 px on macOS) must not
+            // clip the brand block at the minimum width.
+            #[cfg(target_os = "macos")]
+            let minimum = size(minimum.width.max(px(430.)), minimum.height);
+            #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+            let mut opts = WindowOptions {
                 window_bounds: Some(WindowBounds::centered(
                     None,
                     size(px(options.width), px(options.height)),
@@ -943,6 +954,22 @@ pub fn run(host: Host, options: Options) -> anyhow::Result<()> {
                 },
                 ..TitleBar::window_options()
             };
+            // macOS: align the traffic lights with the title row's centre
+            // line. The position is the close button's origin; with ~12 px
+            // buttons a y of 18 puts their centres 24 px from the top, the
+            // centre of the 48 px row the brand block is centred in.
+            #[cfg(target_os = "macos")]
+            if let Some(titlebar) = opts.titlebar.as_mut() {
+                titlebar.traffic_light_position =
+                    Some(gpui_kit::gpui::point(px(17.), px(18.)));
+            }
+            // Linux: the custom titlebar replaces the compositor's frame
+            // instead of stacking under it.
+            #[cfg(target_os = "linux")]
+            {
+                opts.window_decorations =
+                    Some(gpui_kit::gpui::WindowDecorations::Client);
+            }
             let owner = host.clone();
             // GPUI makes the window in a task: the quit handler is in place
             // before it, so that a quit meanwhile (the end of the Windows

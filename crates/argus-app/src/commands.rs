@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-#[cfg(windows)]
+#[cfg(any(windows, unix))]
 use argus_core::actions;
 use argus_core::actions::{
     ActionError, CpuSets, IoPriority, MemoryPriority, Priority, TreeKillReport,
@@ -16,20 +16,18 @@ use argus_core::actions::{
 #[cfg(windows)]
 use argus_core::app_windows;
 use argus_core::app_windows::WindowAction;
-#[cfg(windows)]
+#[cfg(any(windows, unix))]
 use argus_core::connections;
 use argus_core::connections::Connection;
-#[cfg(windows)]
-use argus_core::details;
-use argus_core::details::ProcessDetails;
-#[cfg(windows)]
+use argus_core::details::{self, ProcessDetails};
+#[cfg(any(windows, unix))]
 use argus_core::filelock;
 use argus_core::filelock::LockReport;
 use argus_core::history::{self, HistoryUsage};
 use argus_core::i18n::Locale;
 use argus_core::rules::ProcessRule;
 use argus_core::services::{ServiceAction, ServiceCatalog, ServiceInfo, StartType};
-#[cfg(windows)]
+#[cfg(any(windows, unix))]
 use argus_core::startup;
 use argus_core::startup::StartupItem;
 use argus_core::{ProcessBirthMs, os_message, tr};
@@ -201,11 +199,11 @@ pub fn process_details_instance(
     create_time: ProcessBirthMs,
     path: Option<String>,
 ) -> ProcessDetails {
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     {
         details::query_instance(pid, create_time, path.as_deref())
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     {
         let _ = (pid, create_time, path);
         ProcessDetails::default()
@@ -383,7 +381,12 @@ fn terminate_local(
             actions::terminate(pid, create_time, force)
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(unix)]
+    {
+        let _ = quiet_denied;
+        actions::terminate(pid, create_time, force)
+    }
+    #[cfg(not(any(windows, unix)))]
     {
         let _ = (pid, create_time, force, quiet_denied);
         unsupported()
@@ -504,7 +507,19 @@ pub fn kill_process_tree(
             },
         )
     };
-    #[cfg(not(windows))]
+    #[cfg(unix)]
+    let result = actions::terminate_tree_with(
+        pid,
+        ProcessBirthMs::from_raw(create_time),
+        |pid, created| terminate(elevated, router, pid, created, false),
+        |err| {
+            (
+                matches!(err, AppActionError::Action(ActionError::CriticalityUnknown)),
+                matches!(err, AppActionError::ServiceOutdated),
+            )
+        },
+    );
+    #[cfg(not(any(windows, unix)))]
     let result = {
         let _ = (elevated, router, pid, create_time);
         unsupported().map_err(AppActionError::from)
@@ -535,11 +550,11 @@ pub fn set_priority(
             _ => None,
         },
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 actions::set_priority(pid, create_time, priority)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (pid, create_time, priority);
                 unsupported()
@@ -569,11 +584,11 @@ pub fn set_efficiency_mode(
         },
         done,
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 actions::set_efficiency_mode(pid, create_time, on)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (pid, create_time, on);
                 unsupported()
@@ -603,11 +618,11 @@ pub fn set_io_priority(
         },
         done,
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 actions::set_io_priority(pid, create_time, priority).map(|_| ())
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (pid, create_time, priority);
                 unsupported()
@@ -637,11 +652,11 @@ pub fn set_memory_priority(
         },
         done,
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 actions::set_memory_priority(pid, create_time, priority).map(|_| ())
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (pid, create_time, priority);
                 unsupported()
@@ -705,11 +720,11 @@ pub fn set_suspended(
         },
         done,
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 actions::set_suspended(pid, create_time, suspend)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (pid, create_time, suspend);
                 unsupported()
@@ -1052,6 +1067,9 @@ pub fn set_rules(
     store
         .update(|s| s.rules = rules.clone())
         .map_err(|e| os_message::io_error(&e))?;
+    // The macOS sampler applies rules itself (Windows ignores this
+    // control and observes through its RuleRunner instead).
+    sampler.send(Control::SetRules(rules.clone()));
     apply_rules(rules);
     sampler.send(Control::Refresh);
     Ok(())
@@ -1401,7 +1419,7 @@ pub fn website_page(homepage: &str, locale: Locale, path: &str) -> String {
         Locale::RuRu => "/ru",
         Locale::TrTr => "/tr",
         Locale::UkUa => "/uk",
-        Locale::PtBr | Locale::HeIl | Locale::ArSa => "/en",
+        Locale::PtBr | Locale::HeIl | Locale::ArSa | Locale::PlPl => "/en",
     };
     format!("{}{folder}{path}", homepage.trim_end_matches('/'))
 }
@@ -1497,9 +1515,9 @@ pub fn open_log_dir(shell: &dyn ShellPort, app_log_dir: &Path) -> Result<(), Str
 // ---- Services, Startup, Connections, File locks ---------------------------------
 
 pub fn list_services(services: &ServiceCatalog) -> Result<Vec<ServiceInfo>, AppActionError> {
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     let raw = services.list();
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     let raw = {
         let _ = services;
         unsupported()
@@ -1532,11 +1550,11 @@ pub fn control_service(
             Some(())
         },
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 services.control(&name, action)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (services, &name, action);
                 unsupported()
@@ -1567,11 +1585,11 @@ pub fn set_service_start_type(
             Some(())
         },
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 services.set_start_type(&name, start_type)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (services, &name, start_type);
                 unsupported()
@@ -1604,11 +1622,11 @@ pub fn delete_service(
                 Some(())
             },
             || {
-                #[cfg(windows)]
+                #[cfg(any(windows, unix))]
                 {
                     services.delete(&name)
                 }
-                #[cfg(not(windows))]
+                #[cfg(not(any(windows, unix)))]
                 {
                     let _ = (services, &name);
                     unsupported()
@@ -1617,9 +1635,9 @@ pub fn delete_service(
         )
     };
     sampler.send(Control::Refresh);
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     let pending = argus_core::services::remains(&name);
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     let pending = false;
     result.map(|()| ServiceDeletion { pending })
 }
@@ -1648,11 +1666,11 @@ pub fn set_service_start_type_registry(
             Some(())
         },
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 services.set_start_type_in_registry(&name, start_type)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (services, &name, start_type);
                 unsupported()
@@ -1666,11 +1684,11 @@ pub fn open_services_console(shell: &dyn ShellPort) -> Result<(), String> {
 }
 
 pub fn list_startup(meta: &argus_core::MetaStore) -> Vec<StartupItem> {
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     {
         startup::list(meta)
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     {
         let _ = meta;
         Vec::new()
@@ -1678,9 +1696,9 @@ pub fn list_startup(meta: &argus_core::MetaStore) -> Vec<StartupItem> {
 }
 
 pub fn set_startup_enabled(id: String, enabled: bool) -> Result<(), AppActionError> {
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     let raw = startup::set_enabled(&id, enabled);
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     let raw = {
         let _ = (id, enabled);
         unsupported()
@@ -1697,9 +1715,9 @@ pub fn set_startup_enabled(id: String, enabled: bool) -> Result<(), AppActionErr
 }
 
 pub fn delete_startup_item(id: String) -> Result<(), AppActionError> {
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     let raw = startup::delete(&id);
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     let raw = {
         let _ = id;
         unsupported()
@@ -1712,11 +1730,11 @@ pub fn delete_startup_item(id: String) -> Result<(), AppActionError> {
 }
 
 pub fn list_connections() -> Vec<Connection> {
-    #[cfg(windows)]
+    #[cfg(any(windows, unix))]
     {
         connections::list()
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, unix)))]
     {
         Vec::new()
     }
@@ -1741,11 +1759,11 @@ pub fn close_connection(
         },
         done,
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 connections::close_tcp(&local_address, local_port, &remote_address, remote_port)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (&local_address, local_port, &remote_address, remote_port);
                 unsupported()
@@ -1758,15 +1776,32 @@ pub fn find_lockers(
     router: &dyn PrivilegeRouter,
     paths: Vec<String>,
 ) -> Result<LockReport, AppActionError> {
-    #[cfg(windows)]
-    let base = filelock::find_lockers(&paths);
-    #[cfg(not(windows))]
-    let base = unsupported();
-    action_result(
-        "find file locks",
-        "Restart Manager and handle scan",
-        LockReport::combine(base, router.find_handle_lockers(paths)).map_err(AppActionError::from),
-    )
+    // Unix has no Restart Manager and the host router has no handle
+    // scan: report the base result alone instead of merging in an
+    // unavailable source whose summary would claim a second opinion.
+    #[cfg(unix)]
+    {
+        let _ = router;
+        let base = filelock::find_lockers(&paths);
+        return action_result(
+            "find file locks",
+            "local filelock",
+            base.map_err(AppActionError::from),
+        );
+    }
+    #[allow(unreachable_code)]
+    {
+        #[cfg(any(windows, unix))]
+        let base = filelock::find_lockers(&paths);
+        #[cfg(not(any(windows, unix)))]
+        let base = unsupported();
+        action_result(
+            "find file locks",
+            "Restart Manager and handle scan",
+            LockReport::combine(base, router.find_handle_lockers(paths))
+                .map_err(AppActionError::from),
+        )
+    }
 }
 
 pub fn pick_path(shell: &dyn ShellPort, folder: bool, task: Option<bool>) -> Option<String> {
@@ -2026,10 +2061,10 @@ mod tests {
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
-            .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
+            .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa | Locale::PlPl))
             .map(|locale| website_page("https://argustask.com", *locale, "/download/"))
             .collect::<std::collections::HashSet<_>>();
-        assert_eq!(pages.len(), Locale::ALL.len() - 3);
+        assert_eq!(pages.len(), Locale::ALL.len() - 4);
         assert_eq!(
             website_page("https://argustask.com", Locale::KoKr, "/download/"),
             "https://argustask.com/ko/download/"

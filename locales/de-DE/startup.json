@@ -9,7 +9,9 @@
     "userTask": "Geplante Aufgabe (aktueller Benutzer)",
     "commonTask": "Geplante Aufgabe (alle Benutzer)",
     "systemTask": "Geplante Aufgabe (SYSTEM)",
-    "otherTask": "Geplante Aufgabe (anderer Benutzer)"
+    "otherTask": "Geplante Aufgabe (anderer Benutzer)",
+    "userAutostart": "Autostart-Ordner (aktueller Benutzer)",
+    "systemAutostart": "Autostart-Ordner (alle Benutzer)"
   },
   "menu": {
     "copyCommand": "Befehl kopieren"
@@ -55,7 +57,8 @@
     }
   },
   "blocked": {
-    "unavailable": "Der Status dieses Autostarteintrags konnte vorübergehend nicht gelesen werden. Es wurden keine Änderungen vorgenommen."
+    "unavailable": "Der Status dieses Autostarteintrags konnte vorübergehend nicht gelesen werden. Es wurden keine Änderungen vorgenommen.",
+    "condition": "Startet nur, wenn seine Bedingung erfüllt ist (etwa eine Einstellung oder Datei); der Schalter kann das nicht ändern."
   },
   "stateUnavailable": "Nicht verfügbar",
   "loading": "Autostart-Apps werden gelesen…",

@@ -157,6 +157,11 @@
       "unavailable": "La recherche est temporairement indisponible",
       "serviceOutdated": "Le service privilégié ne prend pas en charge les recherches de handles, alors mettez à jour le service ; les résultats de la recherche locale sont affichés",
       "serviceUnavailable": "Le service privilégié n’est pas disponible, les résultats de la recherche locale sont donc affichés : {error}"
+    },
+    "linux": {
+      "pkexecMissing": "pkexec n’est pas disponible, Argus ne peut donc pas demander l’autorisation d’administrateur ; installez polkit (la commande pkexec) puis réessayez",
+      "helperMissing": "Le programme d’assistance « {name} » ne se trouve pas à côté d’Argus, le service ne peut donc pas être installé ; compilez-le ou installez-le avec Argus, puis réessayez",
+      "failed": "La configuration du service privilégié a échoué (code de sortie {code}) ; le journal d’Argus contient les détails"
     }
   },
   "taskManager": {

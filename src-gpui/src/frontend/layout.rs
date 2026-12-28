@@ -1,4 +1,5 @@
 //! Application layout uses the native component rhythm and theme roles.
+use super::caption::DragsWindow as _;
 use super::units::ByteUnitExt as _;
 use super::*;
 use crate::updater::{UpdatePhase, UpdateStatus};
@@ -39,8 +40,52 @@ pub(in crate::frontend) const PICK_WINDOW: &str = "toolbar-pick-window";
 pub(in crate::frontend) const MORE: &str = "toolbar-more";
 pub(in crate::frontend) const PERFORMANCE_DEVICE_PICKER: &str = "performance-device-picker";
 const RATE: &str = "status-rate";
+/// The platform name of the secondary modifier: in-app shortcuts take Cmd
+/// on macOS and Ctrl elsewhere, and their labels say so.
+pub(in crate::frontend) fn secondary_name() -> &'static str {
+    if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" }
+}
+
 /// The search box's shortcut, as the menus write shortcuts.
-const SEARCH_HINT: &str = "Ctrl+F";
+pub(in crate::frontend) fn search_hint() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "Cmd+F"
+    } else {
+        "Ctrl+F"
+    }
+}
+
+/// The copy-name shortcut's hint.
+pub(in crate::frontend) fn copy_hint() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "Cmd+C"
+    } else {
+        "Ctrl+C"
+    }
+}
+
+/// The copy-details shortcut's hint.
+pub(in crate::frontend) fn copy_details_hint() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "Cmd+Shift+C"
+    } else {
+        "Ctrl+Shift+C"
+    }
+}
+
+/// The end-process shortcut's hint: the Delete key, Backspace on macOS.
+pub(in crate::frontend) fn end_process_hint() -> &'static str {
+    if cfg!(target_os = "macos") { "⌫" } else { "Del" }
+}
+
+/// The run-task shortcut's hint.
+pub(in crate::frontend) fn run_task_hint() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "Cmd+N"
+    } else {
+        "Ctrl+N"
+    }
+}
 /// The search box's share of the window's width, between its placeholder's
 /// width and `searchWidth`.
 const SEARCH_SHARE: f32 = 0.3;
@@ -876,7 +921,9 @@ impl Desktop {
                         .overflow_hidden()
                         .flex()
                         .items_center()
-                        .pl(px(12.))
+                        // macOS traffic lights occupy the first ~72 px of
+                        // the title row; the brand block starts after them.
+                        .pl(px(if cfg!(target_os = "macos") { 76. } else { 12. }))
                         .pr(px(4.))
                         .child(start)
                         .on_prepaint(track_title(2, self.nav.toolbar_regions.clone(), owner)),
@@ -917,7 +964,7 @@ impl Desktop {
                     .min(right - left);
                 // The shortcut rests at the end of an empty, idle box that
                 // has room for it beside the whole placeholder.
-                let hint_width = theme::text_width(SEARCH_HINT, theme::font(11.), window, cx)
+                let hint_width = theme::text_width(search_hint(), theme::font(11.), window, cx)
                     .ceil()
                     + px(10. + 2. + 8.);
                 let hint = empty && !focused && width >= fit + hint_width;
@@ -999,7 +1046,7 @@ impl Desktop {
                                         .rounded(px(3.))
                                         .text_size(theme::font(11.))
                                         .text_color(p.faint)
-                                        .child(SEARCH_HINT),
+                                        .child(search_hint()),
                                 ),
                         )
                     });
@@ -1085,7 +1132,10 @@ impl Desktop {
                 d.child(controls)
                     .child(div().w(px(1.)).h(px(20.)).mx_1().bg(p.stroke))
             })
-            .child(self.window_picker_button(cx))
+            // The picker cannot pick on macOS, where it would only cancel.
+            .when(!cfg!(target_os = "macos"), |d| {
+                d.child(self.window_picker_button(cx))
+            })
             .child(self.more_button(cx))
             .child(probe(0));
         let stretch = div()
@@ -1093,8 +1143,8 @@ impl Desktop {
             .flex_1()
             .min_w(px(BAR_STRETCH))
             .h(px(32.))
-            .window_control_area(WindowControlArea::Drag)
-            .child(probe(2));
+            .child(probe(2))
+            .drags_window();
         div()
             .relative()
             .flex_shrink_0()
@@ -1305,7 +1355,7 @@ impl Desktop {
                 FrontendAction::Dialog("task".into(), json!({})),
             )
             .icon("RunTaskIcon")
-            .hint("Ctrl+N"),
+            .hint(run_task_hint()),
             MenuItem::new(
                 label("shell.more.fileLock"),
                 FrontendAction::Dialog("filelock".into(), json!({})),
@@ -1750,6 +1800,13 @@ impl Desktop {
         .into_iter()
         .enumerate()
         {
+            // Handle and pool counts come from Windows kernel counters; on
+            // other platforms they have no source and would only ever read zero.
+            if !cfg!(windows)
+                && matches!(key, "shell.status.handles" | "shell.status.pagedPool")
+            {
+                continue;
+            }
             figures = figures.child(
                 div()
                     .flex()
@@ -1777,7 +1834,16 @@ impl Desktop {
         } else {
             badge_color.opacity(0.4)
         };
-        let hint = label(&format!("settings.about.{privilege}"));
+        // Linux: Argus never runs as root by design; the helper is how it
+        // holds administrator rights, so the hint leads with that.
+        let hint = label(&format!(
+            "settings.about.{}",
+            if cfg!(target_os = "linux") && privilege == "service" {
+                "helper"
+            } else {
+                privilege
+            }
+        ));
         let order_held = self.table_chrome.held_order
             && self.table_chrome.pointer_in_table
             && self.hover_holds_order()

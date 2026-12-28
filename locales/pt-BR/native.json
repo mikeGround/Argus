@@ -157,6 +157,11 @@
       "unavailable": "A consulta está temporariamente indisponível",
       "serviceOutdated": "O serviço privilegiado não suporta consulta de identificadores; atualize o serviço. São exibidos os resultados da consulta local",
       "serviceUnavailable": "O serviço privilegiado está indisponível; são exibidos os resultados da consulta local: {error}"
+    },
+    "linux": {
+      "pkexecMissing": "O pkexec não está disponível, então o Argus não pode pedir permissão de administrador; instale o polkit (o comando pkexec) e tente novamente",
+      "helperMissing": "O programa auxiliar “{name}” não está ao lado do Argus, então o serviço não pode ser instalado; compile-o ou instale-o junto com o Argus e tente novamente",
+      "failed": "A configuração do serviço privilegiado falhou (código de saída {code}); o log do Argus tem os detalhes"
     }
   },
   "taskManager": {
