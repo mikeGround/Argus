@@ -54,6 +54,7 @@ pub(super) fn bus_name(code: u32) -> &'static str {
         3 => "ata",
         7 => "usb",
         8 => "raid",
+        9 => "iscsi",
         10 => "sas",
         11 => "sata",
         12 => "sd",
@@ -81,6 +82,88 @@ pub(super) fn bus_name(code: u32) -> &'static str {
 pub(super) fn temperature_query_allowed(bus: &str, controller: Option<&str>) -> bool {
     matches!(bus, "nvme" | "sata" | "ata") && controller::answers_temperature(controller)
 }
+
+/// Whether a disk that declines the temperature property is read from its
+/// NVMe SMART / Health log instead: a native NVMe disk on Microsoft's NVMe
+/// driver, the only one the NVMe protocol queries are sent to.
+#[cfg(windows)]
+fn health_log_allowed(bus: &str, controller: Option<&str>) -> bool {
+    bus == "nvme" && controller::answers_nvme(controller)
+}
+
+/// Where a disk's temperature is read from.
+#[cfg(windows)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+enum Thermometer {
+    /// `StorageDeviceTemperatureProperty`.
+    #[default]
+    Property,
+    /// The SMART / Health log of an NVMe disk that declined the property,
+    /// until its handle is reopened.
+    HealthLog(super::disk_details::HealthLog),
+}
+
+/// (°C, warning °C), or the Win32 error, if any, of a declined query.
+#[cfg(windows)]
+type Reading = Result<(f32, Option<f32>), Option<u32>>;
+
+/// Whole degrees as a reading; unreported values come back as 0 or wildly
+/// out of range.
+#[cfg(windows)]
+fn plausible(celsius: i32, warning: Option<i32>) -> Reading {
+    if celsius > 0 && celsius < 120 {
+        Ok((celsius as f32, warning.filter(|w| *w > 0).map(|w| w as f32)))
+    } else {
+        Err(None)
+    }
+}
+
+/// Asks the disk's thermometer. A drive that declines the property is asked
+/// for its health log at once where that is allowed, and only for the log
+/// once that has answered: some NVMe drives fail the property with
+/// `ERROR_IO_DEVICE` yet answer the log, and add an entry to their error log
+/// for every declined property query (GitHub issues 593 and 738). A log that
+/// has never answered leaves the next query to the property again.
+#[cfg(windows)]
+fn read_temperature(
+    thermometer: &mut Thermometer,
+    health_log: bool,
+    index: u32,
+    raw: HANDLE,
+    query: &mut impl FnMut(HANDLE, &mut Thermometer) -> Reading,
+) -> Option<(f32, Option<f32>)> {
+    let reading = query(raw, thermometer);
+    let declined = match reading {
+        Err(code) if health_log && *thermometer == Thermometer::Property => code,
+        reading => return reading.ok(),
+    };
+    *thermometer = Thermometer::HealthLog(Default::default());
+    let reading = query(raw, thermometer);
+    let describe =
+        |code: Option<u32>| code.map_or_else(|| "no reading".into(), crate::diagnostics::code);
+    match reading {
+        Ok(_) => log::info!(
+            target: "argus_diagnostics",
+            "disk temperature read from the NVMe health log; disk={index}; property: {}",
+            describe(declined)
+        ),
+        Err(code) => {
+            if !matches!(thermometer, Thermometer::HealthLog(log) if log.answered()) {
+                *thermometer = Thermometer::Property;
+            }
+            crate::diagnostics::warn(
+                "disk.temperature",
+                format!(
+                    "disk={index}; property: {}; health log: {}",
+                    describe(declined),
+                    describe(code)
+                ),
+            );
+        }
+    }
+    reading.ok()
+}
+
 #[cfg(windows)]
 const DRIVE_REMOVABLE: u32 = 2;
 #[cfg(windows)]
@@ -171,12 +254,15 @@ impl Backoff {
 #[serde(rename_all = "camelCase")]
 pub struct DiskInfo {
     pub index: u32,
+    /// Local lifetime of the reader, even when a disk number is reused.
+    #[serde(skip)]
+    pub(crate) instance: u64,
     #[serde(skip)]
     pub(crate) history_id: String,
     /// Empty when the drive does not report one.
     pub model: String,
     pub size: u64,
-    /// `nvme` | `sata` | `usb` | `sd` | `other`
+    /// `nvme` | `iscsi` | `sata` | `usb` | `sd` | `other`
     pub bus: &'static str,
     /// False for spinning disks; None when the drive does not say.
     pub ssd: Option<bool>,
@@ -187,6 +273,22 @@ pub struct DiskInfo {
     pub removable: bool,
     /// Drive letters on this disk, e.g. `["C:", "D:"]`.
     pub volumes: Vec<String>,
+    /// Service name of the storage driver that serves the disk, in the
+    /// characters of a driver name; None when PnP does not name it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub driver: Option<String>,
+}
+
+impl DiskInfo {
+    pub fn same_device(&self, other: &Self) -> bool {
+        self.index == other.index
+            && self.instance == other.instance
+            && self.history_id == other.history_id
+            && self.model == other.model
+            && self.bus == other.bus
+            && self.size == other.size
+            && self.driver == other.driver
+    }
 }
 
 #[derive(Default, Deserialize)]
@@ -200,6 +302,7 @@ struct DiskInfoWire {
     smart_failed: Option<bool>,
     removable: bool,
     volumes: Vec<String>,
+    driver: Option<String>,
 }
 
 impl<'de> serde::Deserialize<'de> for DiskInfo {
@@ -207,6 +310,7 @@ impl<'de> serde::Deserialize<'de> for DiskInfo {
         let w = <DiskInfoWire as serde::Deserialize>::deserialize(deserializer)?;
         Ok(Self {
             index: w.index,
+            instance: 0,
             history_id: String::new(),
             model: w.model,
             size: w.size,
@@ -219,6 +323,7 @@ impl<'de> serde::Deserialize<'de> for DiskInfo {
             smart_failed: w.smart_failed,
             removable: w.removable,
             volumes: w.volumes,
+            driver: w.driver,
         })
     }
 }
@@ -264,6 +369,7 @@ struct Disk {
     temperature_refusals: Option<u8>,
     /// Read and write counts at the last temperature query; None before one.
     temperature_transfers: Option<(u32, u32)>,
+    thermometer: Thermometer,
 }
 
 #[cfg(windows)]
@@ -282,6 +388,7 @@ impl Disk {
             temperature_at: None,
             temperature_refusals: Some(0),
             temperature_transfers: None,
+            thermometer: Thermometer::Property,
         }
     }
 
@@ -306,14 +413,14 @@ impl Disk {
         &mut self,
         read: impl FnOnce(HANDLE) -> Result<DISK_PERFORMANCE, u32>,
     ) -> Option<DISK_PERFORMANCE> {
-        self.sample_with_queries(read, temperature)
+        self.sample_with_queries(read, thermometer)
     }
 
     #[cfg(test)]
     fn sample_with_queries(
         &mut self,
         read: impl FnOnce(HANDLE) -> Result<DISK_PERFORMANCE, u32>,
-        temperature: impl FnOnce(HANDLE) -> Option<(f32, Option<f32>)>,
+        temperature: impl FnMut(HANDLE, &mut Thermometer) -> Reading,
     ) -> Option<DISK_PERFORMANCE> {
         self.sample_with_power(read, temperature, working)
     }
@@ -329,7 +436,7 @@ impl Disk {
     fn sample_with_power(
         &mut self,
         read: impl FnOnce(HANDLE) -> Result<DISK_PERFORMANCE, u32>,
-        temperature: impl FnOnce(HANDLE) -> Option<(f32, Option<f32>)>,
+        temperature: impl FnMut(HANDLE, &mut Thermometer) -> Reading,
         working: impl FnOnce(HANDLE) -> bool,
     ) -> Option<DISK_PERFORMANCE> {
         self.sample_with_power_result(read, temperature, working, true)
@@ -339,7 +446,7 @@ impl Disk {
     fn sample_with_power_result(
         &mut self,
         read: impl FnOnce(HANDLE) -> Result<DISK_PERFORMANCE, u32>,
-        temperature: impl FnOnce(HANDLE) -> Option<(f32, Option<f32>)>,
+        mut temperature: impl FnMut(HANDLE, &mut Thermometer) -> Reading,
         working: impl FnOnce(HANDLE) -> bool,
         log_failure: bool,
     ) -> Result<DISK_PERFORMANCE, Option<u32>> {
@@ -354,6 +461,7 @@ impl Disk {
                 self.temperature_at = None;
                 self.temperature_transfers = None;
                 self.temperature_refusals = Some(0);
+                self.thermometer = Thermometer::Property;
                 // Field by field: the closure must not borrow all of `self`.
                 self.temperature_supported =
                     temperature_query_allowed(self.info.bus, self.controller.as_deref());
@@ -376,11 +484,21 @@ impl Disk {
                     || transfers != self.temperature_transfers
                 {
                     // Leave a durable record before it when startup is traced.
+                    let health_log =
+                        health_log_allowed(self.info.bus, self.controller.as_deref());
                     self.temperature = crate::diagnostics::startup_query(
                         "hardware.disk-temperature",
                         u64::from(self.info.index),
                         0,
-                        || temperature(raw),
+                        || {
+                            read_temperature(
+                                &mut self.thermometer,
+                                health_log,
+                                self.info.index,
+                                raw,
+                                &mut temperature,
+                            )
+                        },
                     );
                     self.temperature_supported = self.temperature.is_some();
                     self.temperature_transfers = transfers;
@@ -429,6 +547,7 @@ impl Disk {
     ) -> worker::SampleOutput {
         let index = self.info.index;
         let mut fallback_result = None;
+        let mut before_temperature = before_temperature;
         let result = self.sample_with_power_result(
             |handle| {
                 let res = primary(handle);
@@ -441,13 +560,13 @@ impl Disk {
                 }
                 res
             },
-            |raw| {
+            |raw, source: &mut Thermometer| {
                 // Physical and fallback counters have already been read.
                 // Keep the same guard and device-power checks for the sensor.
-                if let Some(ready) = before_temperature {
+                if let Some(ready) = before_temperature.take() {
                     ready();
                 }
-                temperature(raw)
+                thermometer(raw, source)
             },
             working,
             false,
@@ -1051,6 +1170,7 @@ impl DiskTracker {
             }
             let info = Arc::new(DiskInfo {
                 index,
+                instance: 0,
                 model: String::new(),
                 history_id: String::new(),
                 size: 0,
@@ -1059,6 +1179,7 @@ impl DiskTracker {
                 smart_failed: None,
                 removable: false,
                 volumes: vols.clone(),
+                driver: None,
             });
             by_index.insert(index, (false, worker::empty_stats(info)));
         }
@@ -1188,6 +1309,7 @@ fn rates(previous: &DISK_PERFORMANCE, now: &DISK_PERFORMANCE) -> Option<Rates> {
 fn unknown_disk(index: u32, volumes: Vec<String>) -> DiskInfo {
     DiskInfo {
         index,
+        instance: 0,
         model: String::new(),
         history_id: String::new(),
         size: 0,
@@ -1196,6 +1318,7 @@ fn unknown_disk(index: u32, volumes: Vec<String>) -> DiskInfo {
         smart_failed: None,
         removable: false,
         volumes,
+        driver: None,
     }
 }
 
@@ -1270,7 +1393,6 @@ mod ops {
         Ok(value)
     }
 
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn valid_performance(value: &DISK_PERFORMANCE) -> bool {
         value.QueryTime > 0
             && value.BytesRead >= 0
@@ -1316,24 +1438,31 @@ mod ops {
     }
 
     /// The drive's composite temperature and warning threshold (°C).
-    pub(super) fn temperature(handle: HANDLE) -> Option<(f32, Option<f32>)> {
-        let (buf, returned) = query_property(handle, StorageDeviceTemperatureProperty).ok()?;
+    pub(super) fn temperature(handle: HANDLE) -> Reading {
+        let (buf, returned) =
+            query_property(handle, StorageDeviceTemperatureProperty).map_err(Some)?;
         if returned < std::mem::size_of::<STORAGE_TEMPERATURE_DATA_DESCRIPTOR>() {
-            return None;
+            return Err(None);
         }
         // SAFETY: the buffer holds the descriptor the IOCTL wrote (1 KB, aligned).
         let d = unsafe { &*(buf.as_ptr() as *const STORAGE_TEMPERATURE_DATA_DESCRIPTOR) };
         if d.InfoCount == 0 {
-            return None;
+            return Err(None);
         }
-        let t = d.TemperatureInfo[0].Temperature;
-        // Unreported values come back as 0 or wildly out of range.
-        (t > 0 && t < 120).then(|| {
-            (
-                t as f32,
-                (d.WarningTemperature > 0).then_some(d.WarningTemperature as f32),
-            )
-        })
+        plausible(
+            i32::from(d.TemperatureInfo[0].Temperature),
+            Some(i32::from(d.WarningTemperature)),
+        )
+    }
+
+    /// The reading of a disk's thermometer.
+    pub(super) fn thermometer(handle: HANDLE, thermometer: &mut Thermometer) -> Reading {
+        match thermometer {
+            Thermometer::Property => temperature(handle),
+            Thermometer::HealthLog(log) => log
+                .read(handle)
+                .and_then(|(celsius, warning)| plausible(celsius, warning)),
+        }
     }
 
     pub(super) fn describe(
@@ -1345,6 +1474,7 @@ mod ops {
         volumes.sort();
         let mut info = DiskInfo {
             index,
+            instance: 0,
             model: String::new(),
             history_id: String::new(),
             size: 0,
@@ -1353,6 +1483,7 @@ mod ops {
             smart_failed: None,
             removable: false,
             volumes,
+            driver: None,
         };
 
         if let Ok((buf, returned)) = query_property(handle, StorageDeviceProperty)
@@ -1460,7 +1591,6 @@ mod ops {
     /// extent and fills in nothing else, which reads as an empty extent on disk
     /// 0. Space on a disk has a length, so a volume with an empty extent is on
     /// none of them.
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn extent_disks(extents: &[DISK_EXTENT]) -> Result<Vec<u32>, u32> {
         if extents.iter().any(|extent| extent.ExtentLength <= 0) {
             return Err(13);
@@ -1475,9 +1605,11 @@ mod ops {
 #[cfg(all(test, windows))]
 use ops::extent_disks;
 #[cfg(all(test, windows))]
+use ops::temperature;
+#[cfg(all(test, windows))]
 use ops::volume_map;
 #[cfg(windows)]
-use ops::{describe, performance, temperature, valid_performance, volume_disks, working};
+use ops::{describe, performance, thermometer, valid_performance, volume_disks, working};
 #[cfg(windows)]
 pub(crate) use volume_probe::volume_map_bounded;
 
@@ -1513,123 +1645,15 @@ pub(crate) use volume_probe::volume_map_bounded;
 // value stays unknown, never guessed. `volumes` holds mount points (the macOS counterpart of
 // drive letters) mapped from the `diskutil list` document.
 
-#[cfg(target_os = "macos")]
-const MACOS_DISK_RESCAN: std::time::Duration = std::time::Duration::from_secs(60);
 
-#[cfg(target_os = "macos")]
-pub(crate) struct DiskTracker {
-    infos: Vec<Arc<DiskInfo>>,
-    /// SMART-log temperature (°C) per disk index, from the last rescan.
-    temperatures: std::collections::HashMap<u32, f32>,
-    refreshed_at: Option<std::time::Instant>,
-    /// Previous cumulative counters per BSD disk name. A disk absent
-    /// here reports unknown rates this sample, exactly like the
-    /// Windows tracker's first sample (`prev: None`).
-    prev_counters: std::collections::HashMap<String, MacDiskCounters>,
-    prev_at: Option<std::time::Instant>,
-}
 
-#[cfg(target_os = "macos")]
-impl DiskTracker {
-    pub fn new() -> Self {
-        let mut tracker = Self {
-            infos: Vec::new(),
-            temperatures: std::collections::HashMap::new(),
-            refreshed_at: None,
-            prev_counters: std::collections::HashMap::new(),
-            prev_at: None,
-        };
-        tracker.rescan();
-        tracker
-    }
 
-    fn rescan(&mut self) {
-        let (infos, temperatures) = macos_enumerate_disks();
-        self.infos = infos;
-        self.temperatures = temperatures;
-        self.refreshed_at = Some(std::time::Instant::now());
-    }
-
-    pub fn sample(&mut self) -> Vec<DiskStats> {
-        if self
-            .refreshed_at
-            .is_none_or(|at| at.elapsed() >= MACOS_DISK_RESCAN)
-        {
-            self.rescan();
-        }
-        let now = std::time::Instant::now();
-        let secs = self
-            .prev_at
-            .map(|at| now.duration_since(at).as_secs_f64())
-            .filter(|s| *s > 0.0);
-        let current = macos_disk_counters();
-        let mut next_prev: std::collections::HashMap<String, MacDiskCounters> =
-            std::collections::HashMap::new();
-        let mut out = Vec::with_capacity(self.infos.len());
-        for info in &self.infos {
-            let mut stats = DiskStats {
-                info: info.clone(),
-                ..Default::default()
-            };
-            stats.temperature = self.temperatures.get(&info.index).copied();
-            // `history_id` is the media UUID when diskutil reports one,
-            // else the BSD name (`disk0`); the counters are keyed by BSD
-            // name, so fall back to the index form (`disk{index}`).
-            let by_index = format!("disk{}", info.index);
-            let key: Option<&str> = if !info.history_id.is_empty()
-                && current.contains_key(info.history_id.as_str())
-            {
-                Some(info.history_id.as_str())
-            } else if current.contains_key(by_index.as_str()) {
-                Some(by_index.as_str())
-            } else {
-                None
-            };
-            if let Some(key) = key {
-                let counters = current[key];
-                if let Some(prev) = self.prev_counters.get(key)
-                    && let Some(s) = secs
-                {
-                    // Per-counter reset rule: a decreased counter is
-                    // unknown (None) for this interval, never negative;
-                    // the other counter keeps its own rate.
-                    stats.read = macos_byte_rate(prev.read, counters.read, s);
-                    stats.write = macos_byte_rate(prev.write, counters.write, s);
-                    (stats.active, stats.response_ms) =
-                        macos_active_response(prev, &counters, s);
-                }
-                next_prev.insert(key.to_owned(), counters);
-            }
-            out.push(stats);
-        }
-        // Disks missing from this read lose their baseline, so recovery
-        // after a failed read never averages across the gap (the Windows
-        // `sample_one` failure rule).
-        self.prev_counters = next_prev;
-        self.prev_at = Some(now);
-        out
-    }
-}
-
-/// Bytes-per-second between two cumulative readings. A counter that
-/// went backwards (reset or wrap) or a non-positive interval is
-/// unknown, mirroring the Windows `rates` guard. `DiskStats.read` /
-/// `write` carry these values directly (bytes per second, `Option`
-/// because an interval may not exist).
-#[cfg(target_os = "macos")]
-fn macos_byte_rate(prev: u64, now: u64, secs: f64) -> Option<u64> {
-    if now < prev || secs <= 0.0 {
-        return None;
-    }
-    let value = (now - prev) as f64 / secs;
-    (value.is_finite() && value >= 0.0 && value < u64::MAX as f64).then_some(value as u64)
-}
 
 /// Cumulative `IOBlockStorageDriver` `Statistics` counters for one
 /// disk. Byte counters are required for a reading at all; the
 /// operation and total-time counters are optional so a driver that
 /// publishes only bytes still reports throughput.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 #[derive(Clone, Copy)]
 struct MacDiskCounters {
     read: u64,
@@ -1649,7 +1673,7 @@ struct MacDiskCounters {
 /// counter, makes the affected value unknown; the latency also needs
 /// both operation counters. No operations means a 0 ms response,
 /// as on Windows.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn macos_active_response(
     prev: &MacDiskCounters,
     now: &MacDiskCounters,
@@ -1690,273 +1714,21 @@ fn macos_active_response(
 // direct `IOMedia` child for the whole disk carries `Whole` (boolean),
 // `BSD Name` (string, e.g. `disk0`) and `BSD Unit` (number).
 
-#[cfg(target_os = "macos")]
-#[link(name = "IOKit", kind = "framework")]
-unsafe extern "C" {
-    fn IOServiceMatching(name: *const std::ffi::c_char) -> *const std::ffi::c_void;
-    fn IOServiceGetMatchingServices(
-        master_port: u32,
-        matching: *const std::ffi::c_void,
-        iterator: *mut u32,
-    ) -> i32;
-    fn IOIteratorNext(iterator: u32) -> u32;
-    fn IOObjectRelease(object: u32) -> i32;
-    fn IORegistryEntryGetChildIterator(
-        entry: u32,
-        plane: *const std::ffi::c_char,
-        iterator: *mut u32,
-    ) -> i32;
-    fn IORegistryEntryCreateCFProperty(
-        entry: u32,
-        key: *const std::ffi::c_void,
-        allocator: *const std::ffi::c_void,
-        options: u32,
-    ) -> *const std::ffi::c_void;
-}
 
-#[cfg(target_os = "macos")]
-#[link(name = "CoreFoundation", kind = "framework")]
-unsafe extern "C" {
-    fn CFStringCreateWithCString(
-        allocator: *const std::ffi::c_void,
-        c_string: *const std::ffi::c_char,
-        encoding: u32,
-    ) -> *const std::ffi::c_void;
-    fn CFStringGetCStringPtr(
-        string: *const std::ffi::c_void,
-        encoding: u32,
-    ) -> *const std::ffi::c_char;
-    fn CFStringGetLength(string: *const std::ffi::c_void) -> isize;
-    fn CFStringGetCString(
-        string: *const std::ffi::c_void,
-        buffer: *mut std::ffi::c_char,
-        buffer_size: isize,
-        encoding: u32,
-    ) -> u8;
-    fn CFDictionaryGetValue(
-        dict: *const std::ffi::c_void,
-        key: *const std::ffi::c_void,
-    ) -> *const std::ffi::c_void;
-    fn CFNumberGetValue(
-        number: *const std::ffi::c_void,
-        kind: i32,
-        value: *mut std::ffi::c_void,
-    ) -> u8;
-    fn CFGetTypeID(value: *const std::ffi::c_void) -> usize;
-    fn CFBooleanGetTypeID() -> usize;
-    fn CFBooleanGetValue(boolean: *const std::ffi::c_void) -> u8;
-    fn CFRelease(value: *const std::ffi::c_void);
-}
 
-#[cfg(target_os = "macos")]
-const MACOS_UTF8: u32 = 0x0800_0100;
-#[cfg(target_os = "macos")]
-const MACOS_NUMBER_SINT64: i32 = 4;
-#[cfg(target_os = "macos")]
-const MACOS_NUMBER_FLOAT64: i32 = 6;
 
-/// Cumulative counters per BSD disk name from every
-/// `IOBlockStorageDriver` service. A driver whose statistics or
-/// whole-disk child's BSD name cannot be read contributes nothing;
-/// its disk then reports unknown rates (never a fabricated zero).
-#[cfg(target_os = "macos")]
-fn macos_disk_counters() -> std::collections::HashMap<String, MacDiskCounters> {
-    let mut out = std::collections::HashMap::new();
-    for service in macos_matching_services(c"IOBlockStorageDriver".as_ptr()) {
-        let counters = macos_driver_counters(service);
-        let bsd_name = macos_driver_bsd_name(service);
-        // SAFETY: `service` came from IOIteratorNext and is released here,
-        // after both property reads above.
-        unsafe { IOObjectRelease(service) };
-        if let (Some(counters), Some(name)) = (counters, bsd_name) {
-            out.insert(name, counters);
-        }
-    }
-    out
-}
 
-#[cfg(target_os = "macos")]
-fn macos_matching_services(class: *const std::ffi::c_char) -> Vec<u32> {
-    let matching = unsafe { IOServiceMatching(class) };
-    if matching.is_null() {
-        return Vec::new();
-    }
-    let mut iterator = 0u32;
-    // Takes ownership of the matching dictionary either way.
-    if unsafe { IOServiceGetMatchingServices(0, matching, &mut iterator) } != 0 {
-        return Vec::new();
-    }
-    let mut out = Vec::new();
-    loop {
-        let entry = unsafe { IOIteratorNext(iterator) };
-        if entry == 0 {
-            break;
-        }
-        out.push(entry);
-    }
-    unsafe { IOObjectRelease(iterator) };
-    out
-}
 
-#[cfg(target_os = "macos")]
-fn macos_driver_counters(service: u32) -> Option<MacDiskCounters> {
-    let stats = macos_property(service, "Statistics")?;
-    let counters = MacDiskCounters {
-        read: macos_dict_u64(stats, "Bytes (Read)")?,
-        write: macos_dict_u64(stats, "Bytes (Write)")?,
-        read_ops: macos_dict_u64(stats, "Operations (Read)"),
-        write_ops: macos_dict_u64(stats, "Operations (Write)"),
-        read_total: macos_dict_u64(stats, "Total Time (Read)"),
-        write_total: macos_dict_u64(stats, "Total Time (Write)"),
-    };
-    unsafe { CFRelease(stats) };
-    Some(counters)
-}
 
-/// The whole-disk `IOMedia` child's BSD name; falls back to
-/// `BSD Unit` -> `disk{unit}` when the name property is absent.
-/// ponytail: only direct children are considered (partitions live
-/// below the whole-disk media), and `Whole` is trusted when present.
-#[cfg(target_os = "macos")]
-fn macos_driver_bsd_name(service: u32) -> Option<String> {
-    let mut iterator = 0u32;
-    if unsafe {
-        IORegistryEntryGetChildIterator(service, c"IOService".as_ptr(), &mut iterator)
-    } != 0
-    {
-        return None;
-    }
-    let mut result: Option<String> = None;
-    loop {
-        let child = unsafe { IOIteratorNext(iterator) };
-        if child == 0 {
-            break;
-        }
-        let whole = macos_property(child, "Whole").and_then(|v| {
-            let is_bool =
-                !v.is_null() && unsafe { CFGetTypeID(v) } == unsafe { CFBooleanGetTypeID() };
-            let value = is_bool.then(|| unsafe { CFBooleanGetValue(v) } != 0);
-            unsafe { CFRelease(v) };
-            value
-        });
-        let name = macos_property(child, "BSD Name").and_then(|v| {
-            let text = macos_cf_string(v);
-            unsafe { CFRelease(v) };
-            text
-        });
-        let unit = macos_property(child, "BSD Unit").and_then(|v| {
-            let n = macos_number_u64(v);
-            unsafe { CFRelease(v) };
-            n
-        });
-        unsafe { IOObjectRelease(child) };
-        let qualifies = whole == Some(true)
-            || (whole.is_none()
-                && name
-                    .as_deref()
-                    .is_some_and(|n| whole_disk_index(n).is_some()));
-        if !qualifies {
-            continue;
-        }
-        result = name
-            .filter(|n| whole_disk_index(n).is_some())
-            .or_else(|| unit.map(|u| format!("disk{u}")));
-        if result.is_some() {
-            break;
-        }
-    }
-    unsafe { IOObjectRelease(iterator) };
-    result
-}
 
-#[cfg(target_os = "macos")]
-fn macos_property(entry: u32, key: &str) -> Option<*const std::ffi::c_void> {
-    let key = macos_cf_create_string(key)?;
-    let value = unsafe { IORegistryEntryCreateCFProperty(entry, key, std::ptr::null(), 0) };
-    unsafe { CFRelease(key) };
-    (!value.is_null()).then_some(value)
-}
 
-#[cfg(target_os = "macos")]
-fn macos_dict_u64(dict: *const std::ffi::c_void, key: &str) -> Option<u64> {
-    let key = macos_cf_create_string(key)?;
-    let value = unsafe { CFDictionaryGetValue(dict, key) };
-    unsafe { CFRelease(key) };
-    if value.is_null() {
-        return None;
-    }
-    macos_number_u64(value)
-}
 
-/// `CFNumber` -> `u64`: signed-64 first (the statistics are integral),
-/// then float64 for values a driver stored as a double. Negative or
-/// non-finite results are unknown, never clamped into a reading.
-#[cfg(target_os = "macos")]
-fn macos_number_u64(value: *const std::ffi::c_void) -> Option<u64> {
-    let mut as_int = 0i64;
-    if unsafe {
-        CFNumberGetValue(
-            value,
-            MACOS_NUMBER_SINT64,
-            std::ptr::addr_of_mut!(as_int).cast(),
-        )
-    } != 0
-        && as_int >= 0
-    {
-        return Some(as_int as u64);
-    }
-    let mut as_float = 0.0f64;
-    if unsafe {
-        CFNumberGetValue(
-            value,
-            MACOS_NUMBER_FLOAT64,
-            std::ptr::addr_of_mut!(as_float).cast(),
-        )
-    } != 0
-        && as_float.is_finite()
-        && as_float >= 0.0
-    {
-        return Some(as_float as u64);
-    }
-    None
-}
 
-#[cfg(target_os = "macos")]
-fn macos_cf_string(value: *const std::ffi::c_void) -> Option<String> {
-    use std::ffi::CStr;
-    if value.is_null() {
-        return None;
-    }
-    let fast = unsafe { CFStringGetCStringPtr(value, MACOS_UTF8) };
-    if !fast.is_null() {
-        return Some(unsafe { CStr::from_ptr(fast) }.to_string_lossy().into_owned());
-    }
-    let len = unsafe { CFStringGetLength(value) };
-    if len < 0 {
-        return None;
-    }
-    let mut buf = vec![0u8; len as usize + 1];
-    let ok = unsafe {
-        CFStringGetCString(value, buf.as_mut_ptr().cast(), buf.len() as isize, MACOS_UTF8)
-    };
-    (ok != 0).then(|| {
-        let end = buf.iter().position(|b| *b == 0).unwrap_or(buf.len());
-        String::from_utf8_lossy(&buf[..end]).into_owned()
-    })
-}
 
-#[cfg(target_os = "macos")]
-fn macos_cf_create_string(text: &str) -> Option<*const std::ffi::c_void> {
-    use std::ffi::CString;
-    let c_text = CString::new(text).ok()?;
-    let created =
-        unsafe { CFStringCreateWithCString(std::ptr::null(), c_text.as_ptr(), MACOS_UTF8) };
-    (!created.is_null()).then_some(created)
-}
 
 /// The whole-disk identifier a partition identifier belongs to:
 /// `disk0s2` -> `disk0`, `disk3s3s1` (a mounted snapshot) -> `disk3`.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn macos_whole_disk_of(id: &str) -> String {
     let Some(rest) = id.strip_prefix("disk") else {
         return id.to_owned();
@@ -1985,7 +1757,7 @@ fn macos_whole_disk_of(id: &str) -> String {
 /// `APFSVolumes` (plus `MountedSnapshots`), attributed to the physical
 /// disk through the container's `APFSPhysicalStores`. Entries that
 /// cannot be attributed to a whole disk are skipped, never guessed.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn macos_volumes_by_disk(
     list: &serde_json::Value,
 ) -> std::collections::HashMap<String, Vec<String>> {
@@ -2068,122 +1840,11 @@ fn macos_volumes_by_disk(
     out
 }
 
-#[cfg(target_os = "macos")]
-fn macos_enumerate_disks() -> (Vec<Arc<DiskInfo>>, std::collections::HashMap<u32, f32>) {
-    use super::macos::{plist_to_json, run_tool, sysctl_string};
-
-    let mut candidates: Vec<String> = Vec::new();
-    if let Some(list) = sysctl_string("kern.disks") {
-        candidates.extend(
-            list.split_whitespace()
-                .filter(|id| whole_disk_index(id).is_some())
-                .map(str::to_owned),
-        );
-    }
-    let list_json = run_tool("/usr/sbin/diskutil", &["list", "-plist"])
-        .and_then(|plist| plist_to_json(&plist));
-    let volumes_by_disk = list_json
-        .as_ref()
-        .map(macos_volumes_by_disk)
-        .unwrap_or_default();
-    if candidates.is_empty()
-        && let Some(entries) = list_json
-            .as_ref()
-            .and_then(|json| json.get("AllDisksAndPartitions"))
-            .and_then(|v| v.as_array())
-    {
-        for entry in entries {
-            if let Some(id) = entry.get("DeviceIdentifier").and_then(|v| v.as_str())
-                && whole_disk_index(id).is_some()
-            {
-                candidates.push(id.to_owned());
-            }
-        }
-    }
-    candidates.sort_by_key(|id| whole_disk_index(id).unwrap_or(u32::MAX));
-    candidates.dedup();
-
-    let mut out = Vec::new();
-    let mut temperatures = std::collections::HashMap::new();
-    for id in candidates {
-        let Some(plist) = run_tool("/usr/sbin/diskutil", &["info", "-plist", &format!("/dev/{id}")])
-        else {
-            continue;
-        };
-        let Some(json) = plist_to_json(&plist) else {
-            continue;
-        };
-        if json.get("WholeDisk").and_then(|v| v.as_bool()) == Some(false) {
-            continue;
-        }
-        if json.get("VirtualOrPhysical").and_then(|v| v.as_str()) == Some("Virtual") {
-            continue;
-        }
-        let text = |key: &str| {
-            json.get(key)
-                .and_then(|v| v.as_str())
-                .map(|s| s.trim().to_owned())
-                .unwrap_or_default()
-        };
-        let bus = protocol_bus(&text("BusProtocol"));
-        let model = {
-            let media = text("MediaName");
-            if media.is_empty() {
-                let registry = text("IORegistryEntryName");
-                if registry.is_empty() {
-                    id.clone()
-                } else {
-                    registry
-                }
-            } else {
-                media
-            }
-        };
-        let size = ["Size", "TotalSize", "IOKitSize"]
-            .iter()
-            .find_map(|key| json.get(*key).and_then(|v| v.as_u64()))
-            .unwrap_or(0);
-        let ssd = json
-            .get("SolidState")
-            .and_then(|v| v.as_bool())
-            .or((bus == "nvme").then_some(true));
-        // Prefer the media UUID when diskutil reports one (the stable
-        // per-media identity, like the Windows serial); a whole-disk
-        // info plist carries neither on this machine, so the BSD name
-        // is the fallback and the counter lookup keys on it either way.
-        let history_id = json
-            .get("Media UUID")
-            .and_then(|v| v.as_str())
-            .map(str::trim)
-            .filter(|uuid| !uuid.is_empty())
-            .map(str::to_owned)
-            .unwrap_or_else(|| id.clone());
-        let index = whole_disk_index(&id).unwrap_or(0);
-        if let Some(celsius) = macos_smart_temperature_c(&json) {
-            temperatures.insert(index, celsius);
-        }
-        out.push(Arc::new(DiskInfo {
-            index,
-            history_id,
-            model,
-            size,
-            bus,
-            ssd,
-            smart_failed: macos_smart_failed(json.get("SMARTStatus").and_then(|v| v.as_str())),
-            removable: json
-                .get("RemovableMedia")
-                .and_then(|v| v.as_bool())
-                .unwrap_or(false),
-            volumes: volumes_by_disk.get(&id).cloned().unwrap_or_default(),
-        }));
-    }
-    (out, temperatures)
-}
 
 /// The drive's SMART verdict as diskutil words it: `"Verified"` is not
 /// failing, `"Failing"` predicts failure; anything else (unsupported,
 /// absent) is unknown.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn macos_smart_failed(status: Option<&str>) -> Option<bool> {
     match status {
         Some("Verified") => Some(false),
@@ -2196,7 +1857,7 @@ fn macos_smart_failed(status: Option<&str>) -> Option<bool> {
 /// nests under `SMARTDeviceSpecificKeysMayVaryNotGuaranteed`: its
 /// `TEMPERATURE` field is in kelvin. An absent key, a non-number, or a
 /// value outside a plausible range stays unknown.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn macos_smart_temperature_c(info: &serde_json::Value) -> Option<f32> {
     let kelvin = info
         .get("SMARTDeviceSpecificKeysMayVaryNotGuaranteed")?
@@ -2207,7 +1868,7 @@ fn macos_smart_temperature_c(info: &serde_json::Value) -> Option<f32> {
 }
 
 /// `disk0` -> `Some(0)`; partitions (`disk0s1`) and other names -> `None`.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn whole_disk_index(id: &str) -> Option<u32> {
     let digits = id.strip_prefix("disk")?;
     (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
@@ -2219,7 +1880,7 @@ fn whole_disk_index(id: &str) -> Option<u32> {
 /// ponytail: "Apple Fabric" is the internal Apple SSD transport, which
 /// carries NVMe storage; mapping it to `nvme` is an inference from the
 /// platform, the only mapping here that is not a literal name match.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn protocol_bus(protocol: &str) -> &'static str {
     let p = protocol.to_ascii_lowercase();
     if p.contains("nvme") || p.contains("pci") || p.contains("apple fabric") {

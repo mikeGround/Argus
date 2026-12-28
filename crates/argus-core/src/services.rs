@@ -158,6 +158,9 @@ mod native {
     struct ConfigCache {
         entries: HashMap<String, Arc<Config>>,
         loaded_at: Option<Instant>,
+        /// Counts `invalidate`: a configuration being read when it is called
+        /// may be the one from before the change, and is not kept.
+        invalidated: u64,
     }
 
     static CONFIG_CACHES: LazyLock<Mutex<Vec<Weak<Mutex<ConfigCache>>>>> =
@@ -317,7 +320,7 @@ mod native {
         fn describe(&self, scm: &Handle, e: &ENUM_SERVICE_STATUS_PROCESSW) -> ServiceInfo {
             let name = unsafe { pwstr(e.lpServiceName) }.unwrap_or_default();
             let st = &e.ServiceStatusProcess;
-            let config = self.config(scm, &name);
+            let config = self.config(&name, || query_config(scm, &name));
             ServiceInfo {
                 display_name: config
                     .display_name
@@ -338,8 +341,10 @@ mod native {
             }
         }
 
-        fn config(&self, scm: &Handle, name: &str) -> Arc<Config> {
-            {
+        /// The configuration of `name`, from the cache or read with `query`,
+        /// while others may read the cache or invalidate it.
+        fn config(&self, name: &str, query: impl FnOnce() -> Option<Config>) -> Arc<Config> {
+            let invalidated = {
                 let mut guard = self.configs.lock().unwrap();
                 if guard.loaded_at.is_none_or(|t| t.elapsed() > CONFIG_TTL) {
                     let prev_len = guard.entries.len();
@@ -353,19 +358,40 @@ mod native {
                 if let Some(c) = guard.entries.get(name) {
                     return c.clone();
                 }
+                guard.invalidated
+            };
+            let c = Arc::new(query().unwrap_or_default());
+            let mut guard = self.configs.lock().unwrap();
+            if guard.invalidated == invalidated {
+                guard.entries.insert(name.to_owned(), c.clone());
             }
-            let c = Arc::new(query_config(scm, name).unwrap_or_default());
-            self.configs
-                .lock()
-                .unwrap()
-                .entries
-                .insert(name.to_owned(), c.clone());
             c
         }
 
         /// Forgets cached configuration, e.g. after changing a start type.
         pub fn invalidate(&self, name: &str) {
-            self.configs.lock().unwrap().entries.remove(name);
+            let mut guard = self.configs.lock().unwrap();
+            guard.entries.remove(name);
+            guard.invalidated += 1;
+        }
+
+        /// The start type `config` gives when the service manager says `read`,
+        /// after `meanwhile` has run beside that query.
+        #[cfg(test)]
+        pub(super) fn start_type_read(
+            &self,
+            name: &str,
+            read: &'static str,
+            meanwhile: impl FnOnce(),
+        ) -> Option<&'static str> {
+            self.config(name, || {
+                meanwhile();
+                Some(Config {
+                    start_type: Some(read),
+                    ..Default::default()
+                })
+            })
+            .start_type
         }
 
         #[cfg(test)]
@@ -801,354 +827,7 @@ mod native {
 #[cfg(windows)]
 pub use native::{ServiceCatalog, remains, sweep_caches};
 
-#[cfg(target_os = "macos")]
-mod macos_native {
-    use std::process::Command;
 
-    use serde_json::Value;
-
-    use super::{ServiceAction, ServiceInfo, StartType};
-    use crate::actions::ActionError;
-
-    unsafe extern "C" {
-        fn getuid() -> u32;
-    }
-
-    fn uid() -> u32 {
-        unsafe { getuid() }
-    }
-
-    fn io_error(error: &std::io::Error) -> ActionError {
-        match error.kind() {
-            std::io::ErrorKind::PermissionDenied => ActionError::AccessDenied,
-            std::io::ErrorKind::NotFound => ActionError::NotFound,
-            _ => ActionError::Failed,
-        }
-    }
-
-    fn run(args: &[&str]) -> Result<std::process::Output, ActionError> {
-        Command::new("/bin/launchctl")
-            .args(args)
-            .output()
-            .map_err(|error| io_error(&error))
-    }
-
-    /// A failed launchctl call by what launchd said: a service it cannot find
-    /// is gone, a permission refusal needs administrator rights.
-    fn launchctl_error(output: &std::process::Output) -> ActionError {
-        let stderr = String::from_utf8_lossy(&output.stderr).to_lowercase();
-        if stderr.contains("could not find service") {
-            ActionError::NotFound
-        } else if stderr.contains("not permitted") || stderr.contains("permission") {
-            ActionError::AccessDenied
-        } else {
-            ActionError::Failed
-        }
-    }
-
-    fn run_checked(args: &[&str], event: &'static str) -> Result<(), ActionError> {
-        let output = run(args)?;
-        if output.status.success() {
-            return Ok(());
-        }
-        crate::diagnostics::warn(
-            event,
-            format!("exit={}", output.status.code().unwrap_or(-1)),
-        );
-        Err(launchctl_error(&output))
-    }
-
-    /// Labels `launchctl print-disabled gui/<uid>` reports as disabled.
-    /// Lines look like `"label" => disabled`; anything else is skipped.
-    fn disabled_labels() -> std::collections::HashSet<String> {
-        let target = format!("gui/{}", uid());
-        let Ok(output) = run(&["print-disabled", &target]) else {
-            return std::collections::HashSet::new();
-        };
-        if !output.status.success() {
-            return std::collections::HashSet::new();
-        }
-        let mut out = std::collections::HashSet::new();
-        for line in String::from_utf8_lossy(&output.stdout).lines() {
-            let line = line.trim();
-            if !line.contains("=> disabled") {
-                continue;
-            }
-            if let Some(start) = line.find('"')
-                && let Some(end) = line[start + 1..].find('"').map(|e| start + 1 + e)
-                && end > start + 1
-            {
-                out.insert(line[start + 1..end].to_owned());
-            }
-        }
-        out
-    }
-
-    /// Whether `label` is loaded in this user's gui domain. System-domain
-    /// jobs are not, and changing them needs root.
-    fn in_gui_domain(label: &str) -> bool {
-        let target = format!("gui/{}/{label}", uid());
-        run(&["print", &target])
-            .map(|output| output.status.success())
-            .unwrap_or(false)
-    }
-
-    struct Row {
-        label: String,
-        pid: u32,
-        path: Option<String>,
-    }
-
-    fn json_str(object: &Value, keys: &[&str]) -> Option<String> {
-        keys.iter()
-            .find_map(|key| object.get(*key).and_then(Value::as_str).map(str::to_owned))
-    }
-
-    fn json_u32(object: &Value, keys: &[&str]) -> u32 {
-        for key in keys {
-            match object.get(*key) {
-                Some(Value::Number(number)) => {
-                    if let Some(pid) = number.as_u64() {
-                        return u32::try_from(pid).unwrap_or(u32::MAX);
-                    }
-                }
-                Some(Value::String(text)) => {
-                    if let Ok(pid) = text.trim().parse() {
-                        return pid;
-                    }
-                }
-                _ => {}
-            }
-        }
-        0
-    }
-
-    fn row_from_json(label_hint: Option<&str>, object: &Value) -> Option<Row> {
-        let label = json_str(object, &["label", "Label", "name", "Name"])
-            .or_else(|| label_hint.map(str::to_owned))?;
-        if label.is_empty() {
-            return None;
-        }
-        let path = json_str(object, &["path", "Path", "program", "Program"]).or_else(|| {
-            object
-                .get("ProgramArguments")
-                .and_then(Value::as_array)
-                .and_then(|args| args.first())
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        });
-        // ponytail: the JSON shape is not observable on macOS versions whose
-        // launchctl rejects `-j` (it is treated as a service name there), so
-        // key spellings are matched tolerantly and the exit status, which
-        // ServiceInfo has no field for, is dropped.
-        Some(Row {
-            label,
-            pid: json_u32(object, &["pid", "PID", "processId", "ProcessId"]),
-            path,
-        })
-    }
-
-    fn parse_json_rows(bytes: &[u8]) -> Result<Vec<Row>, ActionError> {
-        let value: Value = serde_json::from_slice(bytes).map_err(|_| ActionError::Failed)?;
-        let mut rows = Vec::new();
-        match &value {
-            Value::Array(items) => {
-                rows.extend(items.iter().filter_map(|item| row_from_json(None, item)));
-            }
-            Value::Object(map) => {
-                if let Some(items) = map.get("services").and_then(Value::as_array) {
-                    rows.extend(items.iter().filter_map(|item| row_from_json(None, item)));
-                } else if let Some(row) = row_from_json(None, &value) {
-                    rows.push(row);
-                } else {
-                    for (label, item) in map {
-                        if let Some(row) = row_from_json(Some(label), item) {
-                            rows.push(row);
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
-        if rows.is_empty() {
-            // An unrecognized shape counts as unsupported, so the caller
-            // falls back to the text listing.
-            return Err(ActionError::Failed);
-        }
-        Ok(rows)
-    }
-
-    fn parse_text_rows(text: &str) -> Vec<Row> {
-        let mut rows = Vec::new();
-        for line in text.lines() {
-            // Columns are PID, Status, Label, separated by tabs. The Status
-            // column holds the last exit status, which ServiceInfo has no
-            // field for, so only the PID and the label are kept.
-            let Some((pid_text, rest)) = line.split_once('\t') else {
-                continue;
-            };
-            let Some((_status, label)) = rest.split_once('\t') else {
-                continue;
-            };
-            if pid_text == "PID" {
-                continue;
-            }
-            let label = label.trim();
-            if label.is_empty() {
-                continue;
-            }
-            rows.push(Row {
-                label: label.to_owned(),
-                pid: pid_text.trim().parse().unwrap_or(0),
-                path: None,
-            });
-        }
-        rows
-    }
-
-    fn list_text_rows() -> Result<Vec<Row>, ActionError> {
-        let output = run(&["list"])?;
-        if !output.status.success() {
-            crate::diagnostics::warn(
-                "service list launchctl",
-                format!("exit={}", output.status.code().unwrap_or(-1)),
-            );
-            return Err(launchctl_error(&output));
-        }
-        Ok(parse_text_rows(&String::from_utf8_lossy(&output.stdout)))
-    }
-
-    /// The `launchctl list -j` listing where this launchctl supports it,
-    /// otherwise the text listing.
-    fn list_rows() -> Result<Vec<Row>, ActionError> {
-        if let Ok(output) = run(&["list", "-j"])
-            && output.status.success()
-            && let Ok(rows) = parse_json_rows(&output.stdout)
-        {
-            return Ok(rows);
-        }
-        // ponytail: `launchctl list` has one text format; that is the
-        // fallback for versions without `-j` (the observed case here).
-        list_text_rows()
-    }
-
-    /// Jobs in this user's domain, with display name equal to the label:
-    /// launchd has no localized display name, start type or account.
-    #[derive(Default)]
-    pub struct ServiceCatalog;
-
-    impl ServiceCatalog {
-        pub fn new() -> Self {
-            Self
-        }
-
-        pub fn invalidate(&self, _name: &str) {}
-
-        pub fn list(&self) -> Result<Vec<ServiceInfo>, ActionError> {
-            // One `print-disabled` read per list: a disabled label is
-            // the only start type launchd reports here; everything
-            // else stays unknown (None), never a guessed Manual/Auto.
-            let disabled = disabled_labels();
-            let mut out: Vec<ServiceInfo> = list_rows()?
-                .into_iter()
-                .map(|row| ServiceInfo {
-                    display_name: row.label.clone(),
-                    // A listed job that is not running has exited (or never
-                    // started); launchd reports no other states here.
-                    state: if row.pid > 0 { "running" } else { "stopped" },
-                    start_type: disabled.contains(&row.label).then_some("disabled"),
-                    pending_start_type: None,
-                    registry_start_type_allowed: false,
-                    // ponytail: a running job in the user's domain can be
-                    // stopped with bootout; system-domain jobs report the
-                    // same until a control call refuses them.
-                    can_stop: row.pid > 0,
-                    shared: false,
-                    name: row.label,
-                    pid: row.pid,
-                    path: row.path.map(Into::into),
-                    description: None,
-                    account: None,
-                })
-                .collect();
-            out.sort_by_cached_key(|s| s.display_name.to_lowercase());
-            Ok(out)
-        }
-
-        pub fn control(&self, name: &str, action: ServiceAction) -> Result<(), ActionError> {
-            // ponytail: one extra `launchctl print` per control call decides
-            // the domain. A system-domain (daemon) job needs root; refuse it
-            // here instead of addressing it in the gui domain.
-            if !in_gui_domain(name) {
-                return Err(ActionError::AccessDenied);
-            }
-            let target = format!("gui/{}/{name}", uid());
-            match action {
-                // `kickstart -k` starts a stopped job and restarts a running
-                // one. Booting out first would unload the job, and a
-                // following kickstart could not find it.
-                ServiceAction::Start | ServiceAction::Restart => {
-                    run_checked(&["kickstart", "-k", &target], "service kickstart launchctl")
-                }
-                // bootout unloads the job from the gui domain, it does not
-                // merely stop-and-keep-loaded like the legacy `stop`.
-                ServiceAction::Stop => {
-                    run_checked(&["bootout", &target], "service bootout launchctl")
-                }
-            }
-        }
-
-        pub fn set_start_type(&self, name: &str, start: StartType) -> Result<(), ActionError> {
-            if !in_gui_domain(name) {
-                return Err(ActionError::AccessDenied);
-            }
-            let target = format!("gui/{}/{name}", uid());
-            match start {
-                StartType::Disabled => {
-                    run_checked(&["disable", &target], "service disable launchctl")
-                }
-                // ponytail: launchd has no delayed-autostart or demand-only
-                // counterpart; only the disabled override differs.
-                StartType::Auto | StartType::AutoDelayed | StartType::Manual => {
-                    run_checked(&["enable", &target], "service enable launchctl")
-                }
-            }
-        }
-
-        /// There is no registry on macOS, so the Windows registry path of a
-        /// start-type change has no equivalent here.
-        pub fn set_start_type_in_registry(
-            &self,
-            _name: &str,
-            _start: StartType,
-        ) -> Result<(), ActionError> {
-            Err(ActionError::UnsupportedPlatform)
-        }
-
-        /// launchd has no SCM-style delete; a user job's plist is removed
-        /// from the Startup page instead.
-        pub fn delete(&self, _name: &str) -> Result<(), ActionError> {
-            Err(ActionError::UnsupportedPlatform)
-        }
-    }
-
-    /// Whether launchd still has `name` in the gui or the system domain.
-    pub fn remains(name: &str) -> bool {
-        if in_gui_domain(name) {
-            return true;
-        }
-        let target = format!("system/{name}");
-        run(&["print", &target])
-            .map(|output| output.status.success())
-            .unwrap_or(false)
-    }
-
-    /// The macOS backend keeps no cache to sweep.
-    pub fn sweep_caches() {}
-}
-
-#[cfg(target_os = "macos")]
-pub use macos_native::{ServiceCatalog, remains, sweep_caches};
 
 #[cfg(target_os = "linux")]
 mod linux_native {
@@ -1435,17 +1114,17 @@ mod linux_native {
 #[cfg(target_os = "linux")]
 pub use linux_native::{ServiceCatalog, remains, sweep_caches};
 
-#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux")))]
 #[derive(Default)]
 pub struct ServiceCatalog;
-#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux")))]
 impl ServiceCatalog {
     pub fn new() -> Self {
         Self
     }
     pub fn invalidate(&self, _name: &str) {}
 }
-#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn sweep_caches() {}
 #[cfg(all(test, windows))]
 use native::{
@@ -1474,6 +1153,27 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |time| time.subsec_nanos());
         format!("{prefix}{}x{nanos}", std::process::id())
+    }
+
+    /// A list being read while the start type is changed may still get the old
+    /// one; the next list must not.
+    #[test]
+    fn a_configuration_read_before_a_change_is_not_kept_after_it() {
+        let catalog = ServiceCatalog::default();
+        let changed = || catalog.invalidate("Contoso");
+        assert_eq!(
+            catalog.start_type_read("Contoso", "manual", changed),
+            Some("manual")
+        );
+        assert_eq!(
+            catalog.start_type_read("Contoso", "disabled", || ()),
+            Some("disabled")
+        );
+        // Unchanged since, it comes from the cache.
+        assert_eq!(
+            catalog.start_type_read("Contoso", "auto", || unreachable!()),
+            Some("disabled")
+        );
     }
 
     #[test]

@@ -13,9 +13,6 @@
     "userAutostart": "Carpeta de inicio automático (usuario actual)",
     "systemAutostart": "Carpeta de inicio automático (todos los usuarios)"
   },
-  "menu": {
-    "copyCommand": "Copiar comando"
-  },
   "delete": {
     "title": "¿Eliminar la aplicación de inicio {name}?",
     "registry": "Se quitará «{entry}» de {location}. Esta acción no se puede deshacer; el programa se conserva.",
@@ -39,7 +36,8 @@
   "search": "Buscar nombre, editor o comando",
   "column": {
     "publisher": "Editor",
-    "location": "Ubicación"
+    "location": "Ubicación",
+    "trigger": "Desencadenador"
   },
   "missing": {
     "label": "Falta el archivo",
@@ -71,5 +69,13 @@
     "folder": "Carpeta de inicio",
     "package": "Paquete de aplicación",
     "task": "Tarea programada"
+  },
+  "trigger": {
+    "boot": "Arranque",
+    "logon": "Inicio de sesión",
+    "time": "Programado",
+    "daily": "Diario",
+    "weekly": "Semanal",
+    "monthly": "Mensual"
   }
 }

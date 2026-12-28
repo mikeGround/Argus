@@ -3,6 +3,7 @@
 //! GPUs and batteries.
 
 mod battery;
+mod board;
 #[cfg(windows)]
 mod clock;
 mod cpu;
@@ -15,8 +16,6 @@ mod kernel_sensors;
 pub(crate) mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::{DmiTableFn, set_dmi_table_fn};
-#[cfg(target_os = "macos")]
-pub(crate) mod macos;
 mod memory;
 mod net;
 mod npu;
@@ -27,27 +26,28 @@ mod query;
 #[cfg(windows)]
 pub(crate) mod registry;
 mod sensors;
-#[cfg(target_os = "macos")]
-#[doc(hidden)]
-pub mod smc_macos;
 #[cfg(windows)]
 mod smooth_motion;
 #[cfg(windows)]
 pub mod startup_probe;
+mod support;
 mod vendor_gpu;
 
 #[cfg(windows)]
 use std::collections::HashSet;
 use std::sync::Arc;
 
-#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+#[cfg(any(windows, target_os = "linux"))]
 use crate::gpu_process::GpuAdapters;
 use serde::{Deserialize, Serialize};
 
 pub use battery::{BatteryInfo, BatteryStats};
-#[cfg(any(windows, target_os = "macos"))]
+pub use board::BoardIdentity;
+#[cfg(windows)]
+pub use board::board_identity;
+#[cfg(windows)]
 pub use cpu::cpu_info;
-pub use cpu::{CpuInfo, CpuThread};
+pub use cpu::{CpuInfo, CpuThread, L3Cache};
 pub use disk::{DiskInfo, DiskStats};
 pub use gpu::{DirectXInfo, GpuInfo, GpuStats, GpuUtilSource};
 pub use gpu_details::{GpuDetails, GpuPolicy, GpuSlowdown};
@@ -61,11 +61,13 @@ pub use memory::memory_info;
 pub use memory::{MemoryInfo, MemorySensors, MemorySlot, MemoryTemperature, MemoryTiming};
 pub use net::{NicInfo, NicStats};
 pub use npu::NpuStats;
-#[cfg(windows)]
-pub use sensors::set_energy_meter_paused;
 pub use sensors::{CpuIdle, CpuPower, MeterPowerOrigin};
 #[cfg(windows)]
 pub use smooth_motion::smooth_motion_enabled;
+pub use support::{
+    SmuSampleState, SmuTableFrame, SmuTableSample, SupportGap, SupportLog, UnsupportedCpu,
+    UnsupportedSmuTable, disk_gap, support_gaps,
+};
 pub use vendor_gpu::GpuPowerSource;
 
 /// The adapters the performance page lists and those it leaves out, as
@@ -74,8 +76,11 @@ pub use vendor_gpu::GpuPowerSource;
 #[cfg(windows)]
 pub fn gpu_adapters() -> GpuAdapters {
     let npus = npu::NpuTracker::new();
-    gpu::GpuTracker::new_with_vendor(false, gpu::DirectXTiming::OnEnumeration, &npus.luids())
-        .adapters()
+    let mut adapters =
+        gpu::GpuTracker::new_with_vendor(false, gpu::DirectXTiming::OnEnumeration, &npus.luids())
+            .adapters();
+    adapters.npus = npus.luids();
+    adapters
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -216,10 +221,12 @@ impl HardwareTracker {
         self.gpus.node_engine(luid, node)
     }
     pub(crate) fn gpu_adapters(&self) -> GpuAdapters {
-        self.gpus.adapters()
+        let mut adapters = self.gpus.adapters();
+        adapters.npus = self.npus.luids();
+        adapters
     }
     pub(crate) fn gpu_needs_refresh(&self) -> bool {
-        self.gpus.needs_refresh()
+        self.gpus.needs_refresh() || self.npus.changed
     }
     /// Enumerates the GPUs again; see `GpuTracker::refresh`.
     pub(crate) fn refresh_gpus(&mut self, unknown: &HashSet<u64>) {
@@ -261,8 +268,24 @@ impl HardwareTracker {
     }
 
     pub(crate) fn sample(&mut self, busy_gpus: BusyGpuSet<'_>) -> Hardware {
-        use crate::diagnostics::startup_phase;
+        use crate::standby;
         use windows::Win32::System::Threading::{ALL_PROCESSOR_GROUPS, GetActiveProcessorCount};
+        // A previous device may have blocked across the display turning off.
+        fn device<T: Default>(
+            phase: &'static str,
+            startup: &'static str,
+            read: impl FnOnce() -> T,
+        ) -> T {
+            standby::read(|| {
+                crate::diagnostics::sample_phase(phase, || {
+                    crate::diagnostics::startup_phase(startup, read)
+                })
+            })
+            .unwrap_or_default()
+        }
+        if standby::active().is_none() {
+            return Hardware::default();
+        }
         if unsafe { GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) } != self.cpu.logical {
             self.cpu = Arc::new(cpu::cpu_info());
             self.sensors = sensors::Sensors::new(self.cpu.clone());
@@ -278,20 +301,12 @@ impl HardwareTracker {
             cpu_sensors: None,
             memory: self.memory.clone(),
             memory_sensors: None,
-            disks: crate::diagnostics::sample_phase("disks", || {
-                startup_phase("hardware.disk-sample", || self.disks.sample())
-            }),
-            nics: crate::diagnostics::sample_phase("network", || {
-                startup_phase("hardware.network-sample", || self.nics.sample())
-            }),
-            gpus: crate::diagnostics::sample_phase("gpu", || {
-                startup_phase("hardware.gpu-sample", || self.gpus.sample(busy_gpus))
-            }),
-            npus: crate::diagnostics::sample_phase("npu", || {
-                startup_phase("hardware.npu-sample", || self.npus.sample())
-            }),
-            batteries: crate::diagnostics::sample_phase("battery", || {
-                startup_phase("hardware.battery-sample", || self.batteries.sample())
+            disks: device("disks", "hardware.disk-sample", || self.disks.sample()),
+            nics: device("network", "hardware.network-sample", || self.nics.sample()),
+            gpus: device("gpu", "hardware.gpu-sample", || self.gpus.sample(busy_gpus)),
+            npus: device("npu", "hardware.npu-sample", || self.npus.sample()),
+            batteries: device("battery", "hardware.battery-sample", || {
+                self.batteries.sample()
             }),
         }
     }
@@ -304,84 +319,9 @@ impl Default for HardwareTracker {
     }
 }
 
-/// macOS counterpart of the Windows tracker above: same `Hardware` model,
-/// filled only with what user-space APIs and built-in tools report.
-/// CPU package temperature, fans, and CPU/GPU power come from SMC and
-/// IOReport (`sensors::Sensors`, including CLPC package power and DVFS
-/// residency clocks); disk/NIC throughput comes from IOKit statistics
-/// and sysctl counters.
-#[cfg(target_os = "macos")]
-#[doc(hidden)]
-pub struct HardwareTracker {
-    cpu: Arc<CpuInfo>,
-    sensors: sensors::Sensors,
-    memory: Arc<MemoryInfo>,
-    disks: disk::DiskTracker,
-    nics: net::NicTracker,
-    gpus: gpu::GpuTracker,
-    batteries: battery::BatteryTracker,
-}
 
-#[cfg(target_os = "macos")]
-impl HardwareTracker {
-    pub fn new() -> Self {
-        Self {
-            cpu: Arc::new(cpu::cpu_info()),
-            sensors: sensors::Sensors::new(),
-            memory: Arc::new(memory::memory_info()),
-            disks: disk::DiskTracker::new(),
-            nics: net::NicTracker::new(),
-            gpus: gpu::GpuTracker::new(),
-            batteries: battery::BatteryTracker::new(),
-        }
-    }
 
-    pub fn sample(&mut self) -> Hardware {
-        let (cpu_sensors, power) = self.sensors.sample();
-        let mut hardware = Hardware {
-            cpu: self.cpu.clone(),
-            power,
-            cpu_sensors,
-            memory: self.memory.clone(),
-            disks: self.disks.sample(),
-            nics: self.nics.sample(),
-            gpus: self.gpus.sample(),
-            batteries: self.batteries.sample(),
-            ..Default::default()
-        };
-        hardware.supplement_cpu_clocks();
-        hardware
-    }
-}
 
-#[cfg(target_os = "macos")]
-impl Default for HardwareTracker {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-/// The macOS hardware source the collector can adopt in place of its stub:
-/// sampling delegates here, GPU refresh re-runs the profiler enumeration,
-/// and no adapter LUIDs exist to report (GPU data is name/memory only).
-#[cfg(target_os = "macos")]
-impl crate::collector::HardwareSource for HardwareTracker {
-    fn sample(&mut self, _busy_gpus: &[u64]) -> Hardware {
-        HardwareTracker::sample(self)
-    }
-
-    fn gpu_node_engine(&self, _luid: u64, _node: u32) -> Option<usize> {
-        None
-    }
-
-    fn refresh_gpus(&mut self, _unknown: &std::collections::HashSet<u64>) {
-        self.gpus.refresh();
-    }
-
-    fn gpu_adapters(&self) -> GpuAdapters {
-        GpuAdapters::default()
-    }
-}
 
 /// Linux counterpart of the macOS tracker above: same `Hardware`
 /// model, filled only with what `/proc` and `/sys` report (see

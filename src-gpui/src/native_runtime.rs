@@ -51,24 +51,6 @@ impl Paths {
     fn directory(&self, base: &str) -> Result<PathBuf> {
         self.directory_in(base, |name| std::env::var_os(name))
     }
-    /// macOS keeps configuration and local data in
-    /// `~/Library/Application Support/<identifier>` and logs in
-    /// `~/Library/Logs/<identifier>`.
-    #[cfg(target_os = "macos")]
-    fn directory(&self, base: &str) -> Result<PathBuf> {
-        self.directory_in(base, |name| {
-            if name == TEST_DATA_ROOT {
-                return std::env::var_os(TEST_DATA_ROOT);
-            }
-            let home = std::env::var_os("HOME").filter(|home| !home.is_empty())?;
-            let library = match name {
-                "Application Support" => PathBuf::from(home).join("Library/Application Support"),
-                "Logs" => PathBuf::from(home).join("Library/Logs"),
-                _ => return None,
-            };
-            Some(library.into_os_string())
-        })
-    }
     /// Linux follows XDG: configuration in `$XDG_CONFIG_HOME` (fallback
     /// `~/.config`), local data in `$XDG_DATA_HOME` (fallback
     /// `~/.local/share`). The `base` keys are `"config"` and
@@ -116,10 +98,6 @@ impl Paths {
     pub fn app_config_dir(&self) -> Result<PathBuf> {
         self.directory("APPDATA")
     }
-    #[cfg(target_os = "macos")]
-    pub fn app_config_dir(&self) -> Result<PathBuf> {
-        self.directory("Application Support")
-    }
     #[cfg(target_os = "linux")]
     pub fn app_config_dir(&self) -> Result<PathBuf> {
         self.directory("config")
@@ -128,10 +106,6 @@ impl Paths {
     pub fn app_local_data_dir(&self) -> Result<PathBuf> {
         self.directory("LOCALAPPDATA")
     }
-    #[cfg(target_os = "macos")]
-    pub fn app_local_data_dir(&self) -> Result<PathBuf> {
-        self.directory("Application Support")
-    }
     #[cfg(target_os = "linux")]
     pub fn app_local_data_dir(&self) -> Result<PathBuf> {
         self.directory("local data")
@@ -139,10 +113,6 @@ impl Paths {
     #[cfg(windows)]
     pub fn app_log_dir(&self) -> Result<PathBuf> {
         Ok(self.app_local_data_dir()?.join("logs"))
-    }
-    #[cfg(target_os = "macos")]
-    pub fn app_log_dir(&self) -> Result<PathBuf> {
-        self.directory("Logs")
     }
     #[cfg(target_os = "linux")]
     pub fn app_log_dir(&self) -> Result<PathBuf> {
@@ -167,11 +137,42 @@ pub struct RestoredInfo {
     pub away_ms: u64,
     pub background_interval_ms: Option<u64>,
     pub first_show: Option<bool>,
+    /// The window came back for a page the user asked for
+    /// (`shell::show_main_at_page`), not for the one it opens on.
+    pub page_asked: bool,
+}
+
+/// The edge that stays where it is, as a position on screen, while the one
+/// across is dragged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fixed {
+    Left(i32),
+    Right(i32),
+}
+
+impl Fixed {
+    /// Where the left edge of a window `width` wide is.
+    pub fn left(self, width: i32) -> i32 {
+        match self {
+            Self::Left(left) => left,
+            Self::Right(right) => right - width,
+        }
+    }
+}
+
+/// An edge of the desktop monitor dragged to where its content would be
+/// `width` physical pixels wide; `done` once the button went up.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Stretch {
+    pub fixed: Fixed,
+    pub width: i32,
+    pub done: bool,
 }
 
 #[derive(Clone, Debug)]
 pub enum DesktopMonitorEvent {
     Moved([i32; 2]),
+    Stretch(Stretch),
     Menu(DeskMenuAction),
     /// The pointer rests on a group of readings (`shell::desk_hovered`), or
     /// moved on to another after resting: the card of its device opens
@@ -200,6 +201,10 @@ pub enum HostEvent {
     Restored(RestoredInfo),
     HotkeyChanged,
     ShowUpdate,
+    /// The main window was closed while that exits Argus and takes these
+    /// monitors with it (`Settings::closing_takes`): the interface asks
+    /// first.
+    CloseQuits(crate::settings::ShownMonitors),
     TrayPanel(crate::tray_anchor::Anchor),
     TrayCard {
         open: bool,
@@ -254,6 +259,7 @@ impl HostEvent {
             Self::Restored(_) => "argus-restored",
             Self::HotkeyChanged => "argus-hotkey-changed",
             Self::ShowUpdate => "argus-show-update",
+            Self::CloseQuits(_) => "argus-close-quits",
             Self::TrayPanel(_) => "argus-tray-panel",
             Self::TrayCard { .. } => "argus-tray-card",
             Self::TrayDismiss => "argus-tray-dismiss",
@@ -280,6 +286,7 @@ impl HostEvent {
             (Self::UpdateStatus(_), Self::UpdateStatus(_))
                 | (Self::ThemeChanged { .. }, Self::ThemeChanged { .. })
                 | (Self::LanguageChanged, Self::LanguageChanged)
+                | (Self::CloseQuits(_), Self::CloseQuits(_))
                 | (Self::TaskbarCut, Self::TaskbarCut)
                 | (Self::TaskbarReach, Self::TaskbarReach)
                 | (Self::TaskbarAdjust, Self::TaskbarAdjust)
@@ -355,6 +362,8 @@ impl HostServices {
             elevated: false,
             task_manager_start: false,
             meta: argus_core::meta::MetaStore::inactive(),
+            signatures: argus_core::SignatureStore::inactive(),
+            signature_checks: false,
             services: argus_core::services::ServiceCatalog::default(),
             rules: Arc::new(argus_service::RuleRunner::inactive()),
         };
@@ -614,12 +623,6 @@ mod tests {
             "APPDATA",
             r"C:\Users\a\AppData\Roaming",
             r"D:\work\target\test-profiles",
-        );
-        #[cfg(target_os = "macos")]
-        let (base, app_data, root_dir) = (
-            "Application Support",
-            "/Users/a/Library/Application Support",
-            "/work/target/test-profiles",
         );
         #[cfg(target_os = "linux")]
         let (base, app_data, root_dir) = (

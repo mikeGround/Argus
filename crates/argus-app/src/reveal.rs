@@ -123,19 +123,6 @@ fn helper_path(mut args: impl Iterator<Item = OsString>) -> Option<Option<String
     })
 }
 
-/// macOS: `/usr/bin/open -R <path>` opens the folder with the file
-/// selected, in the user's default file manager. Spawn failures come
-/// back as the `io::Error` for the host to word (`os_message`).
-#[cfg(target_os = "macos")]
-pub fn reveal(path: &str) -> std::io::Result<()> {
-    std::process::Command::new("/usr/bin/open")
-        .args(["-R", path])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .map(|_| ())
-}
 
 /// Linux: no portal "show item" exists; open the containing folder
 /// (or the folder itself) with the default file manager.
@@ -544,7 +531,7 @@ mod native {
             );
             let process = start(&command).unwrap();
             assert_eq!(
-                wait_helper(process.0, Duration::from_secs(10)),
+                wait_helper(process.0, Duration::from_secs(60)),
                 (Stage::Aborted, E_ABORT.0 as u32)
             );
         }

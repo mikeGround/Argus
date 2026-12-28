@@ -519,42 +519,13 @@ use ops::{describe, ioctl, query_u32, status};
 // `critical` stays false: pmset reports no critical flag and a percent
 // threshold would be an invented policy, not a reading.
 
-#[cfg(target_os = "macos")]
-const MACOS_BATTERY_REFRESH: std::time::Duration = std::time::Duration::from_secs(15);
 
-#[cfg(target_os = "macos")]
-pub(crate) struct BatteryTracker {
-    cached: Vec<BatteryStats>,
-    refreshed_at: Option<std::time::Instant>,
-}
 
-#[cfg(target_os = "macos")]
-impl BatteryTracker {
-    pub fn new() -> Self {
-        Self {
-            cached: Vec::new(),
-            refreshed_at: None,
-        }
-    }
-
-    pub fn sample(&mut self) -> Vec<BatteryStats> {
-        if self
-            .refreshed_at
-            .is_none_or(|at| at.elapsed() >= MACOS_BATTERY_REFRESH)
-        {
-            self.cached = super::macos::run_tool_text("/usr/bin/pmset", &["-g", "batt"])
-                .map(|text| parse_pmset_batt(&text))
-                .unwrap_or_default();
-            self.refreshed_at = Some(std::time::Instant::now());
-        }
-        self.cached.clone()
-    }
-}
 
 /// Parses `pmset -g batt` output, for example:
 /// `Now drawing from 'Battery Power'`
 /// ` -InternalBattery-0 (id=1234567)	42%; discharging; 3:21 remaining present: true`
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn parse_pmset_batt(text: &str) -> Vec<BatteryStats> {
     let plugged_header = text.contains("'AC Power'");
     let mut out = Vec::new();
@@ -627,7 +598,7 @@ fn parse_pmset_batt(text: &str) -> Vec<BatteryStats> {
 }
 
 /// `-InternalBattery-0 (id=1234567)` -> (name `InternalBattery-0`, id `1234567`).
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn pmset_battery_identity(line: &str) -> (String, String) {
     let name = line
         .split_whitespace()

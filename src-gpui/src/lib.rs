@@ -24,6 +24,7 @@ mod hotkey;
 mod installer;
 #[cfg(windows)]
 mod instance;
+mod language_plugins;
 #[cfg(windows)]
 mod leftovers;
 mod logging;
@@ -32,7 +33,7 @@ mod memory_pressure;
 #[cfg(windows)]
 mod memory_report;
 #[cfg(not(windows))]
-#[path = "memory_report_stub.rs"]
+#[path = "memory_report_linux.rs"]
 mod memory_report;
 pub use memory_report::allocator::CountingAllocator;
 mod native_runtime;
@@ -42,7 +43,7 @@ mod platform;
 #[cfg(windows)]
 mod portable_cleanup;
 #[cfg(not(windows))]
-#[path = "portable_cleanup_stub.rs"]
+#[path = "portable_cleanup_linux.rs"]
 mod portable_cleanup;
 mod regional;
 mod restart;
@@ -53,7 +54,7 @@ mod shell;
 #[cfg(windows)]
 mod startup_timeline;
 #[cfg(not(windows))]
-#[path = "startup_timeline_stub.rs"]
+#[path = "startup_timeline_linux.rs"]
 mod startup_timeline;
 #[cfg(windows)]
 mod subclass;
@@ -86,63 +87,53 @@ mod window_state;
 // module provides it; the `*_macos` modules gate their macOS-only
 // internals to `target_os = "macos"`.
 #[cfg(not(windows))]
-mod admin_macos;
+mod admin_linux;
 #[cfg(not(windows))]
-pub(crate) use admin_macos as admin;
+pub(crate) use admin_linux as admin;
 #[cfg(not(windows))]
-mod automation_macos;
+mod automation_linux;
 #[cfg(not(windows))]
-pub(crate) use automation_macos as automation;
-#[cfg(target_os = "macos")]
-mod autostart_macos;
-#[cfg(target_os = "macos")]
-pub(crate) use autostart_macos as autostart;
+pub(crate) use automation_linux as automation;
 #[cfg(target_os = "linux")]
 mod autostart_linux;
 #[cfg(target_os = "linux")]
 pub(crate) use autostart_linux as autostart;
 #[cfg(not(windows))]
-mod diagnostics_macos;
+mod diagnostics_linux;
 #[cfg(not(windows))]
-pub(crate) use diagnostics_macos as diagnostics;
+pub(crate) use diagnostics_linux as diagnostics;
 #[cfg(not(windows))]
-mod errors_macos;
+mod errors_linux;
 #[cfg(not(windows))]
-pub(crate) use errors_macos as errors;
-#[cfg(target_os = "macos")]
-mod helper_macos;
+pub(crate) use errors_linux as errors;
 #[cfg(target_os = "linux")]
 mod helper_linux;
 #[cfg(not(windows))]
-mod instance_macos;
+mod instance_linux;
 #[cfg(not(windows))]
-pub(crate) use instance_macos as instance;
+pub(crate) use instance_linux as instance;
 #[cfg(not(windows))]
-mod memory_pressure_macos;
+mod memory_pressure_linux;
 #[cfg(not(windows))]
-pub(crate) use memory_pressure_macos as memory_pressure;
+pub(crate) use memory_pressure_linux as memory_pressure;
 #[cfg(not(windows))]
 mod service;
 #[cfg(not(windows))]
-mod shell_macos;
+mod shell_linux;
 #[cfg(not(windows))]
-pub(crate) use shell_macos as shell;
+pub(crate) use shell_linux as shell;
 #[cfg(not(windows))]
-mod system_fonts_macos;
+mod system_fonts_linux;
 #[cfg(not(windows))]
-pub(crate) use system_fonts_macos as system_fonts;
+pub(crate) use system_fonts_linux as system_fonts;
 #[cfg(not(windows))]
-mod updater_macos;
+mod updater_linux;
 #[cfg(not(windows))]
-pub(crate) use updater_macos as updater;
+pub(crate) use updater_linux as updater;
 #[cfg(not(windows))]
-mod window_motion_macos;
+mod window_motion_linux;
 #[cfg(not(windows))]
-pub(crate) use window_motion_macos as window_motion;
-#[cfg(target_os = "macos")]
-mod window_state_macos;
-#[cfg(target_os = "macos")]
-pub(crate) use window_state_macos as window_state;
+pub(crate) use window_motion_linux as window_motion;
 #[cfg(target_os = "linux")]
 mod window_state_linux;
 #[cfg(target_os = "linux")]
@@ -152,7 +143,7 @@ include!(concat!(env!("OUT_DIR"), "/taskmgr-assets.rs"));
 
 #[cfg(windows)]
 use argus_core::Collector;
-use argus_core::{MetaStore, Snapshot, services::ServiceCatalog};
+use argus_core::{MetaStore, SignatureStore, Snapshot, services::ServiceCatalog};
 #[cfg(windows)]
 use argus_service::RuleRunner;
 #[cfg(not(windows))]
@@ -171,6 +162,17 @@ use std::{
 
 static NETWORK_OWNED: AtomicBool = AtomicBool::new(false);
 static NETWORK_SESSION: OnceLock<String> = OnceLock::new();
+/// The name of the network ETW session. Such names are the machine's, while
+/// Argus runs once in each logon session: without the session in the name, two
+/// elevated instances would each take the other's for one left behind by a
+/// crash (`net_process`) and stop it.
+#[cfg(windows)]
+fn network_session_name(product: &str, identifier: &str, logon_session: Option<u32>) -> String {
+    match logon_session {
+        Some(session) => format!("{product} Network ({identifier}; session {session})"),
+        None => format!("{product} Network ({identifier})"),
+    }
+}
 #[cfg(windows)]
 pub(crate) fn stop_network_session() {
     if NETWORK_OWNED.swap(false, Ordering::AcqRel)
@@ -197,6 +199,10 @@ pub struct AppState {
     elevated: bool,
     task_manager_start: bool,
     meta: Arc<MetaStore>,
+    signatures: Arc<SignatureStore>,
+    /// Whether signatures may be checked in the background: not in a test
+    /// instance, which would read the desktop's programs beside every check.
+    signature_checks: bool,
     services: ServiceCatalog,
     rules: Arc<RuleRunner>,
 }
@@ -310,10 +316,10 @@ pub fn run() -> anyhow::Result<()> {
     if let Some(code) = automation::run_mode(&options.identifier) {
         std::process::exit(code);
     }
-    let _ = NETWORK_SESSION.set(format!(
-        "{} Network ({})",
+    let _ = NETWORK_SESSION.set(network_session_name(
         argus_app::config::product_name(),
-        options.identifier
+        &options.identifier,
+        platform::logon_session(),
     ));
     if let Some(code) = argus_service::admin::run_mode(&options.identifier) {
         std::process::exit(code);
@@ -368,6 +374,8 @@ pub fn run() -> anyhow::Result<()> {
     )?;
     let _startup = startup_timeline::start(started, entry);
     let local_data = paths.app_local_data_dir()?;
+    let language_plugin =
+        language_plugins::begin(&local_data, initial_settings.language_plugin.as_deref());
     #[cfg(windows)]
     graphics_startup::presentation::register(&local_data);
     // Read before the log opened, the failure was not logged then.
@@ -404,6 +412,14 @@ pub fn run() -> anyhow::Result<()> {
         argus_core::privilege::enable_debug_privilege();
     }
     let meta = argus_core::diagnostics::startup_phase("host.metadata", MetaStore::new);
+    // A fixture's programs are made up: there is nothing to check.
+    let signatures = if options.fixture.is_some() {
+        SignatureStore::inactive()
+    } else {
+        SignatureStore::new(Some(local_data.join("signatures.json")))
+    };
+    let signature_checks =
+        !options.test || std::env::var_os("ARGUS_TEST_SIGNATURES").is_some_and(|v| v == "1");
     let rules = Arc::new(RuleRunner::spawn(elevated));
     let sampler = if options.fixture.is_some() {
         log::info!(target: "argus_startup", "phase=host.sampler; fixture=true; native_collection=false");
@@ -412,6 +428,7 @@ pub fn run() -> anyhow::Result<()> {
         Sampler::spawn(
             {
                 let meta = meta.clone();
+                let signatures = signatures.clone();
                 let test = options.test;
                 move || {
                     let mut collector =
@@ -422,6 +439,7 @@ pub fn run() -> anyhow::Result<()> {
                                 Collector::new(meta)
                             }
                         });
+                    collector.set_signatures(signatures);
                     startup_timeline::mark(Step::CollectorBuilt);
                     if !test {
                         collector.defer_process_network(
@@ -446,6 +464,8 @@ pub fn run() -> anyhow::Result<()> {
         elevated,
         task_manager_start,
         meta,
+        signatures,
+        signature_checks,
         services: ServiceCatalog::default(),
         rules,
     };
@@ -523,9 +543,7 @@ pub fn run() -> anyhow::Result<()> {
             startup_timeline::mark(Step::FirstSnapshotSent);
             diagnostics::log_hardware_once(&snapshot);
             if !test || shell::test_tray_delay().is_some() {
-                let mem = snapshot.system.mem_used as f64 / snapshot.system.mem_total.max(1) as f64
-                    * 100.;
-                shell::set_tray_reading(f64::from(snapshot.system.cpu), mem);
+                shell::set_tray_reading(&snapshot);
             }
             *host.latest().0.write().unwrap() = Some(Arc::new(snapshot));
             let begun = argus_core::history::write_failures_begun();
@@ -596,7 +614,7 @@ pub fn run() -> anyhow::Result<()> {
     }
     ui_stall::install();
     let output = argus_core::diagnostics::startup_phase("graphics.event-loop", || {
-        frontend::run(host.clone(), options)
+        frontend::run(host.clone(), options, language_plugin)
     });
     shutdown_all(&host);
     stop_network_session();
@@ -675,11 +693,9 @@ pub fn run() -> anyhow::Result<()> {
     // it. Fire-and-forget (own thread, three-second cap): a failed or
     // hung registration never blocks the start, it only leaves the
     // enrichment/setpriority hooks unset and `elevated` below false.
-    #[cfg(target_os = "macos")]
-    let helper_elevated = helper_macos::startup();
     #[cfg(target_os = "linux")]
     let helper_elevated = helper_linux::startup();
-    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    #[cfg(not(target_os = "linux"))]
     let helper_elevated = false;
     platform::register_view_providers();
     if let Err(session) = platform::require_interactive_desktop() {
@@ -828,9 +844,30 @@ pub(crate) fn exit_now(host: &Host) -> ! {
 pub fn shutdown_all(host: &native_runtime::HostServices) {
     memory_report::finish();
     graphics_startup::finish();
+    language_plugins::finish();
     automation::shutdown();
     flush_settings(host);
     host.app().sampler.shutdown();
     shell::shutdown(host);
     instance::shutdown(host);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::network_session_name;
+
+    /// Two users signed in at once may both run Argus as administrator; each
+    /// start stops the ETW session it finds under its own name.
+    #[test]
+    fn each_logon_session_has_a_network_session_name_of_its_own() {
+        let name = |session| network_session_name("Argus", "dev.argus.taskmanager", session);
+        assert_ne!(name(Some(1)), name(Some(2)));
+        assert_ne!(name(Some(1)), name(Some(11)));
+        assert_ne!(name(Some(1)), name(None));
+        assert_eq!(name(Some(2)), name(Some(2)), "a restart finds its leftover");
+        assert_ne!(
+            name(Some(1)),
+            network_session_name("Argus", "dev.argus.taskmanager.test.x", Some(1))
+        );
+    }
 }

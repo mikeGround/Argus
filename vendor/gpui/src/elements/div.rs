@@ -414,7 +414,9 @@ impl Interactivity {
     pub fn on_pinch(&mut self, listener: impl Fn(&PinchEvent, &mut Window, &mut App) + 'static) {
         self.pinch_listeners
             .push(Box::new(move |event, phase, hitbox, window, cx| {
-                if phase == DispatchPhase::Bubble && hitbox.is_hovered(window) {
+                // Argus patch: a pinch goes where a scroll at its point would,
+                // also after a key press and under a bar that lets scrolls by.
+                if phase == DispatchPhase::Bubble && hitbox.should_handle_scroll(window) {
                     (listener)(event, window, cx);
                 }
             }));
@@ -3646,7 +3648,7 @@ impl Interactivity {
                     // and a page is the part of the scroller in view.
                     let notch = !event.delta.precise() && event.touch_phase == TouchPhase::Moved;
                     let mut delta = if notch {
-                        event.delta.pixel_delta_in(
+                        event.pixel_delta_in(
                             px(smooth_scroll::PIXELS_PER_LINE),
                             hitbox.bounds.intersect(&hitbox.content_mask.bounds).size,
                             window.scale_factor(),
@@ -6278,11 +6280,12 @@ mod tests {
     }
 }
 
-/// Argus patch: wheel scrolling animates the way Chromium (WebView2) animates
-/// it, as the original Argus did. A notch moves the target by
-/// [`smooth_scroll::PIXELS_PER_LINE`] per line; the offset follows cc's
-/// `ScrollOffsetAnimationCurve` (ease-in-out, with a duration that shrinks as
-/// the distance grows: 200 ms up to 120 px, 100 ms from 480 px). A notch during
-/// a glide extends its target and keeps the current velocity. Precise
-/// (touchpad) deltas and programmatic scrolls apply directly and end a glide.
+/// Argus patch: wheel scrolling animates. A notch moves the target by
+/// [`smooth_scroll::PIXELS_PER_LINE`] per line, as Chromium (WebView2) does;
+/// the offset follows it on a curve ([`smooth_scroll::WheelCurve`]): by
+/// default a third-order critically damped curve, as Apple's interfaces
+/// animate (a notch of 100 px settles in about 170 ms), or straight to the
+/// target in the next frame for reduced motion. A notch during a glide
+/// extends its target and keeps the current motion. Precise (touchpad)
+/// deltas and programmatic scrolls apply directly and end a glide.
 pub mod smooth_scroll;

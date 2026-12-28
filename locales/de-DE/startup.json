@@ -13,9 +13,6 @@
     "userAutostart": "Autostart-Ordner (aktueller Benutzer)",
     "systemAutostart": "Autostart-Ordner (alle Benutzer)"
   },
-  "menu": {
-    "copyCommand": "Befehl kopieren"
-  },
   "delete": {
     "title": "Autostart-App {name} löschen?",
     "registry": "„{entry}“ wird aus {location} entfernt. Dies kann nicht rückgängig gemacht werden; das Programm selbst bleibt erhalten.",
@@ -39,7 +36,8 @@
   "search": "Nach Name, Herausgeber oder Befehl suchen",
   "column": {
     "publisher": "Herausgeber",
-    "location": "Speicherort"
+    "location": "Speicherort",
+    "trigger": "Auslöser"
   },
   "missing": {
     "label": "Datei fehlt",
@@ -71,5 +69,13 @@
     "folder": "Startordner",
     "package": "App-Paket",
     "task": "Geplante Aufgabe"
+  },
+  "trigger": {
+    "boot": "Start",
+    "logon": "Anmeldung",
+    "time": "Zeitgesteuert",
+    "daily": "Täglich",
+    "weekly": "Wöchentlich",
+    "monthly": "Monatlich"
   }
 }

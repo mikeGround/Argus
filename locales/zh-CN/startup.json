@@ -13,9 +13,6 @@
     "userAutostart": "自启动文件夹（当前用户）",
     "systemAutostart": "自启动文件夹（所有用户）"
   },
-  "menu": {
-    "copyCommand": "复制命令"
-  },
   "delete": {
     "title": "删除启动项 {name}？",
     "registry": "将从{location}中删除“{entry}”，此操作无法撤销；程序本身保留。",
@@ -39,7 +36,8 @@
   "search": "搜索名称、发布者或命令",
   "column": {
     "publisher": "发布者",
-    "location": "位置"
+    "location": "位置",
+    "trigger": "触发器"
   },
   "missing": {
     "label": "文件不存在",
@@ -71,5 +69,13 @@
     "folder": "启动文件夹",
     "package": "应用包",
     "task": "计划任务"
+  },
+  "trigger": {
+    "boot": "开机",
+    "logon": "登录",
+    "time": "定时",
+    "daily": "每天",
+    "weekly": "每周",
+    "monthly": "每月"
   }
 }

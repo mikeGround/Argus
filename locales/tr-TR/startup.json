@@ -13,9 +13,6 @@
     "userAutostart": "Otomatik başlatma klasörü (geçerli kullanıcı)",
     "systemAutostart": "Otomatik başlatma klasörü (tüm kullanıcılar)"
   },
-  "menu": {
-    "copyCommand": "Komutu kopyala"
-  },
   "delete": {
     "title": "{name} başlangıç uygulaması silinsin mi?",
     "registry": "“{entry}”, {location} konumundan kaldırılacak. Bu işlem geri alınamaz; programın kendisi korunur.",
@@ -39,7 +36,8 @@
   "search": "Ad, yayımcı veya komut ara",
   "column": {
     "publisher": "Yayımcı",
-    "location": "Konum"
+    "location": "Konum",
+    "trigger": "Tetikleyici"
   },
   "missing": {
     "label": "Dosya eksik",
@@ -71,5 +69,13 @@
     "folder": "Başlangıç klasörü",
     "package": "Uygulama paketi",
     "task": "Zamanlanmış görev"
+  },
+  "trigger": {
+    "boot": "Önyükleme",
+    "logon": "Oturum açma",
+    "time": "Zamanlanmış",
+    "daily": "Günlük",
+    "weekly": "Haftalık",
+    "monthly": "Aylık"
   }
 }

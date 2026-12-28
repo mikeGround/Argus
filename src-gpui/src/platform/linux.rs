@@ -40,7 +40,7 @@ static X_WINDOW: AtomicU64 = AtomicU64::new(0);
 static TOPMOST: AtomicBool = AtomicBool::new(false);
 
 /// The X11 window id kept at attach time; 0 when there is none.
-#[path = "file_picker_unix.rs"]
+#[path = "file_picker_linux.rs"]
 pub(crate) mod file_picker;
 
 pub(crate) fn x_window_id() -> u64 {

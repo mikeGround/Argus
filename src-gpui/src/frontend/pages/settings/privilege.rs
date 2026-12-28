@@ -128,15 +128,7 @@ pub(in crate::frontend) struct AdministratorView {
     pub requires_approval: bool,
 }
 
-/// Whether the macOS helper sits at `RequiresApproval` right now. The
-/// host `Status` carries no SMAppService state, so the card reads it
-/// directly; off macOS there is no helper and never a pending approval.
-#[cfg(target_os = "macos")]
-fn helper_requires_approval() -> bool {
-    crate::helper_macos::sm_status() == crate::helper_macos::STATUS_REQUIRES_APPROVAL
-}
 
-#[cfg(not(target_os = "macos"))]
 fn helper_requires_approval() -> bool {
     false
 }
@@ -243,6 +235,18 @@ impl Desktop {
                 label("settings.privilege.incompatible"),
                 Some(crate::help::Help::ServiceUpdate),
             )),
+            #[cfg(debug_assertions)]
+            Some(status)
+                if matches!(
+                    status.error,
+                    Some(argus_service::ServiceIssue::ClientMismatch)
+                ) =>
+            {
+                Some(CardError::new(
+                    label("settings.privilege.devClientMismatch"),
+                    Some(crate::help::Help::ServiceUpdate),
+                ))
+            }
             Some(status) => status.error.as_ref().map(|issue| {
                 CardError::new(
                     crate::errors::format_service_issue(issue),
@@ -370,7 +374,7 @@ impl Desktop {
                         controls.push(action(
                             self,
                             "update",
-                            "settings.privilege.update",
+                            service_update_key(status, app, cfg!(debug_assertions)),
                             ManageServiceAction::Update,
                             cx,
                         ));
@@ -622,6 +626,9 @@ impl Desktop {
             view.runtime_error
                 .map(|(key, help)| CardError::new(label(key), Some(help)))
         });
+        // Open while the driver is prepared too: the page is where to turn
+        // when preparing it takes long or fails, and opening it waits on
+        // nothing being prepared.
         let driver = self
             .btn(
                 "sensor-driver",
@@ -629,7 +636,6 @@ impl Desktop {
                 Some("ExternalIcon"),
                 Tone::Plain,
             )
-            .inert(busy)
             .on_click(cx.listener(|this, _, window, cx| {
                 this.request(
                     crate::app_command::AppCommand::OpenSensorDriverPage,
@@ -658,7 +664,9 @@ impl Desktop {
                     None,
                     Tone::Plain,
                 )
-                .inert(busy)
+                // Preparing can take minutes: dimmed, it does not look
+                // as if it could be clicked meanwhile.
+                .inert_dimmed(busy)
                 .on_click(cx.listener(|this, _, window, cx| this.set_sensors(true, window, cx)));
             controls.push(if self.options.test {
                 div()
@@ -1263,6 +1271,25 @@ impl Desktop {
     }
 }
 
+/// A connected development service may deliberately keep running its
+/// earlier build while the UI is rebuilt in the same watcher session.
+fn service_update_key(
+    status: &argus_service::ServiceStatus,
+    app: &str,
+    development: bool,
+) -> &'static str {
+    if development
+        && !app.is_empty()
+        && status.version.as_deref() == Some(app)
+        && !status.incompatible
+        && service_connected(status)
+    {
+        "settings.privilege.manualUpdate"
+    } else {
+        "settings.privilege.update"
+    }
+}
+
 /// What the removal's confirmation says about the task manager entry, by the
 /// state the card shows: the removal restores Windows Task Manager only where
 /// Argus's value is in the entry, and keeps another program's configuration
@@ -1309,13 +1336,34 @@ fn stopped(scm: Option<ServiceState>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        AdministratorView, SensorsView, administrator_view, sensors_view, stopped, uninstall_lead,
+        AdministratorView, SensorsView, administrator_view, sensors_view, service_update_key,
+        stopped, uninstall_lead,
     };
     use crate::help::Help;
     use argus_core::hardware::SensorState;
     use argus_service::ServiceState;
     #[cfg(not(windows))]
     use crate::service as argus_service;
+
+    #[test]
+    fn only_a_connected_matching_development_service_has_an_optional_update() {
+        let mut status = argus_service::ServiceStatus::default();
+        status.state = ServiceState::Running;
+        status.authorized = true;
+        status.version = Some("1.0.0".into());
+        let update = "settings.privilege.update";
+        assert_eq!(
+            service_update_key(&status, "1.0.0", true),
+            "settings.privilege.manualUpdate"
+        );
+        assert_eq!(service_update_key(&status, "1.0.0", false), update);
+        assert_eq!(service_update_key(&status, "1.0.1", true), update);
+        status.incompatible = true;
+        assert_eq!(service_update_key(&status, "1.0.0", true), update);
+        status.incompatible = false;
+        status.error = Some(argus_service::ServiceIssue::ClientMismatch);
+        assert_eq!(service_update_key(&status, "1.0.0", true), update);
+    }
 
     #[test]
     fn the_removal_says_what_becomes_of_the_task_manager_entry() {

@@ -9,8 +9,9 @@ mod tokens;
 #[cfg(windows)]
 mod uac_pipe;
 
+pub use argus_core::command_line::quote;
 pub use options::{SecretString, TaskIdentity, TaskOptions, requires_danger_warning};
-pub use tokens::{quote, wide};
+pub use tokens::wide;
 #[cfg(windows)]
 pub use uac_pipe::launch_with;
 /// Splits a command tail into argv tokens with POSIX quoting: single
@@ -134,7 +135,7 @@ pub fn launch_with(_owner: usize, _options: TaskOptions) -> Result<(), TaskError
 }
 use serde::{Deserialize, Serialize};
 
-#[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
+#[cfg(any(windows, target_os = "linux", test))]
 const MAX_COMMAND: usize = 8192;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -188,14 +189,14 @@ impl TaskError {
     }
 }
 
-#[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
+#[cfg(any(windows, target_os = "linux", test))]
 fn valid(command: &str) -> bool {
     !command.trim().is_empty()
         && !command.contains(['\0', '\r', '\n'])
         && command.encode_utf16().count() <= MAX_COMMAND
 }
 
-#[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
+#[cfg(any(windows, target_os = "linux", test))]
 #[derive(PartialEq)]
 #[allow(dead_code)]
 enum Existing {
@@ -206,7 +207,7 @@ enum Existing {
 }
 
 /// Keep the argument tail verbatim. Re-quoting parsed arguments changes what many apps receive.
-#[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
+#[cfg(any(windows, target_os = "linux", test))]
 fn split_command(
     command: &str,
     existing: impl Fn(&str) -> Option<Existing>,
@@ -257,25 +258,14 @@ fn split_command(
     Ok((file, command[end..].trim_start()))
 }
 
-#[cfg(target_os = "macos")]
-pub fn launch_installed(command: String) -> Result<(), TaskError> {
-    spawn_command(&command)
-}
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(windows))]
 pub fn launch_installed(_command: String) -> Result<(), TaskError> {
     Err(TaskError::code("unsupported", 50))
 }
 
-#[cfg(target_os = "macos")]
-pub fn launch(_owner: usize, command: String, elevated: bool) -> Result<(), TaskError> {
-    if elevated {
-        return Err(TaskError::code("unsupported elevation", 50));
-    }
-    spawn_command(&command)
-}
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(windows))]
 pub fn launch(_owner: usize, _command: String, _elevated: bool) -> Result<(), TaskError> {
     Err(TaskError::code("unsupported", 50))
 }
@@ -1020,18 +1010,6 @@ mod tests {
         }
     }
 
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn macos_tail_tokens_keep_quoted_words_together() {
-        use super::tokenize_tail;
-        assert_eq!(
-            tokenize_tail(r#"--flag "a b" 'c d' e\ f"#).unwrap(),
-            ["--flag", "a b", "c d", "e f"]
-        );
-        assert_eq!(tokenize_tail("").unwrap(), Vec::<String>::new());
-        assert!(tokenize_tail(r#""unterminated"#).is_err());
-        assert!(tokenize_tail("'unterminated").is_err());
-    }
 
     #[cfg(windows)]
     #[test]
@@ -1066,11 +1044,6 @@ mod tests {
             split_command(command, |p| (p == command).then_some(Existing::File)).unwrap(),
             (command, "")
         );
-        assert_eq!(
-            quote(r#"C:\path with spaces\"#),
-            "\"C:\\path with spaces\\\\\""
-        );
-        assert_eq!(quote("a\"b"), "\"a\\\"b\"");
     }
     #[test]
     fn trailing_dots_and_spaces_stay_arguments() {

@@ -51,19 +51,11 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        div()
-            .id("title-bar")
+        drags_window(div().id("title-bar"))
             .h(height)
             .flex_shrink_0()
             .flex()
             .flex_row()
-            // A press here moves the window; it never starts a text
-            // selection. A press on the caption arrives through the hit
-            // test, and the move loop swallows its release, so a selection
-            // started by it would follow the pointer afterwards.
-            .on_mouse_down(MouseButton::Left, |_, _, cx| {
-                GlobalState::suppress_text_selection(cx)
-            })
             .child(
                 div()
                     .h_full()
@@ -87,53 +79,8 @@ impl Desktop {
     }
 
     /// Keep on top, minimize, maximize (restore while maximized) and close.
-    /// Their colours are the component library's caption roles: the
-    /// secondary fill, and Windows red under a white glyph for close.
     fn caption_buttons(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let theme = cx.theme();
-        let ink = theme.foreground;
-        let plain = (
-            theme.secondary_hover,
-            theme.secondary_active,
-            theme.secondary_foreground,
-        );
-        let close = (theme.danger, theme.danger_active, theme.danger_foreground);
-        let button = move |id: &'static str, (hover, press, hover_ink): (Hsla, Hsla, Hsla)| {
-            div()
-                .id(id)
-                .relative()
-                .flex_shrink_0()
-                .w(px(BUTTON_WIDTH))
-                .h(px(BUTTON_HEIGHT))
-                .flex()
-                .items_center()
-                .justify_center()
-                .text_color(ink)
-                .hover(move |s| s.bg(hover).text_color(hover_ink))
-                .active(move |s| s.bg(press).text_color(hover_ink))
-        };
-        // On Windows the system answers a press on a caption area itself;
-        // GPUI's other platforms ignore those areas, so a click acts here.
-        #[cfg(not(windows))]
-        let host = self.host.clone();
-        let native = move |id, area, glyph: IconName, colors| {
-            let control = button(id, colors)
-                .window_control_area(area)
-                .child(Icon::new(glyph).small());
-            #[cfg(not(windows))]
-            let control = {
-                let host = host.clone();
-                control
-                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                    .on_click(move |_, window, _| match area {
-                        WindowControlArea::Min => window.minimize_window(),
-                        WindowControlArea::Max => window.zoom_window(),
-                        WindowControlArea::Close => close_main_window(&host, window),
-                        _ => {}
-                    })
-            };
-            control
-        };
+        let ink = cx.theme().foreground;
         let on_top = self.keeps_on_top();
         let control: SharedString = KEEP_ON_TOP_BUTTON.into();
         let title = label(if on_top {
@@ -142,7 +89,7 @@ impl Desktop {
             "shell.window.onTop"
         });
         let p = self.nav.palette;
-        let keep = button(KEEP_ON_TOP_BUTTON, plain)
+        let keep = caption_button(KEEP_ON_TOP_BUTTON, plain(cx), cx)
             .role(Role::Button)
             .aria_label(label("shell.window.onTop"))
             .aria_toggled(if on_top {
@@ -171,49 +118,7 @@ impl Desktop {
             .flex()
             .h(px(BUTTON_HEIGHT))
             .child(keep)
-            .child(native(
-                "minimize",
-                WindowControlArea::Min,
-                IconName::WindowMinimize,
-                plain,
-            ))
-            .child(if window.is_maximized() {
-                native(
-                    "restore",
-                    WindowControlArea::Max,
-                    IconName::WindowRestore,
-                    plain,
-                )
-            } else {
-                native(
-                    "maximize",
-                    WindowControlArea::Max,
-                    IconName::WindowMaximize,
-                    plain,
-                )
-            })
-            .child(native(
-                "close",
-                WindowControlArea::Close,
-                IconName::WindowClose,
-                close,
-            ))
-    }
-}
-
-/// The caption's close button outside Windows: what the system's close
-/// asks of the main window (`platform::attach_window`). With close to tray
-/// on, the window goes out of sight and the tray icon or the hotkey brings
-/// it back; otherwise Argus exits, as the tray's Exit does (and Windows'
-/// `WM_CLOSE`), so open monitor windows don't keep it running.
-#[cfg(not(windows))]
-fn close_main_window(host: &crate::native_runtime::Host, window: &mut Window) {
-    if host.settings().get().close_to_tray {
-        log::info!("caption close hidden to background (minimized)");
-        window.minimize_window();
-    } else {
-        log::info!("caption close exits Argus");
-        host.exit(0);
+            .children(window_buttons(Some(&self.host), window, cx))
     }
 }
 
@@ -256,4 +161,99 @@ impl DragsWindow for Div {
             });
         area
     }
+}
+
+/// A caption's fill under the pointer and pressed, and its glyph then.
+type Colors = (Hsla, Hsla, Hsla);
+
+fn plain(cx: &App) -> Colors {
+    let theme = cx.theme();
+    (
+        theme.secondary_hover,
+        theme.secondary_active,
+        theme.secondary_foreground,
+    )
+}
+
+fn caption_button(id: &'static str, (hover, press, hover_ink): Colors, cx: &App) -> Stateful<Div> {
+    div()
+        .id(id)
+        .relative()
+        .flex_shrink_0()
+        .w(px(BUTTON_WIDTH))
+        .h(px(BUTTON_HEIGHT))
+        .flex()
+        .items_center()
+        .justify_center()
+        .text_color(cx.theme().foreground)
+        .hover(move |s| s.bg(hover).text_color(hover_ink))
+        .active(move |s| s.bg(press).text_color(hover_ink))
+}
+
+/// Minimize, maximize (restore while maximized) and close, for every window
+/// that draws its own title. Their colours are the component library's
+/// caption roles: the secondary fill, and Windows red under a white glyph
+/// for close. `main` is the host in the main window's title, whose close
+/// follows the close-to-tray setting; a tool's window just goes away.
+pub(super) fn window_buttons(
+    main: Option<&crate::native_runtime::Host>,
+    window: &Window,
+    cx: &App,
+) -> [Stateful<Div>; 3] {
+    #[cfg(windows)]
+    let _ = main;
+    let native = |id, area, glyph: IconName, colors| {
+        let control = caption_button(id, colors, cx)
+            .window_control_area(area)
+            .child(Icon::new(glyph).small());
+        // On Windows the system answers a press on a caption area itself;
+        // GPUI's other platforms ignore those areas, so a click acts here.
+        #[cfg(not(windows))]
+        let main = main.cloned();
+        #[cfg(not(windows))]
+        let control = control
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_click(move |_, window, _| match area {
+                WindowControlArea::Min => window.minimize_window(),
+                WindowControlArea::Max => window.zoom_window(),
+                WindowControlArea::Close => match &main {
+                    Some(host) => crate::platform::close_main_window(host, window),
+                    None => window.remove_window(),
+                },
+                _ => {}
+            });
+        control
+    };
+    let theme = cx.theme();
+    let close = (theme.danger, theme.danger_active, theme.danger_foreground);
+    let (size, glyph) = if window.is_maximized() {
+        ("restore", IconName::WindowRestore)
+    } else {
+        ("maximize", IconName::WindowMaximize)
+    };
+    [
+        native(
+            "minimize",
+            WindowControlArea::Min,
+            IconName::WindowMinimize,
+            plain(cx),
+        ),
+        native(size, WindowControlArea::Max, glyph, plain(cx)),
+        native(
+            "close",
+            WindowControlArea::Close,
+            IconName::WindowClose,
+            close,
+        ),
+    ]
+}
+
+/// A press on `row` moves the window; it never starts a text selection. A
+/// press on the caption arrives through the hit test, and the move loop
+/// swallows its release, so a selection started by it would follow the
+/// pointer afterwards.
+pub(super) fn drags_window(row: Stateful<Div>) -> Stateful<Div> {
+    row.on_mouse_down(MouseButton::Left, |_, _, cx| {
+        GlobalState::suppress_text_selection(cx)
+    })
 }

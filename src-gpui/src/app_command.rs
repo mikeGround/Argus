@@ -1,6 +1,8 @@
 //! Strongly typed host commands, request metadata, replies, and errors.
 //! `commands::execute` carries a command out.
 
+mod core_request;
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -17,9 +19,7 @@ use crate::tasks::{TaskError, TaskOptions};
 use crate::updater::{InstallError, UpdateStatus};
 use argus_app::preferences::Preferences;
 use argus_app::settings::transfer::{ImportedConfig, TransferError, TransferOp};
-use argus_core::actions::{
-    ActionError, CpuSets, IoPriority, MemoryPriority, Priority, TreeKillReport,
-};
+use argus_core::actions::{ActionError, IoPriority, MemoryPriority, Priority, TreeKillReport};
 use argus_core::app_windows::WindowAction;
 use argus_core::connections::Connection;
 use argus_core::details::ProcessDetails;
@@ -36,6 +36,8 @@ use argus_service::ServiceStatus;
 use crate::service::ServiceStatus;
 #[cfg(not(windows))]
 use crate::service as argus_service;
+
+pub use core_request::{CoreEdit, CoreReply, CoreRequest};
 
 /// Host-level command failure, wrapping core action errors together with
 /// host-only escalation/service mismatch variants and task/hotkey/updater errors.
@@ -324,9 +326,14 @@ pub struct RequestMeta {
     /// The startup entry a `set_startup_enabled` or `delete_startup_item`
     /// request names is a scheduled task, as its ID said when it was sent.
     pub scheduled_task: bool,
+    /// Identity retained until a startup change is confirmed by a fresh list.
+    pub startup_id: Option<String>,
     /// Hides the tray icon without asking first: a notice says so once the
     /// change is saved.
     pub tray_hidden: bool,
+    /// Turns on running in the background after the window closes, asked
+    /// as the window closed: the window goes once the change is made.
+    pub keep_running: bool,
     pub generation: Option<u64>,
     pub inspector_opening: Option<u64>,
     pub history_tip: Option<(i64, i64)>,
@@ -353,6 +360,7 @@ impl RequestMeta {
         Self {
             target_name: name,
             scheduled_task: argus_core::startup::is_task_id(id),
+            startup_id: Some(id.to_owned()),
             ..Default::default()
         }
     }
@@ -386,7 +394,9 @@ impl RequestMeta {
             connection: end("localAddress", "localPort").zip(end("remoteAddress", "remotePort")),
             // Read from a startup request's ID (`startup`), not its arguments.
             scheduled_task: false,
+            startup_id: None,
             tray_hidden: false,
+            keep_running: false,
             generation: args.get("generation").and_then(Value::as_u64),
             inspector_opening: args.get("inspectorOpening").and_then(Value::as_u64),
             history_tip: args
@@ -414,7 +424,6 @@ pub enum BatchOperation {
     SetEfficiencyMode(bool),
     SetIoPriority(IoPriority),
     SetMemoryPriority(MemoryPriority),
-    SetCpuSets(CpuSets),
     SetSuspended(bool),
 }
 
@@ -427,7 +436,6 @@ impl BatchOperation {
             Self::SetEfficiencyMode(_) => "set_efficiency_mode",
             Self::SetIoPriority(_) => "set_io_priority",
             Self::SetMemoryPriority(_) => "set_memory_priority",
-            Self::SetCpuSets(_) => "set_cpu_sets",
             Self::SetSuspended(_) => "set_suspended",
         }
     }
@@ -454,9 +462,6 @@ impl BatchOperation {
                     .map(Self::SetMemoryPriority)
                     .map_err(|_| invalid())
             }
-            "set_cpu_sets" => serde_json::from_value(priority.cloned().unwrap_or(Value::Null))
-                .map(Self::SetCpuSets)
-                .map_err(|_| invalid()),
             "set_suspended" => Ok(Self::SetSuspended(on.unwrap_or(false))),
             _ => Err(invalid()),
         }
@@ -597,10 +602,15 @@ pub enum AppCommand {
         create_time: Option<i64>,
         path: Option<String>,
     },
+    CheckSignature {
+        path: String,
+    },
     InspectProcess(argus_core::inspector::Request),
     DiskDetails {
         index: u32,
     },
+    /// Reads a power table that is not decoded, for the support report.
+    SmuTableSample,
     KillProcess {
         pid: u32,
         create_time: i64,
@@ -634,6 +644,10 @@ pub enum AppCommand {
     },
     SetLanguage {
         language: Language,
+    },
+    /// Starts with the language plugin that shows now, or with none.
+    SetLanguagePlugin {
+        id: Option<String>,
     },
     SetTheme {
         theme: Theme,
@@ -762,6 +776,7 @@ pub enum AppCommand {
     },
     OpenReleasePage {
         version: String,
+        portable_download: bool,
     },
     OpenSensorDriverPage,
     OpenHelperApprovalSettings,
@@ -770,6 +785,11 @@ pub enum AppCommand {
     OpenDownloadPage,
     OpenProjectPage {
         page: String,
+    },
+    /// The hardware support form with its title and code filled in.
+    OpenHardwareIssue {
+        title: String,
+        code: String,
     },
     /// The guide's section on resolving an error a card shows.
     OpenHelp {
@@ -838,6 +858,7 @@ pub enum AppCommand {
         prefs_write: std::sync::mpsc::Receiver<std::io::Result<()>>,
     },
     ProcessBatch(ProcessBatchRequest),
+    SetCores(CoreRequest),
 }
 
 /// Password-free representation stored in `Desktop::pending` for completion matching.
@@ -921,8 +942,10 @@ pub enum AppReply {
     DesktopShell(Option<crate::explorer::Identity>),
     TaskManagerStatus(argus_service::taskmgr::Status),
     ProcessDetails(ProcessDetails),
+    Signature(argus_core::Signature),
     Inspection(argus_core::inspector::Report),
     DiskDetails(Box<DiskDetails>),
+    SmuTableSample(Box<argus_core::hardware::SmuTableSample>),
     Text(String),
     OptionalText(Option<String>),
     Settings(SettingsView),
@@ -945,6 +968,7 @@ pub enum AppReply {
     Connections(Vec<Connection>),
     LockReport(LockReport),
     Batch(BatchReply),
+    Cores(CoreReply),
     /// Preparing the kernel sensors stopped at a PawnIO registration other
     /// software made outside the official folders: the message, and the card
     /// asks whether to replace it.
@@ -966,8 +990,10 @@ impl AppReply {
             Self::ProcessDetails(v) => {
                 serde_json::to_value(v).expect("serializable process details")
             }
+            Self::Signature(v) => serde_json::to_value(v).expect("serializable signature"),
             Self::Inspection(v) => serde_json::to_value(v).expect("serializable inspection"),
             Self::DiskDetails(v) => serde_json::to_value(v).expect("serializable disk details"),
+            Self::SmuTableSample(v) => serde_json::to_value(v).expect("serializable sample"),
             Self::Text(v) | Self::SensorDriverForeign(v) => Value::String(v),
             Self::OptionalText(v) => serde_json::to_value(v).expect("serializable optional text"),
             Self::Settings(v) => serde_json::to_value(v).expect("serializable settings view"),
@@ -1006,6 +1032,7 @@ impl AppReply {
             Self::PortableCleanup(v) => {
                 serde_json::to_value(v).expect("serializable portable cleanup report")
             }
+            Self::Cores(v) => v.into_value(),
             Self::Batch(v) => json!({
                 "kind": v.kind,
                 "command": v.command,
@@ -1040,8 +1067,14 @@ impl AppReply {
             "process_details" => serde_json::from_value(value)
                 .map(Self::ProcessDetails)
                 .map_err(|_| decode_err()),
+            "check_signature" => serde_json::from_value(value)
+                .map(Self::Signature)
+                .map_err(|_| decode_err()),
             "disk_details" => serde_json::from_value::<DiskDetails>(value)
                 .map(|d| Self::DiskDetails(Box::new(d)))
+                .map_err(|_| decode_err()),
+            "smu_table_sample" => serde_json::from_value(value)
+                .map(|sample| Self::SmuTableSample(Box::new(sample)))
                 .map_err(|_| decode_err()),
             "create_dump" => serde_json::from_value(value)
                 .map(Self::Text)
@@ -1051,6 +1084,7 @@ impl AppReply {
                 .map_err(|_| decode_err()),
             "get_settings"
             | "set_language"
+            | "set_language_plugin"
             | "set_theme"
             | "complete_onboarding"
             | "set_whats_new"
@@ -1133,6 +1167,7 @@ impl AppReply {
                 .map(Self::Connections)
                 .map_err(|_| decode_err()),
             "batch" => BatchReply::from_resolve(value).map(Self::Batch),
+            "set_cores" => CoreReply::from_resolve(command, value).map(Self::Cores),
             "rule_stats" => serde_json::from_value(value)
                 .map(Self::RuleStats)
                 .map_err(|_| decode_err()),
@@ -1167,8 +1202,10 @@ impl AppCommand {
             Self::SetInterval { .. } => "set_interval",
             Self::SetPaused { .. } => "set_paused",
             Self::ProcessDetails { .. } => "process_details",
+            Self::CheckSignature { .. } => "check_signature",
             Self::InspectProcess(_) => "inspect_process",
             Self::DiskDetails { .. } => "disk_details",
+            Self::SmuTableSample => "smu_table_sample",
             Self::KillProcess { .. } => "kill_process",
             Self::CreateDump { .. } => "create_dump",
             Self::RegisteredDebugger => "registered_debugger",
@@ -1179,6 +1216,7 @@ impl AppCommand {
             Self::PrivilegedServiceStatus => "privileged_service_status",
             Self::ManagePrivilegedService { .. } => "manage_privileged_service",
             Self::SetLanguage { .. } => "set_language",
+            Self::SetLanguagePlugin { .. } => "set_language_plugin",
             Self::SetTheme { .. } => "set_theme",
             Self::AdministratorStatus => "administrator_status",
             Self::SetAdministratorMode { .. } => "set_administrator_mode",
@@ -1232,6 +1270,7 @@ impl AppCommand {
             Self::OpenRepository => "open_repository",
             Self::OpenDownloadPage => "open_download_page",
             Self::OpenProjectPage { .. } => "open_project_page",
+            Self::OpenHardwareIssue { .. } => "open_hardware_issue",
             Self::OpenHelp { .. } => "open_help",
             Self::OpenLatestRelease => "open_latest_release",
             Self::OpenCommunity => "open_community",
@@ -1258,6 +1297,7 @@ impl AppCommand {
             Self::ApplyImportedSettings { .. } => "apply_imported_settings",
             Self::FinishConfigImport { .. } => "finish_config_import",
             Self::ProcessBatch(_) => "batch",
+            Self::SetCores(_) => "set_cores",
         }
     }
 
@@ -1267,6 +1307,7 @@ impl AppCommand {
             Self::GetSettings
                 | Self::SetTheme { .. }
                 | Self::SetLanguage { .. }
+                | Self::SetLanguagePlugin { .. }
                 | Self::SetInterval { .. }
                 | Self::SetPaused { .. }
                 | Self::SetHotkey { .. }
@@ -1439,6 +1480,7 @@ impl AppCommand {
                 | Self::UpdateStatus
                 | Self::SetTheme { .. }
                 | Self::SetLanguage { .. }
+                | Self::SetLanguagePlugin { .. }
                 | Self::SetHardwareAcceleration { .. }
                 | Self::SetGraphicsAdapter { .. }
                 | Self::SetDesktopMonitor(_)
@@ -1590,6 +1632,7 @@ impl AppCommand {
                 domain,
                 sessions,
             } => json!({ "user": user, "domain": domain, "sessions": sessions }),
+            Self::CheckSignature { path } => json!({ "path": path }),
             Self::ManageTaskManager { action } => json!({ "action": action }),
             Self::ManagePrivilegedService { action } => json!({ "action": action }),
             Self::ProcessDetails {
@@ -1669,8 +1712,9 @@ impl AppCommand {
                 route,
                 proxy,
             } => json!({ "check": check, "channel": channel, "route": route, "proxy": proxy }),
-            Self::OpenReleasePage { version } => json!({ "version": version }),
+            Self::OpenReleasePage { version, .. } => json!({ "version": version }),
             Self::OpenProjectPage { page } => json!({ "page": page }),
+            Self::OpenHardwareIssue { title, code } => json!({ "title": title, "code": code }),
             Self::OpenHelp { help } => json!({ "help": help.name() }),
             Self::ControlService { name, action } => json!({ "name": name, "action": action }),
             Self::SetServiceStartType { name, start_type }
@@ -1730,6 +1774,7 @@ impl AppCommand {
                 domain: arg_or_default(args, "domain"),
                 sessions: arg_or_default(args, "sessions"),
             },
+            "smu_table_sample" => Self::SmuTableSample,
             "disk_details" => Self::DiskDetails {
                 index: arg_or_default(args, "index"),
             },
@@ -1791,6 +1836,7 @@ impl AppCommand {
                 picked: None,
                 targets: Vec::new(),
             }),
+            "set_cores" => Self::SetCores(CoreRequest::default()),
             "portable_cleanup" => Self::PortableCleanup {
                 delete_data: arg_or_default(args, "deleteData"),
             },

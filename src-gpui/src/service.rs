@@ -254,47 +254,16 @@ pub mod admin {
     pub fn supported() -> bool {
         // The Phase A helper daemon: supported when its bundled plist is
         // found (any SMAppService status but NotFound/Unknown).
-        #[cfg(target_os = "macos")]
-        {
-            let status = crate::helper_macos::sm_status();
-            return status != crate::helper_macos::STATUS_NOT_FOUND
-                && status != crate::helper_macos::STATUS_UNKNOWN;
-        }
         #[allow(unreachable_code)]
         false
     }
 
     pub fn enabled(_id: &str) -> bool {
-        #[cfg(target_os = "macos")]
-        {
-            return crate::helper_macos::sm_status() == crate::helper_macos::STATUS_ENABLED;
-        }
         #[allow(unreachable_code)]
         false
     }
 
     pub fn status(_id: &str) -> Status {
-        #[cfg(target_os = "macos")]
-        {
-            // Field meanings follow the Windows grant, mapped to the
-            // helper: enabled = the daemon is SMAppService-enabled,
-            // ready = enabled and answering XPC, elevated = this process
-            // itself runs as root (false in normal use; the daemon is
-            // the privileged side), eligible = the account may register
-            // the daemon (approval happens in System Settings).
-            let snap = crate::helper_macos::admin_snapshot();
-            let supported = snap.sm_status != crate::helper_macos::STATUS_NOT_FOUND
-                && snap.sm_status != crate::helper_macos::STATUS_UNKNOWN;
-            let enabled = snap.sm_status == crate::helper_macos::STATUS_ENABLED;
-            return Status {
-                supported,
-                enabled,
-                ready: enabled && snap.connected,
-                elevated: snap.process_root,
-                eligible: supported,
-                error: None,
-            };
-        }
         #[allow(unreachable_code)]
         Status::default()
     }
@@ -605,7 +574,7 @@ impl RuleRunner {
     pub fn set_rules(&self, _rules: Vec<ProcessRule>) {}
 
     pub fn stats(&self) -> HashMap<String, RuleStats> {
-        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        #[cfg(target_os = "linux")]
         return argus_app::sampler::rule_stats_snapshot();
         #[allow(unreachable_code)]
         HashMap::new()

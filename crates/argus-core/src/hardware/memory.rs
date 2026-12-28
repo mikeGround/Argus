@@ -150,16 +150,6 @@ pub(crate) fn parse_table(raw: &[u8], info: &mut MemoryInfo) {
     }
 }
 
-/// macOS installed memory from `hw.memsize`. Slot count, speed, form
-/// factor, and DRAM kind have no user-space sysctl source and stay
-/// unknown (None / 0). ponytail: a privileged helper is the upgrade path.
-#[cfg(target_os = "macos")]
-pub fn memory_info() -> MemoryInfo {
-    MemoryInfo {
-        installed: super::macos::sysctl_u64("hw.memsize").unwrap_or(0),
-        ..Default::default()
-    }
-}
 
 #[cfg(any(windows, target_os = "linux", test))]
 fn read_memory_device(d: &[u8], strings: &[u8], info: &mut MemoryInfo) {
@@ -313,5 +303,36 @@ mod tests {
         parse_table(&raw, &mut info);
         assert_eq!(info.slots[0].speed, Some(84000));
         assert_eq!(info.speed, Some(70000));
+    }
+}
+
+#[cfg(test)]
+mod fuzz {
+    use super::*;
+    use argus_fuzz::Fuzz;
+
+    #[test]
+    fn fuzz_smbios() {
+        let mut table: Vec<u8> = Vec::new();
+        for kind in [1u8, 17, 17, 127] {
+            let mut d = [0u8; 92];
+            d[0] = kind;
+            d[1] = if kind == 127 { 4 } else { 92 };
+            d[16] = 2;
+            d[12] = 8;
+            d[14] = 9;
+            d[18] = 0x22;
+            d[21..23].fill(255);
+            d[84..88].copy_from_slice(&5600u32.to_le_bytes());
+            table.extend(&d[..usize::from(d[1])]);
+            table.extend(b"Bank 0\0DIMM 1\0\0");
+        }
+        let mut raw = vec![0, 3, 4, 0];
+        raw.extend((table.len() as u32).to_le_bytes());
+        raw.extend(table);
+        let mut info = MemoryInfo::default();
+        parse_table(&raw, &mut info);
+        assert_eq!(info.slots.len(), 2, "the seed reads as modules");
+        Fuzz::new("core-smbios", [raw]).run(|bytes| parse_table(bytes, &mut MemoryInfo::default()));
     }
 }
