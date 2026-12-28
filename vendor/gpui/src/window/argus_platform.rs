@@ -167,4 +167,20 @@ impl Window {
     pub fn windows_graphics_adapter(&self) -> Option<crate::WindowsAdapterTarget> {
         self.platform_window.windows_graphics_adapter()
     }
+
+    /// Shows a window that was opened with `show: false` or unmapped (Linux).
+    pub fn map(&mut self) -> anyhow::Result<()> {
+        self.platform_window.map_window()
+    }
+
+    /// Takes the window off the screen without closing it (Wayland).
+    pub fn unmap(&self) {
+        self.platform_window.unmap_window();
+    }
+
+    /// Raises the window with a token the desktop gave for a click outside
+    /// the application (Wayland).
+    pub fn activate_with_token(&self, token: &str) {
+        self.platform_window.activate_with_token(token);
+    }
 }

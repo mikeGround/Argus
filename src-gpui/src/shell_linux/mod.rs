@@ -1,9 +1,9 @@
 //! Desktop integration on Linux: the main window shown and hidden from
 //! anywhere, the tray icon and its menu, the hotkey, and the desktop
-//! monitor. The tray and the hotkey go over the session bus. Raising, hiding
-//! and placing windows go through X11, which XWayland offers in a Wayland
-//! session: with a window of Wayland's own (`ARGUS_WAYLAND=1`) no program may
-//! do so, and what needs that does nothing.
+//! monitor. The tray and the hotkey go over the session bus. The main window
+//! is raised and hidden through Wayland or X11, whichever it is a window of.
+//! The desktop monitor and its cards are placed through X11 in both sessions,
+//! as Wayland lets no program place its windows.
 
 pub(crate) mod desk;
 pub(crate) mod displays;
@@ -24,7 +24,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use crate::native_runtime::{Host, HostEvent, NativeWindow, RestoredInfo};
-use crate::platform::x11;
+use crate::platform::{wayland, x11};
 use crate::sampler::{Control, WindowState};
 use crate::settings::{Settings, TaskbarMonitor, Theme, Thresholds};
 
@@ -82,9 +82,6 @@ pub(crate) fn attach(host: &Host, hidden: bool) {
         .send(Control::SetWindowProbe(Box::new(|| {
             sampling_state(main_window() as isize)
         })));
-    if window == 0 {
-        return;
-    }
     if hidden {
         crate::sampler::begin_away(WindowState::Hidden);
         *AWAY.lock().unwrap() = Some((true, Some(Instant::now())));
@@ -92,7 +89,9 @@ pub(crate) fn attach(host: &Host, hidden: bool) {
     } else {
         HAS_SHOWN.store(true, Ordering::Relaxed);
     }
-    x11::watch(window, follow);
+    if window != 0 {
+        x11::watch(window, follow);
+    }
 }
 
 fn main_window() -> u32 {
@@ -107,17 +106,19 @@ fn main_window() -> u32 {
 }
 
 fn window_state(window: u32) -> WindowState {
+    if wayland::attached() {
+        return wayland::state();
+    }
     match x11::standing(window) {
         Some(standing) if !standing.shown && standing.away => WindowState::Hidden,
         Some(standing) if !standing.shown => WindowState::Minimized,
-        // Unknown on Wayland, where the window counts as shown.
         _ => WindowState::Shown,
     }
 }
 
 /// The main window went out of sight or came back: the sampler and the
 /// interface hear of it.
-fn follow() {
+pub(crate) fn follow() {
     let next = window_state(main_window());
     if VIEW.swap(next as u8, Ordering::Relaxed) == next as u8 {
         return;
@@ -165,11 +166,11 @@ pub fn sampling_state(window: isize) -> WindowState {
 /// Shows the main window in front of the others.
 pub fn show_main(host: &Host) {
     let window = main_window();
-    if window == 0 {
-        log::warn!("the window cannot be raised on Wayland");
-        return;
+    if wayland::attached() {
+        wayland::show(host);
+    } else {
+        x11::activate(window);
     }
-    x11::activate(window);
     hotkey::retry_failed(host);
 }
 
@@ -186,8 +187,13 @@ pub fn show_main_at_page(host: &Host) {
 /// Takes the main window off the screen and the taskbar; without a tray icon
 /// to bring it back it is only minimized.
 pub fn hide_main(window: &NativeWindow) {
-    hide(main_window());
-    hotkey::resume_if_suspended(window.app_handle());
+    let host = window.app_handle();
+    if wayland::attached() {
+        wayland::hide(host, !tray_available());
+    } else {
+        hide(main_window());
+    }
+    hotkey::resume_if_suspended(host);
 }
 
 fn hide(window: u32) {
@@ -201,6 +207,10 @@ fn hide(window: u32) {
 /// The hotkey and a click on the tray icon: hides the window when it is the
 /// one in use, or else shows it in front.
 pub(crate) fn toggle_main(host: &Host) {
+    if wayland::attached() {
+        wayland::toggle(host, !tray_available());
+        return;
+    }
     let window = main_window();
     if x11::standing(window).is_some_and(|standing| standing.shown && standing.active) {
         hide(window);
@@ -354,5 +364,9 @@ pub fn tray_hover(host: &Host, rest: bool) {
 }
 
 pub(crate) fn window_title(window: &gpui_kit::gpui::Window) -> String {
-    x11::title(crate::platform::window_id(window)).unwrap_or_default()
+    match crate::platform::window_id(window) {
+        // Wayland tells no program its own title.
+        0 => app_title(),
+        id => x11::title(id).unwrap_or_default(),
+    }
 }

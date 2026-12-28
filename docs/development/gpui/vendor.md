@@ -4,7 +4,7 @@
 
 [`vendor/gpui`](../../../vendor/gpui)、[`vendor/gpui_platform_windows`](../../../vendor/gpui_platform_windows) 与 [`vendor/gpui_renderer_d3d11`](../../../vendor/gpui_renderer_d3d11) 是 crates.io 上同名包的快照加本地补丁。三者即 GPUI Kit 所依赖的官方 GPUI、Windows 平台层与 Direct3D 11 渲染器。本地补丁分别记录在 [GPUI](../../../vendor/gpui/ARGUS-PATCHES.md)、[Windows 平台层](../../../vendor/gpui_platform_windows/ARGUS-PATCHES.md) 和 [Windows 渲染器](../../../vendor/gpui_renderer_d3d11/ARGUS-PATCHES.md) 的 `ARGUS-PATCHES.md` 中。GPUI Kit 1.0 之前依赖的是 `gpui-pre` 与 `gpui-pre-windows`，后者同时包含平台层与渲染器。
 
-Linux 版另有 [`vendor/gpui_renderer_wgpu`](../../../vendor/gpui_renderer_wgpu)，补丁记录在其 [`ARGUS-PATCHES.md`](../../../vendor/gpui_renderer_wgpu/ARGUS-PATCHES.md) 中；平台层 `gpui_platform_linux` 直接使用 crates.io 上的版本。
+Linux 版另有 [`vendor/gpui_renderer_wgpu`](../../../vendor/gpui_renderer_wgpu) 与平台层 [`vendor/gpui_platform_linux`](../../../vendor/gpui_platform_linux)，补丁分别记录在[渲染器](../../../vendor/gpui_renderer_wgpu/ARGUS-PATCHES.md)和[平台层](../../../vendor/gpui_platform_linux/ARGUS-PATCHES.md)的 `ARGUS-PATCHES.md` 中。
 
 快照省略 Cargo 打包时加入的文件：`Cargo.lock`、`Cargo.toml.orig`、`.cargo_vcs_info.json`。`gpui` 另省略独立示例及其素材和基准测试，保留上游源码测试读取的 EXIF 样图。规则见 [`scripts/lib/vendor-patches.mjs`](../../../scripts/lib/vendor-patches.mjs) 的 `VENDORED`。
 

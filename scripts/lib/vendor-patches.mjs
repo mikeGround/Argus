@@ -22,6 +22,7 @@ export const VENDORED = [
   { name: "gpui_platform_windows", omit: PACKAGING },
   { name: "gpui_renderer_d3d11", omit: PACKAGING },
   { name: "gpui_renderer_wgpu", omit: PACKAGING },
+  { name: "gpui_platform_linux", omit: PACKAGING },
 ];
 
 /** Whether the vendored snapshot of `spec` keeps `path` (relative to the package root). */

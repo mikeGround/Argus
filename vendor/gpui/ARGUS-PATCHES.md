@@ -46,6 +46,8 @@ Reserved paint layers (`Window::paint_reserved_layer`; upstream's `paint_layer` 
 
 Styled and ordinary text share the upstream keyed measurement and final-layout state across frames. Measurements also report the first baseline to Taffy, including when an identical text measurement is reused.
 
+`Window::map`, `unmap` and `activate_with_token` (`src/window/argus_platform.rs`) show, hide and raise a window on Linux through `PlatformWindow::map_window`, `unmap_window` and `activate_with_token`. What they do is in `vendor/gpui_platform_linux/ARGUS-PATCHES.md`.
+
 Source: crates.io `gpui` 0.3.0, from [zed-industries/gpui](https://github.com/zed-industries/gpui) `v0.3.0`, which GPUI Kit 1.0 builds on. Until then Argus vendored `gpui-pre` 0.3.15 (Zed revision `a36d4850f3c087bfef8a3552e2e15d72d97efdf4`). The upstream Apache-2.0 license and package metadata are retained.
 
 Moving to 0.3.0 changed these patches:

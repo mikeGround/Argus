@@ -8,7 +8,7 @@
 | --- | --- |
 | 处理器架构 | x86-64 |
 | 系统 | 使用 systemd 的发行版；从源码构建需要与 `.rust-version` 相符的 Rust |
-| 图形 | 支持 Vulkan 或 OpenGL 的驱动；X11，或带 XWayland 的 Wayland 桌面 |
+| 图形 | 支持 Vulkan 或 OpenGL 的驱动；Wayland 或 X11 桌面；在 Wayland 上使用桌面监控需要 XWayland |
 | 可选组件 | UDisks2（磁盘健康）、polkit 的 `pkexec`（特权服务与以 root 运行）、NVIDIA 驱动附带的 NVML（NVIDIA 显卡读数） |
 
 AppImage 需要 glibc 2.39 或更高版本，即 Ubuntu 24.04 及同期的发行版。
@@ -46,9 +46,11 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 
 ### 选择窗口系统
 
-在 Wayland 桌面上，Argus 默认经 XWayland 显示窗口。Wayland 不允许程序设置窗口位置，也不允许程序将窗口移出任务栏或重新调到前台，而桌面监控、收起到托盘与恢复窗口位置需要这些操作。
+在 Wayland 会话中，Argus 的主窗口、工具窗口与对话框均为原生 Wayland 窗口，收起到托盘与重新调到前台也经 Wayland 完成。只有桌面监控及其卡片经 XWayland 显示，因为 Wayland 不允许程序决定窗口的位置。未开启桌面监控时，Argus 不经 XWayland 显示任何窗口。
 
-将环境变量 `ARGUS_WAYLAND` 设为 `1` 可改用原生 Wayland，上述功能随之不可用。托盘图标与全局快捷键不受影响。
+主窗口的位置由桌面决定：再次打开或从托盘恢复时，保留的是大小与最大化状态，不是位置。
+
+在 X11 会话中，全部窗口均为 X11 窗口，位置也会恢复。将环境变量 `ARGUS_X11` 设为 `1`，可在 Wayland 会话中让全部窗口经 XWayland 显示，从而恢复窗口位置。
 
 ### 全局快捷键
 

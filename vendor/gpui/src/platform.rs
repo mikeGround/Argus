@@ -1529,6 +1529,10 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     fn map_window(&mut self) -> anyhow::Result<()> {
         Ok(())
     }
+    /// Takes the window off the screen until `map_window`.
+    fn unmap_window(&self) {}
+    /// Raises the window with an activation token the desktop gave out.
+    fn activate_with_token(&self, _token: &str) {}
     fn window_controls(&self) -> WindowControls {
         WindowControls::default()
     }

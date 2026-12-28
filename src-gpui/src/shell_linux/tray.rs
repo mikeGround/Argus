@@ -355,6 +355,11 @@ impl Item {
         (String::new(), Vec::new(), title.into(), body.into())
     }
 
+    /// Comes right before a click is passed on, on Wayland.
+    fn provide_xdg_activation_token(&self, token: String) {
+        crate::platform::wayland::note_token(token);
+    }
+
     fn activate(&self, _x: i32, _y: i32) {
         super::toggle_main(&self.host);
     }

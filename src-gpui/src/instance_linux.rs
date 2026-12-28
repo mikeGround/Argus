@@ -113,9 +113,13 @@ fn start_listener(socket: PathBuf) {
             if BufReader::new(stream).read_line(&mut line).is_err() {
                 continue;
             }
-            if line.trim() == "show"
+            let mut words = line.split_whitespace();
+            if words.next() == Some("show")
                 && let Some(host) = HOST.get()
             {
+                if let Some(token) = words.next() {
+                    crate::platform::wayland::note_token(token.to_owned());
+                }
                 crate::shell::show_main(host);
             }
         }
@@ -147,7 +151,10 @@ pub(crate) fn acquire(id: &str, _args: &[String]) -> Result<Option<Owner>, Failu
             if let Ok(socket) = socket_path(id)
                 && let Ok(mut stream) = UnixStream::connect(&socket)
             {
-                let _ = stream.write_all(b"show\n");
+                // The launcher's token lets the owner's window take the
+                // keyboard on Wayland.
+                let token = std::env::var("XDG_ACTIVATION_TOKEN").unwrap_or_default();
+                let _ = stream.write_all(format!("show {token}\n").as_bytes());
                 let _ = stream.shutdown(std::net::Shutdown::Write);
             }
             Ok(None)

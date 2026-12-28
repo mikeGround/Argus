@@ -1,7 +1,8 @@
 //! Linux integration: the main window as the host addresses it, the
 //! system's appearance and motion, and what the desktop offers instead of the
-//! Windows calls the interface makes. The window is addressed through X11
-//! (`x11`), under Wayland through XWayland (`preferred_windowing`).
+//! Windows calls the interface makes. In a Wayland session the main window is
+//! one of Wayland's (`wayland`), in one of X11's it is addressed by its number
+//! (`x11`). The desktop monitor is an X11 window in both.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
@@ -18,12 +19,11 @@ static SIGNALS_INSTALLED: AtomicBool = AtomicBool::new(false);
 /// The X11 window id of the main window, as the X server numbers it;
 /// 0 on Wayland (no X11 window) or before `attach_window` has run.
 static X_WINDOW: AtomicU32 = AtomicU32::new(0);
-/// The always-on-top state last asked for, applied at attach time when
-/// it was asked for before the window existed.
 pub(crate) mod desktop;
 #[path = "file_picker_linux.rs"]
 pub(crate) mod file_picker;
 mod signals;
+pub(crate) mod wayland;
 pub(crate) mod x11;
 
 /// The main window's X11 number; 0 when there is none.
@@ -62,11 +62,9 @@ pub(crate) fn install_stop_after(host: &Host, options: &Options) {
 /// What closing the main window does: with "close to tray" on it goes to the
 /// tray, as long as an icon there brings it back; otherwise Argus exits as
 /// the tray's Exit does, with the settings saved and monitor windows closed.
-pub(crate) fn close_main_window(host: &Host, window: &mut Window) {
+pub(crate) fn close_main_window(host: &Host) {
     if !host.settings().get().close_to_tray || !crate::shell::tray_available() {
         host.exit(0);
-    } else if x_window_id() == 0 {
-        window.minimize_window();
     } else if let Some(main) = host.get_window("main") {
         crate::shell::hide_main(&main);
     }
@@ -77,18 +75,21 @@ pub(crate) fn attach_window(host: &Host, options: &Options, window: &mut Window,
     crate::instance::note_host(host.clone());
     let xid = window_id(window);
     X_WINDOW.store(xid, Ordering::Relaxed);
+    if xid == 0 {
+        wayland::attach(window, options.hidden, cx);
+    }
     crate::shell::attach(host, options.hidden);
     if options.test && !options.hidden {
         if xid == 0 {
-            window.activate_window();
+            let _ = window.map();
         } else {
             x11::show_inactive(xid);
         }
     }
     // The window itself never goes away here: it is hidden, or Argus exits.
     let close_host = host.clone();
-    window.on_window_should_close(cx, move |window, _| {
-        close_main_window(&close_host, window);
+    window.on_window_should_close(cx, move |_, _| {
+        close_main_window(&close_host);
         false
     });
     install_stop_after(host, options);
@@ -103,13 +104,19 @@ pub(crate) fn attach_window(host: &Host, options: &Options, window: &mut Window,
         if xid == 0
             && let Some(saved) = argus_app::preferences::window(&file)
         {
-            // The compositor keeps the position to itself.
+            // The compositor keeps the position to itself. A size saved in an
+            // X11 session may be in smaller pixels.
             let [left, top, right, bottom] = saved.rect;
-            if right > left && bottom > top {
-                window.resize(Size {
-                    width: px((right - left) as f32),
-                    height: px((bottom - top) as f32),
-                });
+            let mut size = Size {
+                width: px((right - left) as f32),
+                height: px((bottom - top) as f32),
+            };
+            for display in cx.displays() {
+                size = size.min(&display.bounds().size);
+            }
+            window.resize(size);
+            if saved.maximized {
+                window.zoom_window();
             }
         }
         crate::window_state::install(xid, file);
@@ -131,9 +138,14 @@ pub(crate) fn keep_on_top(_host: &Host, _on: bool) {}
 
 /// Shows a test instance's window beneath the others, without activating it.
 pub(crate) fn show_beneath(
-    window: &Window,
+    window: &mut Window,
     bounds: gpui_kit::gpui::Bounds<gpui_kit::gpui::Pixels>,
 ) {
+    if window_id(window) == 0 {
+        // Where it goes is the compositor's to say.
+        let _ = window.map();
+        return;
+    }
     let bounds = bounds.to_device_pixels(window.scale_factor());
     x11::place(
         window_id(window),
@@ -197,22 +209,18 @@ pub(crate) fn window_state(_handle: isize) -> Option<argus_core::app_windows::Wi
     None
 }
 
-/// The display server the main window connects to. The Linux host's window
-/// integration (showing and hiding it from the tray and the hotkey, the saved
-/// position, the desktop monitor) goes through X11, which a Wayland compositor does not
-/// offer to clients: under a Wayland session that also runs XWayland, Argus
-/// connects through XWayland. `ARGUS_WAYLAND=1` keeps the native Wayland
-/// connection. Only Argus's own connection changes: the programs it starts
-/// keep the session's environment.
+/// The display server to connect to: Wayland's in its sessions, X11's in its
+/// own. `ARGUS_X11=1` goes through XWayland in a Wayland session. Only Argus's
+/// own connection changes: the programs it starts keep the session's
+/// environment.
 pub(crate) fn preferred_windowing() -> Option<gpui_kit::gpui::WindowingRequest> {
     use gpui_kit::gpui::{GraphicalEnvironment, WindowingRequest};
     let environment = GraphicalEnvironment::detect();
-    let wayland_wanted = std::env::var_os("ARGUS_WAYLAND").is_some_and(|value| value == "1");
-    if wayland_wanted || environment.wayland_display.is_none() || environment.x11_display.is_none()
-    {
+    let x11_wanted = std::env::var_os("ARGUS_X11").is_some_and(|value| value == "1");
+    if !x11_wanted || environment.x11_display.is_none() {
         return None;
     }
-    log::info!("windowing: X11 through XWayland (ARGUS_WAYLAND=1 keeps Wayland)");
+    log::info!("windowing: X11, as ARGUS_X11 asks");
     Some(WindowingRequest::Windowed(GraphicalEnvironment {
         wayland_display: None,
         ..environment

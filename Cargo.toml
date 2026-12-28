@@ -2,13 +2,14 @@
 resolver = "3"
 members = ["crates/argus-core", "crates/argus-service", "crates/argus-app", "crates/argus-view-logic", "crates/argus-gpui", "src-gpui", "tools/window-probe", "tools/update-signer", "crates/argus-update-signature", "crates/argus-plugin", "tools/plugin-cli", "crates/argus-fuzz", "crates/argus-helper-linux"]
 default-members = ["src-gpui"]
-exclude = ["vendor/gpui", "vendor/gpui_platform_windows", "vendor/gpui_renderer_d3d11", "vendor/gpui_renderer_wgpu"]
+exclude = ["vendor/gpui", "vendor/gpui_platform_windows", "vendor/gpui_renderer_d3d11", "vendor/gpui_renderer_wgpu", "vendor/gpui_platform_linux"]
 
 [patch.crates-io]
 gpui = { path = "vendor/gpui" }
 gpui_platform_windows = { path = "vendor/gpui_platform_windows" }
 gpui_renderer_d3d11 = { path = "vendor/gpui_renderer_d3d11" }
 gpui_renderer_wgpu = { path = "vendor/gpui_renderer_wgpu" }
+gpui_platform_linux = { path = "vendor/gpui_platform_linux" }
 
 [workspace.package]
 version = "0.10.0"

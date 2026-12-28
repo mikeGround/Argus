@@ -1,11 +1,12 @@
 //! Where the main window was, in the shared preferences file: its area in
 //! screen pixels and whether it was maximized, read and given back through
-//! X11. On Wayland only the size is known, and the platform restores it.
+//! X11. On Wayland only the size is known (`platform::wayland`), and the
+//! platform restores it.
 
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use crate::platform::x11;
+use crate::platform::{wayland, x11};
 use argus_app::preferences::WindowPlacement;
 
 static FILE: OnceLock<PathBuf> = OnceLock::new();
@@ -36,7 +37,17 @@ pub fn flush() {
     let Some(file) = FILE.get() else {
         return;
     };
-    let Some((rect, maximized)) = x11::placement(crate::platform::x_window_id()) else {
+    let placement = if wayland::attached() {
+        wayland::size().map(|([width, height], maximized)| {
+            // The place an X11 session left is kept for the next one.
+            let [left, top, ..] =
+                argus_app::preferences::window(file).map_or([0; 4], |saved| saved.rect);
+            ([left, top, left + width, top + height], maximized)
+        })
+    } else {
+        x11::placement(crate::platform::x_window_id())
+    };
+    let Some((rect, maximized)) = placement else {
         return;
     };
     if let Err(error) =

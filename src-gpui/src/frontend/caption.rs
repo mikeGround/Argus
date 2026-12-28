@@ -218,7 +218,7 @@ pub(super) fn window_buttons(
                 WindowControlArea::Min => window.minimize_window(),
                 WindowControlArea::Max => window.zoom_window(),
                 WindowControlArea::Close => match &main {
-                    Some(host) => crate::platform::close_main_window(host, window),
+                    Some(host) => crate::platform::close_main_window(host),
                     None => window.remove_window(),
                 },
                 _ => {}

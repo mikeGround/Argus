@@ -8,7 +8,7 @@ This page is for Linux users. It covers installing the Linux version, the featur
 | --- | --- |
 | Processor | x86-64 |
 | System | A distribution with systemd; building from source needs a Rust version matching `.rust-version` |
-| Graphics | A driver supporting Vulkan or OpenGL; X11, or a Wayland desktop with XWayland |
+| Graphics | A driver supporting Vulkan or OpenGL; a Wayland or X11 desktop; the desktop monitor needs XWayland on Wayland |
 | Optional | UDisks2 (disk health), polkit's `pkexec` (privileged service and running as root), and NVML from the NVIDIA driver (NVIDIA readings) |
 
 The AppImage needs glibc 2.39 or later, as in Ubuntu 24.04 and distributions of the same age.
@@ -46,9 +46,11 @@ The result is in `target/appimage`. An AppImage needs at least the glibc of the 
 
 ### Choose the window system
 
-On Wayland desktops, Argus shows its windows through XWayland by default. Wayland doesn't let programs place their windows, take them off the taskbar or bring them back to the front, which the desktop monitor, closing to the tray and restoring the window position need.
+In a Wayland session, the main window, tool windows and dialogs of Argus are native Wayland windows, and closing to the tray and returning to the front go through Wayland too. Only the desktop monitor and its cards are shown through XWayland, because Wayland doesn't let a program decide where its windows go. With the desktop monitor off, Argus shows no window through XWayland.
 
-Set the environment variable `ARGUS_WAYLAND` to `1` to use Wayland directly, without those features. The tray icon and the global shortcut still work.
+The desktop decides where the main window goes: its size and maximized state are kept when it opens again or returns from the tray, but its position isn't.
+
+In an X11 session all windows are X11 windows, and the position is restored as well. To show all windows through XWayland in a Wayland session, and so keep the position, set the environment variable `ARGUS_X11` to `1`.
 
 ### Global shortcut
 

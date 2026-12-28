@@ -161,7 +161,10 @@ async fn connect() -> Option<Portal> {
         .spawn(move || {
             smol::block_on(async move {
                 let mut listening = listening;
-                while listening.next().await.is_some() {
+                while let Some(press) = listening.next().await {
+                    if let Some(token) = press_token(&press) {
+                        crate::platform::wayland::note_token(token);
+                    }
                     if let Some(host) = super::HOST.get() {
                         super::toggle_main(host);
                     }
@@ -173,6 +176,15 @@ async fn connect() -> Option<Portal> {
         bus,
         name: PORTAL.into(),
     })
+}
+
+/// The token that comes with a press, by which Wayland lets the window take
+/// the keyboard.
+fn press_token(press: &zbus::Message) -> Option<String> {
+    type Press = (OwnedObjectPath, String, u64, Results);
+    let body = press.body();
+    let (.., mut options) = body.deserialize::<Press>().ok()?;
+    options.remove("activation_token")?.try_into().ok()
 }
 
 /// The portal as one connection reaches it, under its name on the bus.
