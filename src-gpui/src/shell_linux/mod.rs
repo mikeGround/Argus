@@ -1,16 +1,18 @@
 //! Desktop integration on Linux: the main window shown and hidden from
 //! anywhere, the tray icon and its menu, the hotkey, and the desktop
-//! monitor. It goes through X11, which XWayland offers in a Wayland session
-//! too; with a window of Wayland's own (`ARGUS_WAYLAND=1`) no program may
-//! raise, place or find its windows, and what needs that does nothing.
+//! monitor. The tray and the hotkey go over the session bus. Raising, hiding
+//! and placing windows go through X11, which XWayland offers in a Wayland
+//! session: with a window of Wayland's own (`ARGUS_WAYLAND=1`) no program may
+//! do so, and what needs that does nothing.
 
 pub(crate) mod desk;
 pub(crate) mod displays;
 pub(crate) mod flyout;
-mod grab;
 pub(crate) mod hotkey;
+mod keys;
 #[path = "../shell/pixels.rs"]
 mod pixels;
+mod portal;
 pub(crate) mod taskbar;
 mod tray;
 #[path = "../shell/tray_icon.rs"]

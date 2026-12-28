@@ -13,6 +13,8 @@
 
 AppImage 需要 glibc 2.39 或更高版本，即 Ubuntu 24.04 及同期的发行版。
 
+主要面向 AnduinOS 2.1.1（GNOME）与最新的 CachyOS（默认使用 KDE Plasma），其他发行版未逐一核对。
+
 ## 安装
 
 Linux 版只支持当前用户安装，不需要 root 权限。先从源码构建，再运行安装脚本：
@@ -21,6 +23,13 @@ Linux 版只支持当前用户安装，不需要 root 权限。先从源码构�
 node scripts/build.mjs
 scripts/install-linux.sh
 ```
+
+构建所需的软件包如下：
+
+| 发行版 | 安装命令 |
+| --- | --- |
+| AnduinOS、Ubuntu | `sudo apt install build-essential pkg-config libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev libwayland-dev nodejs` |
+| CachyOS、Arch Linux | `sudo pacman -S --needed base-devel libxcb libxkbcommon libxkbcommon-x11 fontconfig wayland nodejs` |
 
 程序安装到 `~/.local/opt/argus`，并添加应用菜单项与 `~/.local/bin/argus` 链接。重新构建后再次运行脚本即可更新。运行 `scripts/install-linux.sh --uninstall` 可卸载程序，设置与历史记录保留在 `~/.config/dev.argus.taskmanager` 与 `~/.local/share/dev.argus.taskmanager`。
 
@@ -37,7 +46,13 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 
 ### 选择窗口系统
 
-在 Wayland 桌面上，Argus 默认经 XWayland 显示窗口，因为 Wayland 不允许程序设置窗口位置、置顶或注册全局快捷键。将环境变量 `ARGUS_WAYLAND` 设为 `1` 可改用原生 Wayland，上述功能随之不可用。
+在 Wayland 桌面上，Argus 默认经 XWayland 显示窗口。Wayland 不允许程序设置窗口位置，也不允许程序将窗口移出任务栏或重新调到前台，而桌面监控、收起到托盘与恢复窗口位置需要这些操作。
+
+将环境变量 `ARGUS_WAYLAND` 设为 `1` 可改用原生 Wayland，上述功能随之不可用。托盘图标与全局快捷键不受影响。
+
+### 全局快捷键
+
+全局快捷键经桌面的 GlobalShortcuts 门户注册，GNOME 48 与 KDE Plasma 6 及更高版本均支持。首次注册某个组合时，桌面会询问是否允许；拒绝后可在**设置 → 快捷键**中重试或更换组合。
 
 ## 去除的功能
 
@@ -51,6 +66,7 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 | 重启资源管理器 | Linux 没有对应的外壳进程，结束桌面进程可能会注销会话 | 无 |
 | 任务栏监控 | 桌面环境不提供向面板嵌入窗口的通用接口 | 托盘图标与桌面监控 |
 | 托盘悬停卡片与快捷面板 | 托盘由桌面绘制，不告知图标的位置 | 托盘菜单与提示文字 |
+| 窗口置顶，包括主窗口与桌面监控 | 由桌面负责，Wayland 不允许程序自行置顶 | 标题栏右键菜单中的置顶选项；桌面监控始终位于其他窗口下方 |
 | 云母材质与 Windows 强调色 | Windows 专有的窗口效果 | 主题与强调色设置 |
 | 窗口淡入淡出 | 由窗口管理器负责 | 桌面的动画设置 |
 | 以管理员身份运行整个界面 | 图形程序不应以 root 运行 | [特权服务](#特权服务) |
@@ -107,4 +123,4 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 - 托盘图标需要桌面支持 StatusNotifierItem。GNOME 需要 AppIndicator 扩展。
 - 计划任务来自 systemd 定时器，可以启用与停用，不能删除。
 
-AMD 与 Intel 显卡、NPU、电池以及 KDE 桌面已有实现，但尚未在实机上验证。
+AMD 与 Intel 显卡、NPU、电池以及 KDE 桌面（包括 CachyOS）已有实现，但尚未在实机上验证。

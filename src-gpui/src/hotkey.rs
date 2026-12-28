@@ -52,6 +52,7 @@ struct Table {
 pub(crate) struct Key {
     /// Stable settings identifier, paired with a Windows virtual key.
     pub(crate) code: String,
+    #[cfg_attr(not(windows), allow(dead_code))]
     vk: u16,
     pub(crate) group: String,
     /// What a keyboard prints on it, for a key the layout gives no character.
@@ -209,6 +210,7 @@ impl Accelerator {
     }
 
     /// Within the 0x0000–0xBFFF that RegisterHotKey leaves to applications.
+    #[cfg_attr(not(windows), allow(dead_code))]
     pub(crate) fn id(&self) -> i32 {
         1 + ((self.mods << 8) | u32::from(self.key().vk)) as i32
     }
@@ -371,6 +373,7 @@ impl HotkeyError {
 }
 
 pub(crate) enum RegisterError {
+    #[cfg_attr(not(windows), allow(dead_code))]
     Taken,
     Os(u32),
 }
@@ -432,6 +435,24 @@ impl Hotkey {
         if let Some(a) = self.registered.take() {
             reg.unregister(&a);
         }
+    }
+
+    /// A combination registered before turned out not to be granted. Returns
+    /// whether it was still the one in use.
+    #[cfg(any(not(windows), test))]
+    pub(crate) fn refused(
+        &mut self,
+        reg: &mut impl Registrar,
+        a: &Accelerator,
+        error: RegisterError,
+    ) -> bool {
+        if self.registered.as_ref() != Some(a) {
+            return false;
+        }
+        self.release(reg);
+        self.error = Some(error.for_shortcut(a));
+        self.generation += 1;
+        true
     }
 
     /// Registers the saved combination, or nothing while the hotkey is off
@@ -639,6 +660,23 @@ mod tests {
             let name = a.canonical();
             self.registered.retain(|r| *r != name);
         }
+    }
+
+    #[test]
+    fn a_combination_the_desktop_turns_down_is_given_up() {
+        let (mut hotkey, mut fake) = started("Ctrl+Alt+KeyA");
+        let other = parse("Ctrl+Alt+KeyB").unwrap();
+        assert!(!hotkey.refused(&mut fake, &other, RegisterError::Os(125)));
+        assert!(hotkey.error().is_none());
+        let a = parse("Ctrl+Alt+KeyA").unwrap();
+        assert!(hotkey.refused(&mut fake, &a, RegisterError::Os(125)));
+        assert!(fake.registered.is_empty());
+        assert!(matches!(
+            hotkey.error(),
+            Some(HotkeyError::Failed { code: 125, .. })
+        ));
+        assert!(hotkey.restore(&mut fake, Some("Ctrl+Alt+KeyA")));
+        assert!(hotkey.error().is_none());
     }
 
     fn ok_save(_: &str) -> std::io::Result<()> {

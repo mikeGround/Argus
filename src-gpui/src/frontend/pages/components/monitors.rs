@@ -472,6 +472,8 @@ impl Desktop {
         if monitor == Monitor::Desktop {
             terms.extend(
                 ["topmost", "locked", "clickThrough"]
+                    .into_iter()
+                    .filter(|name| *name != "topmost" || platform::KEEP_ON_TOP)
                     .map(|name| label(&format!("components.desktop.{name}.title"))),
             );
         }
@@ -479,7 +481,7 @@ impl Desktop {
     }
 
     /// How the desktop's window behaves, as chips on its card.
-    fn window_chips(&self, cx: &mut Context<Self>) -> [AnyElement; 3] {
+    fn window_chips(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let desktop = &self.held.settings.desktop_monitor;
         type Patch = fn(bool) -> DesktopMonitorPatch;
         let chips: [(&str, &str, &str, bool, Patch); 3] = [
@@ -514,22 +516,27 @@ impl Desktop {
                 },
             ),
         ];
-        chips.map(|(id, glyph, texts, on, patch)| {
-            let tip = (texts == "clickThrough")
-                .then(|| SharedString::from(label("components.desktop.clickThrough.desc")));
-            let name = label(&format!("components.desktop.{texts}.title"));
-            self.toggle_chip(id, [glyph; 2], name, on)
-                .when_some(tip, |chip, tip| {
-                    chip.tooltip(move |window, cx| {
-                        widgets::wrapping_tooltip(tip.clone(), px(280.), window, cx)
+        let chips = chips
+            .into_iter()
+            .filter(|(_, _, texts, ..)| *texts != "topmost" || platform::KEEP_ON_TOP);
+        chips
+            .map(|(id, glyph, texts, on, patch)| {
+                let tip = (texts == "clickThrough")
+                    .then(|| SharedString::from(label("components.desktop.clickThrough.desc")));
+                let name = label(&format!("components.desktop.{texts}.title"));
+                self.toggle_chip(id, [glyph; 2], name, on)
+                    .when_some(tip, |chip, tip| {
+                        chip.tooltip(move |window, cx| {
+                            widgets::wrapping_tooltip(tip.clone(), px(280.), window, cx)
+                        })
                     })
-                })
-                .child(anchor_probe(id, self.nav.anchors.clone()))
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.change_monitor(MonitorPatch::Desktop(patch(!on)), window, cx);
-                }))
-                .into_any_element()
-        })
+                    .child(anchor_probe(id, self.nav.anchors.clone()))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.change_monitor(MonitorPatch::Desktop(patch(!on)), window, cx);
+                    }))
+                    .into_any_element()
+            })
+            .collect()
     }
 
     /// The top of the desktop's monitor over a desktop.

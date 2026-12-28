@@ -1,5 +1,5 @@
-//! The desktop monitor's window on Linux: a pop-up the window manager leaves
-//! alone, placed, dragged and made translucent through X11. On Wayland
+//! The desktop monitor's window on Linux: it rests under the other windows
+//! (`x11::rest_beneath`), placed, dragged and made translucent through X11. On Wayland
 //! itself no program may place its windows, so there it stays where the
 //! compositor puts it. The interface draws its content and passes the
 //! pointer on (`frontend::monitors`).
@@ -328,12 +328,8 @@ pub(crate) fn show(
     let window = window.id();
     x11::set_opacity(window, f32::from(monitor.opacity.clamp(10, 100)) / 100.);
     x11::set_click_through(window, monitor.click_through);
-    let level = if monitor.topmost && !super::testing() {
-        Level::Above
-    } else {
-        Level::Below
-    };
-    x11::place(window, (x, y), (width, height), level);
+    x11::rest_beneath(window);
+    x11::place(window, (x, y), (width, height), Level::Below);
 }
 
 pub(crate) fn position(window: WindowHandle) -> (i32, i32) {

@@ -1036,7 +1036,9 @@ pub(crate) fn run(
                 cx,
             )),
             focus: !options.hidden && !options.test,
-            show: !options.hidden,
+            // On Linux a test instance is shown without being activated
+            // once it is attached (`platform::attach_window`).
+            show: !options.hidden && !(cfg!(not(windows)) && options.test),
             app_id: Some(options.identifier.clone()),
             window_min_size: Some(minimum),
             inactive_frame_interval: None,
@@ -1113,7 +1115,8 @@ pub(crate) fn run(
             );
             scrollbar::style_library(crate::platform::is_dark(saved.theme), cx);
             // Test instances stay at the bottom of the desktop (`keep_on_top`).
-            let on_top = prefs.get(caption::KEEP_ON_TOP, false) && !options.test;
+            let on_top =
+                platform::KEEP_ON_TOP && prefs.get(caption::KEEP_ON_TOP, false) && !options.test;
             let view = cx.new(|cx| Desktop::new(host.clone(), options.clone(), prefs, window, cx));
             // The rules window and the monitors' editor draw the same
             // state; their tasks and commands stay with this one.

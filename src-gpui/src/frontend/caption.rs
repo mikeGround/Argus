@@ -29,7 +29,7 @@ pub(super) const KEEP_ON_TOP_BUTTON: &str = "caption-on-top";
 impl Desktop {
     /// Whether the main window stays above other windows.
     pub(super) fn keeps_on_top(&self) -> bool {
-        self.prefs.get(KEEP_ON_TOP, false)
+        platform::KEEP_ON_TOP && self.prefs.get(KEEP_ON_TOP, false)
     }
 
     /// Keeps the main window above other windows, or returns it to the
@@ -78,7 +78,8 @@ impl Desktop {
             )
     }
 
-    /// Keep on top, minimize, maximize (restore while maximized) and close.
+    /// Keep on top (`platform::KEEP_ON_TOP`), minimize, maximize (restore
+    /// while maximized) and close.
     fn caption_buttons(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let ink = cx.theme().foreground;
         let on_top = self.keeps_on_top();
@@ -117,7 +118,7 @@ impl Desktop {
         div()
             .flex()
             .h(px(BUTTON_HEIGHT))
-            .child(keep)
+            .children(platform::KEEP_ON_TOP.then_some(keep))
             .children(window_buttons(Some(&self.host), window, cx))
     }
 }

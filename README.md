@@ -134,7 +134,7 @@ Argus 在本机处理进程、硬件、网络连接与资源占用数据。设�
 
 ## 🐧 Linux 版
 
-本分支可在 x86-64 的 Linux 桌面上运行，界面与 Windows 版相同。需要使用 systemd 的发行版，以及支持 Vulkan 或 OpenGL 的显卡驱动。上游项目不提供官方 Linux 版。
+本分支可在 x86-64 的 Linux 桌面上运行，界面与 Windows 版相同。主要面向 AnduinOS 2.1.1 与最新的 CachyOS，需要使用 systemd 的发行版，以及支持 Vulkan 或 OpenGL 的显卡驱动。上游项目不提供官方 Linux 版。
 
 ```bash
 node scripts/build.mjs             # 发布构建：生成 target/release/argus 与 argus-helperd
@@ -147,6 +147,7 @@ scripts/install-linux.sh           # 安装到当前用户，无需 root；--uni
 | --- | --- | --- |
 | 替换任务管理器、Ctrl+Shift+Esc、重启资源管理器 | Windows 专有机制 | 全局快捷键 |
 | 任务栏监控、托盘悬停卡片与快捷面板 | 桌面环境没有通用接口 | 托盘图标与桌面监控 |
+| 窗口置顶（主窗口与桌面监控） | 由桌面负责 | 标题栏右键菜单中的置顶选项 |
 | 云母材质、Windows 强调色、窗口淡入淡出 | Windows 专有，或由窗口管理器负责 | 主题设置 |
 | 以管理员身份运行界面，以及 SYSTEM、TrustedInstaller 等身份 | 没有对应的账户与权限模型 | 可选的特权服务，或经 `pkexec` 以 root 运行任务 |
 | 效率模式、内存优先级、CPU 集 | Windows 调度器专有 | nice、I/O 优先级与 CPU 相关性 |

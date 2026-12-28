@@ -13,6 +13,8 @@ This page is for Linux users. It covers installing the Linux version, the featur
 
 The AppImage needs glibc 2.39 or later, as in Ubuntu 24.04 and distributions of the same age.
 
+The main targets are AnduinOS 2.1.1 (GNOME) and the latest CachyOS (KDE Plasma by default). Other distributions have not been checked one by one.
+
 ## Installation
 
 The Linux version installs for the current user only and doesn't need root. Build it from source, then run the install script:
@@ -21,6 +23,13 @@ The Linux version installs for the current user only and doesn't need root. Buil
 node scripts/build.mjs
 scripts/install-linux.sh
 ```
+
+Packages needed for building:
+
+| Distribution | Command |
+| --- | --- |
+| AnduinOS, Ubuntu | `sudo apt install build-essential pkg-config libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev libwayland-dev nodejs` |
+| CachyOS, Arch Linux | `sudo pacman -S --needed base-devel libxcb libxkbcommon libxkbcommon-x11 fontconfig wayland nodejs` |
 
 The program goes to `~/.local/opt/argus`, with an application menu entry and a link at `~/.local/bin/argus`. To update, build again and rerun the script. `scripts/install-linux.sh --uninstall` removes the program and keeps settings and history in `~/.config/dev.argus.taskmanager` and `~/.local/share/dev.argus.taskmanager`.
 
@@ -37,7 +46,13 @@ The result is in `target/appimage`. An AppImage needs at least the glibc of the 
 
 ### Choose the window system
 
-On Wayland desktops, Argus shows its windows through XWayland by default, because Wayland doesn't let programs place their windows, keep them on top or register global shortcuts. Set the environment variable `ARGUS_WAYLAND` to `1` to use Wayland directly, without those features.
+On Wayland desktops, Argus shows its windows through XWayland by default. Wayland doesn't let programs place their windows, take them off the taskbar or bring them back to the front, which the desktop monitor, closing to the tray and restoring the window position need.
+
+Set the environment variable `ARGUS_WAYLAND` to `1` to use Wayland directly, without those features. The tray icon and the global shortcut still work.
+
+### Global shortcut
+
+The global shortcut is registered through the desktop's GlobalShortcuts portal, which GNOME 48, KDE Plasma 6 and later support. The desktop asks for permission the first time a combination is registered. If you decline, try again or choose another in **Settings → Shortcuts**.
 
 ## Removed features
 
@@ -51,6 +66,7 @@ The following features have no equivalent mechanism or reliable data source on L
 | Restarting File Explorer | Linux has no equivalent shell process; ending the desktop may end the session | None |
 | Taskbar monitor | Desktops offer no common way to place a window in the panel | Tray icon and desktop monitor |
 | Tray hover card and quick panel | The desktop draws the tray and doesn't tell where the icon is | Tray menu and tooltip |
+| Always on top, for the main window and the desktop monitor | Left to the desktop; Wayland doesn't let programs do it themselves | The option in the title bar's context menu; the desktop monitor always stays beneath other windows |
 | Mica and the Windows accent color | Window effects of Windows alone | Theme and accent color settings |
 | Fading windows in and out | Left to the window manager | The desktop's animation settings |
 | Running the whole interface as administrator | Graphical programs shouldn't run as root | [Privileged service](#privileged-service) |
@@ -107,4 +123,4 @@ These come from the data sources or the desktop:
 - The tray icon needs a desktop supporting StatusNotifierItem. GNOME needs the AppIndicator extension.
 - Scheduled tasks come from systemd timers, which can be enabled and disabled but not deleted.
 
-AMD and Intel graphics, NPUs, batteries and the KDE desktop are implemented but not yet verified on real hardware.
+AMD and Intel graphics, NPUs, batteries and the KDE desktop (including CachyOS) are implemented but not yet verified on real hardware.

@@ -20,8 +20,6 @@ static SIGNALS_INSTALLED: AtomicBool = AtomicBool::new(false);
 static X_WINDOW: AtomicU32 = AtomicU32::new(0);
 /// The always-on-top state last asked for, applied at attach time when
 /// it was asked for before the window existed.
-static TOPMOST: AtomicBool = AtomicBool::new(false);
-
 pub(crate) mod desktop;
 #[path = "file_picker_linux.rs"]
 pub(crate) mod file_picker;
@@ -80,8 +78,12 @@ pub(crate) fn attach_window(host: &Host, options: &Options, window: &mut Window,
     let xid = window_id(window);
     X_WINDOW.store(xid, Ordering::Relaxed);
     crate::shell::attach(host, options.hidden);
-    if xid != 0 && TOPMOST.load(Ordering::Relaxed) {
-        x11::set_above(xid, true);
+    if options.test && !options.hidden {
+        if xid == 0 {
+            window.activate_window();
+        } else {
+            x11::show_inactive(xid);
+        }
     }
     // The window itself never goes away here: it is hidden, or Argus exits.
     let close_host = host.clone();
@@ -124,14 +126,8 @@ pub(crate) fn attach_window(host: &Host, options: &Options, window: &mut Window,
     }
 }
 
-/// Keeps the main window above the others; Wayland has no such state for the
-/// windows of programs.
-pub(crate) fn keep_on_top(_host: &Host, on: bool) {
-    TOPMOST.store(on, Ordering::Relaxed);
-    if x_window_id() != 0 {
-        x11::set_above(x_window_id(), on);
-    }
-}
+/// Not offered here (`platform::KEEP_ON_TOP`).
+pub(crate) fn keep_on_top(_host: &Host, _on: bool) {}
 
 /// Shows a test instance's window beneath the others, without activating it.
 pub(crate) fn show_beneath(
@@ -202,8 +198,8 @@ pub(crate) fn window_state(_handle: isize) -> Option<argus_core::app_windows::Wi
 }
 
 /// The display server the main window connects to. The Linux host's window
-/// integration (show and toggle from the tray and the hotkey, keep on top,
-/// the saved position) goes through X11, which a Wayland compositor does not
+/// integration (showing and hiding it from the tray and the hotkey, the saved
+/// position, the desktop monitor) goes through X11, which a Wayland compositor does not
 /// offer to clients: under a Wayland session that also runs XWayland, Argus
 /// connects through XWayland. `ARGUS_WAYLAND=1` keeps the native Wayland
 /// connection. Only Argus's own connection changes: the programs it starts

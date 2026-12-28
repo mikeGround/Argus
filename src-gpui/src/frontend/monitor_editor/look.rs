@@ -374,6 +374,7 @@ impl Desktop {
         ];
         let rows = settings
             .into_iter()
+            .filter(|(_, texts, ..)| *texts != "topmost" || platform::KEEP_ON_TOP)
             .map(|(id, texts, on, described, make)| {
                 let title = format!("components.desktop.{texts}.title");
                 let toggle = self.setting_toggle(id, &title, on, make, window, cx);

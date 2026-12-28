@@ -1,6 +1,6 @@
 //! The hotkey that shows or hides Argus: a change is registered first, then
 //! made in the settings and saved, and undone when it cannot be, as on
-//! Windows (`shell::hotkey` there). The keys themselves are `grab`'s.
+//! Windows (`shell::hotkey` there). `portal` asks the desktop for the keys.
 
 use std::time::Duration;
 
@@ -8,7 +8,7 @@ use crate::hotkey::{Accelerator, HotkeyError, RegisterError, Registrar, Staged, 
 use crate::native_runtime::{Host, HostEvent, NativeWindow};
 use crate::settings::{SettingsStore, Unsaved};
 
-use super::grab;
+use super::{keys, portal};
 
 const SUSPEND_LIMIT: Duration = Duration::from_secs(60);
 
@@ -16,19 +16,19 @@ struct System;
 
 impl Registrar for System {
     fn register(&mut self, a: &Accelerator) -> Result<(), RegisterError> {
-        grab::register(a)
+        portal::register(a)
     }
 
     fn unregister(&mut self, a: &Accelerator) {
-        grab::unregister(a);
+        portal::unregister(a);
     }
 }
 
 /// Registers the saved hotkey.
 pub fn init(app: &Host, _window: &NativeWindow) {
     let _ = crate::hotkey::LAYOUT.set(crate::hotkey::KeyboardLayout {
-        typing: grab::typing,
-        printed: grab::printed,
+        typing: keys::typing,
+        printed: keys::printed,
     });
     let store = app.settings();
     let saved = store.get().hotkey;
@@ -41,6 +41,26 @@ pub fn init(app: &Host, _window: &NativeWindow) {
     if let Some(e) = hotkey.error() {
         log::warn!("hotkey not registered: {}", e.summary());
     }
+}
+
+/// The desktop did not grant the combination it was asked for.
+pub(super) fn refused(a: &Accelerator, code: u32) {
+    let (Some(app), a) = (super::HOST.get().cloned(), *a) else {
+        return;
+    };
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let failed =
+            handle
+                .hotkey()
+                .0
+                .lock()
+                .unwrap()
+                .refused(&mut System, &a, RegisterError::Os(code));
+        if failed {
+            handle.emit(HostEvent::HotkeyChanged);
+        }
+    });
 }
 
 fn saved_hotkey(store: &SettingsStore) -> Option<String> {
@@ -193,13 +213,15 @@ pub fn resume_if_suspended(app: &Host) {
     }
 }
 
+/// Tries again what failed; not what the user turned down, or the desktop's
+/// question would come back each time the window is shown.
 pub fn retry_failed(app: &Host) {
     let failed = |app: &Host| {
         let hotkey = app.hotkey().0.lock().unwrap();
         !hotkey.suspended()
             && matches!(
                 hotkey.error(),
-                Some(HotkeyError::Taken { .. } | HotkeyError::Failed { .. })
+                Some(HotkeyError::Failed { code, .. }) if *code != portal::REFUSED
             )
     };
     if failed(app) {

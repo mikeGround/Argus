@@ -134,7 +134,7 @@ See [compatibility](../docs-en/guide/hardware-data.md#system-compatibility) for 
 
 ## 🐧 Linux version
 
-This fork runs on x86-64 Linux desktops with the same interface as on Windows. It needs a distribution with systemd and a graphics driver supporting Vulkan or OpenGL. The upstream project offers no official Linux version.
+This fork runs on x86-64 Linux desktops with the same interface as on Windows. It mainly targets AnduinOS 2.1.1 and the latest CachyOS, and needs a distribution with systemd and a graphics driver supporting Vulkan or OpenGL. The upstream project offers no official Linux version.
 
 ```bash
 node scripts/build.mjs             # release build: outputs target/release/argus and argus-helperd
@@ -147,6 +147,7 @@ The following features can't be implemented on Linux and were removed from the L
 | --- | --- | --- |
 | Replacing Task Manager, Ctrl+Shift+Esc, restarting File Explorer | Windows mechanisms | Global shortcut |
 | Taskbar monitor, tray hover card and quick panel | Desktops offer no common interface | Tray icon and desktop monitor |
+| Always on top (main window and desktop monitor) | Left to the desktop | The option in the title bar's context menu |
 | Mica, the Windows accent color, window fades | Specific to Windows, or left to the window manager | Theme settings |
 | Running the interface as administrator; SYSTEM, TrustedInstaller and other identities | No equivalent accounts and permission model | Optional privileged service, or running a task as root through `pkexec` |
 | Efficiency mode, memory priority, CPU sets | Specific to the Windows scheduler | nice, I/O priority and CPU affinity |

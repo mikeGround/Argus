@@ -12,6 +12,9 @@ pub const TASK_MANAGER: bool = WINDOWS;
 pub const SHELL_RESTART: bool = WINDOWS;
 /// The monitor in the taskbar.
 pub const TASKBAR_MONITOR: bool = WINDOWS;
+/// Keeping the main window or the desktop monitor above other windows: on
+/// Linux that is the desktop's to offer, in the menu of a window's title bar.
+pub const KEEP_ON_TOP: bool = WINDOWS;
 /// Running the whole interface as administrator.
 pub const ADMINISTRATOR_START: bool = WINDOWS;
 /// Sensors read through a kernel driver of Argus's own.

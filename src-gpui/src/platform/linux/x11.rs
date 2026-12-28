@@ -18,19 +18,25 @@ use x11rb::wrapper::ConnectionExt as _;
 x11rb::atom_manager! {
     Atoms: AtomsCookie {
         _GTK_WORKAREAS_D0,
+        _MOTIF_WM_HINTS,
         _NET_ACTIVE_WINDOW,
         _NET_CLIENT_LIST,
         _NET_MOVERESIZE_WINDOW,
+        _NET_WM_DESKTOP,
         _NET_WM_NAME,
         _NET_WM_PID,
         _NET_WM_STATE,
-        _NET_WM_STATE_ABOVE,
+        _NET_WM_STATE_BELOW,
         _NET_WM_STATE_HIDDEN,
         _NET_WM_STATE_MAXIMIZED_HORZ,
         _NET_WM_STATE_MAXIMIZED_VERT,
         _NET_WM_STATE_SKIP_PAGER,
         _NET_WM_STATE_SKIP_TASKBAR,
+        _NET_WM_STATE_STICKY,
+        _NET_WM_USER_TIME,
         _NET_WM_WINDOW_OPACITY,
+        _NET_WM_WINDOW_TYPE,
+        _NET_WM_WINDOW_TYPE_UTILITY,
         _NET_WORKAREA,
         WM_CHANGE_STATE,
         WM_STATE,
@@ -62,6 +68,11 @@ fn server() -> Option<&'static Server> {
                 .ok()
         })
         .as_ref()
+}
+
+/// The connection, for questions about the keyboard.
+pub(crate) fn connection() -> Option<&'static RustConnection> {
+    server().map(|server| &server.conn)
 }
 
 impl Server {
@@ -202,12 +213,63 @@ pub(crate) fn hide(window: WindowId) {
     }
 }
 
-/// Keeps a managed window above the others, or no longer.
-pub(crate) fn set_above(window: WindowId, above: bool) {
-    if let Some(server) = server() {
-        server.set_states(window, above, server.atoms._NET_WM_STATE_ABOVE, 0);
-        server.flush();
+/// Makes a pop-up that is not shown yet a window of the desktop's: under the
+/// others, without a frame, on every workspace, and in no taskbar or window
+/// list. Mutter and KWin keep the pop-ups they leave alone above everything.
+pub(crate) fn rest_beneath(window: WindowId) {
+    use x11rb::properties::{WmHints, WmSizeHints, WmSizeHintsSpecification};
+    use x11rb::protocol::xproto::{ChangeWindowAttributesAux, PropMode};
+    let Some(server) = server().filter(|server| !server.mapped(window)) else {
+        return;
+    };
+    let (conn, atoms) = (&server.conn, &server.atoms);
+    let aux = ChangeWindowAttributesAux::new().override_redirect(0);
+    let _ = conn.change_window_attributes(window, &aux);
+    let lists = [
+        (
+            atoms._NET_WM_WINDOW_TYPE,
+            &[atoms._NET_WM_WINDOW_TYPE_UTILITY][..],
+        ),
+        (
+            atoms._NET_WM_STATE,
+            &[
+                atoms._NET_WM_STATE_BELOW,
+                atoms._NET_WM_STATE_SKIP_TASKBAR,
+                atoms._NET_WM_STATE_SKIP_PAGER,
+                atoms._NET_WM_STATE_STICKY,
+            ],
+        ),
+    ];
+    for (property, values) in lists {
+        let _ = conn.change_property32(PropMode::REPLACE, window, property, AtomEnum::ATOM, values);
     }
+    // Every desktop.
+    let _ = conn.change_property32(
+        PropMode::REPLACE,
+        window,
+        atoms._NET_WM_DESKTOP,
+        AtomEnum::CARDINAL,
+        &[u32::MAX],
+    );
+    // Only the decorations are named, and there are none.
+    let _ = conn.change_property32(
+        PropMode::REPLACE,
+        window,
+        atoms._MOTIF_WM_HINTS,
+        atoms._MOTIF_WM_HINTS,
+        &[2, 0, 0, 0, 0],
+    );
+    // It takes no keyboard, so showing it takes none from another window.
+    let hints = WmHints {
+        input: Some(false),
+        ..WmHints::new()
+    };
+    let _ = hints.set(conn, window);
+    let size = WmSizeHints {
+        position: Some((WmSizeHintsSpecification::UserSpecified, 0, 0)),
+        ..WmSizeHints::new()
+    };
+    let _ = size.set_normal_hints(conn, window);
 }
 
 /// The window's area without its frame, and whether it is maximized; none
@@ -261,6 +323,21 @@ pub(crate) fn restore(window: WindowId, [left, top, right, bottom]: Rect, maximi
 pub(crate) enum Level {
     Above,
     Below,
+}
+
+/// Shows a window that has not been shown yet, without activating it.
+pub(crate) fn show_inactive(window: WindowId) {
+    if let Some(server) = server() {
+        let _ = server.conn.change_property32(
+            x11rb::protocol::xproto::PropMode::REPLACE,
+            window,
+            server.atoms._NET_WM_USER_TIME,
+            AtomEnum::CARDINAL,
+            &[0],
+        );
+        let _ = server.conn.map_window(window);
+        server.flush();
+    }
 }
 
 /// Places and shows a pop-up, without activating it.
