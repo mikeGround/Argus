@@ -7,5 +7,6 @@
   "src-gpui/src": [],
   "crates/argus-update-signature/src": [],
   "crates/argus-plugin/src": [],
-  "crates/argus-fuzz/src": []
+  "crates/argus-fuzz/src": [],
+  "crates/argus-helper-linux/src": []
 }

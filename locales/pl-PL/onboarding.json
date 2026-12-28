@@ -6,7 +6,8 @@
   "saveFailed": "Nie udało się zapisać ustawienia: {error}",
   "welcome": {
     "title": "Witamy w programie Argus",
-    "body": "Argus to nowoczesny menedżer zadań dla Windows. Pokazuje procesy, wydajność, usługi, aplikacje autostartu i połączenia sieciowe oraz prowadzi historię zużycia zasobów. Kolejne kroki skonfigurują najważniejsze ustawienia. Każdy krok można pominąć, a wszystko można później zmienić w Ustawieniach."
+    "intro": "<b>Argus jest darmowy i ma otwarty kod źródłowy.</b> Może kończyć procesy, sterować usługami i uzyskiwać uprawnienia administratora, dlatego pobieraj go tylko z tych dwóch oficjalnych źródeł.",
+    "only": "{site} to jedyna oficjalna witryna; nie ma innych domen ani partnerów dystrybucyjnych."
   },
   "display": {
     "title": "Wyświetlanie i odświeżanie",
@@ -26,14 +27,14 @@
   "components": {
     "title": "Zasobnik i monitory",
     "body": "Sprawdzaj stan systemu bez otwierania okna: zasobnik, pasek zadań i pulpit mogą pokazywać odczyty na żywo.",
-    "trayHint": "Każdy styl oprócz ikony aplikacji pokazuje na żywo wykorzystanie CPU.",
+    "trayHint": "Wybierz zmieniający się styl, aby pokazywać odczyt wybrany poniżej.",
     "taskbarHint": "Wyświetla na pasku zadań odczyty CPU, pamięci i inne.",
     "desktopHint": "Pokazuje odczyty w małym oknie na pulpicie.",
     "more": "Odczyty, style i progi wybierzesz na stronie Komponenty."
   },
   "update": {
     "title": "Bądź na bieżąco",
-    "body": "Argus pobiera nowe wersje z GitHub Releases. Instalatory muszą przejść sprawdzenie podpisu i nic nie jest instalowane bez potwierdzenia.",
+    "body": "Argus sprawdza aktualizacje w wybranym źródle. Weryfikuje podpisy instalatora i przed instalacją prosi o potwierdzenie.",
     "checkHint": "Około minuty po uruchomieniu, a potem raz dziennie.",
     "notifyHint": "Używa powiadomień Windows, gdy Argus jest ukryty lub nieaktywny.",
     "betaHint": "Kanał Beta otrzymuje też wersje przedpremierowe: nowe funkcje szybciej, ale możliwie mniej stabilne.",
@@ -47,11 +48,11 @@
     "features": {
       "end": "Kończyć, wstrzymywać i wznawiać procesy innych użytkowników (z wyjątkiem krytycznych procesów systemowych)",
       "tune": "Ustawiać priorytet i tryb wydajności (także przez reguły) oraz priorytet I/O i pamięci",
-      "inspect": "Pokazywać blokady plików, ruch sieciowy i dyskowy poszczególnych procesów oraz dane SMART dysków",
+      "inspect": "Pokazywać nazwy użytkowników, blokady plików, aktywność sieciową i dyskową poszczególnych procesów oraz dane SMART dysków",
       "control": "Sterować usługami Windows i je usuwać oraz zamykać połączenia sieciowe",
       "sensors": "Zapewniać dostęp do czujników jądra (sterownik włącza się osobno)"
     },
-    "risk": "Uprawnienie należy do bieżącego konta Windows: każdy program działający na tym koncie może korzystać z tych funkcji, co odpowiada częściowym uprawnieniom administratora. Instaluj ją tylko na koncie, z którego korzystasz sam.",
+    "risk": "Z usługi mogą korzystać tylko zweryfikowane kopie Argusa działające na tym koncie Windows. Te działania nie wymagają dalszych zgód i mogą zakłócić pracę oprogramowania zabezpieczającego lub kopii zapasowych. Używaj Argusa z zaufanego źródła.",
     "replace": "Kolejne kroki oferują czujniki jądra i zastąpienie Menedżera zadań.",
     "manage": "Szczegóły, aktualizację i ponowną instalację znajdziesz w „Ustawienia → Uprawnienia”."
   },

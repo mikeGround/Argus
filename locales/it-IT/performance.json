@@ -577,7 +577,8 @@
     "utilSource": {
       "windows": "Motori Windows",
       "process": "Motori processo",
-      "nvml": "Core GPU NVIDIA"
+      "nvml": "Core GPU NVIDIA",
+      "linux": "Motori Linux"
     },
     "engineUtilization": "Utilizzo motore",
     "dedicatedMemory": "Memoria GPU dedicata",

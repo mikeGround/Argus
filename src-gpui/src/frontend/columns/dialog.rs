@@ -616,7 +616,7 @@ impl Desktop {
         let all = keys.iter().all(|key| selected(key));
         let in_category = DEFINITIONS
             .iter()
-            .filter(|column| column.category == category);
+            .filter(|column| column.category == category && column.col.offered());
         let count = format!(
             "{}/{}",
             in_category

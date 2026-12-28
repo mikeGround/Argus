@@ -577,7 +577,8 @@
     "utilSource": {
       "windows": "Рушії Windows",
       "process": "Рушії процесів",
-      "nvml": "Графічне ядро NVIDIA"
+      "nvml": "Графічне ядро NVIDIA",
+      "linux": "Рушії Linux"
     },
     "engineUtilization": "Завантаження рушія",
     "dedicatedMemory": "Виділена пам’ять GPU",

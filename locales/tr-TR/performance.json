@@ -570,7 +570,6 @@
       "windows": "Windows altyapıları",
       "process": "İşlem altyapıları",
       "nvml": "NVIDIA GPU çekirdeği",
-      "macos": "IOKit motorları",
       "linux": "Linux motorları"
     },
     "engineUtilization": "Altyapı kullanımı",

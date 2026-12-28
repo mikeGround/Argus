@@ -9,7 +9,7 @@
   "tray": {
     "icon": {
       "title": "Ikona w zasobniku",
-      "desc": "Każdy styl oprócz Ikony aplikacji pokazuje na żywo wykorzystanie CPU. Trend, Udział i Liczba zmieniają kolor według wiersza wykorzystania CPU w Progach; kolor Biegacza pokazuje wykorzystanie pamięci: bursztynowy od 70%, czerwony od 90%.",
+      "desc": "Ikona aplikacji się nie zmienia. Pozostałe style pokazują na żywo odczyt wybrany poniżej.",
       "logo": "Ikona aplikacji",
       "load": "Trend",
       "share": "Udział",
@@ -18,7 +18,7 @@
     },
     "card": {
       "title": "Karta po najechaniu",
-      "desc": "Pokazuje na żywo odczyty CPU, pamięci, GPU i sieci, gdy wskaźnik spoczywa na ikonie w zasobniku. Po wyłączeniu wyświetlana jest systemowa podpowiedź."
+      "desc": "Pokazuje na żywo odczyty CPU, pamięci, GPU, NPU i sieci, gdy wskaźnik spoczywa na ikonie w zasobniku. Po wyłączeniu wyświetlana jest systemowa podpowiedź."
     },
     "menu": {
       "title": "Kliknięcie ikony w zasobniku prawym przyciskiem",
@@ -34,6 +34,7 @@
     "show": {
       "title": "Pokazuj ikonę w zasobniku",
       "desc": "Po wyłączeniu Argus nadal działa w tle; próbkowanie, historia i reguły działają dalej.",
+      "exits": "Ukrycie ikony nie wpływa na próbkowanie, historię ani reguły. Zamknięcie okna kończy pracę Argusa, zamiast zostawić go w tle.",
       "onlyRelaunch": "Skrót globalny, monitor paska zadań i monitor pulpitu są wyłączone: po zamknięciu okna otworzy je tylko ponowne uruchomienie programu Argus."
     },
     "hide": {
@@ -41,12 +42,26 @@
       "confirm": "Ukryj ikonę",
       "body": "Po ukryciu otworzysz okno ponownie, uruchamiając Argusa jeszcze raz. Próbkowanie w tle i reguły działają normalnie.",
       "toast": "Ikona w zasobniku ukryta. Możesz ją ponownie pokazać w dowolnej chwili na stronie Komponenty."
+    },
+    "closeQuit": {
+      "title": "Zakończyć Argusa?",
+      "body": {
+        "both": "Monitor paska zadań i monitor pulpitu zamkną się razem z Argusem. „Działaj dalej” włącza opcję „Po zamknięciu działaj dalej w tle”.",
+        "taskbar": "Monitor paska zadań zamknie się razem z Argusem. „Działaj dalej” włącza opcję „Po zamknięciu działaj dalej w tle”.",
+        "desktop": "Monitor pulpitu zamknie się razem z Argusem. „Działaj dalej” włącza opcję „Po zamknięciu działaj dalej w tle”."
+      },
+      "keep": "Działaj dalej",
+      "quit": "Zakończ mimo to",
+      "dontAsk": "Nie pytaj ponownie"
+    },
+    "metric": {
+      "title": "Wyświetlany odczyt",
+      "desc": "Trend, Procent i Liczba zmieniają kolor według progów tego odczytu.",
+      "runner": "Im wyższa wartość, tym szybszy biegacz. Kolor zmienia się na bursztynowy od 70% użycia pamięci i na czerwony od 90%."
     }
   },
   "metrics": {
     "title": "Wyświetlane odczyty",
-    "desc": "Przeciągnij kategorię lub odczyt, aby zmienić kolejność. Przy więcej niż jednym GPU, dysku lub karcie sieciowej odczyty można wybrać dla każdego urządzenia.",
-    "taskbarDesc": "Przeciągaj kategorie lub odczyty, aby zmienić kolejność; najedź na wybrany odczyt, aby zmienić jego nazwę lub zamienić miejscami odczyt i zapis.",
     "group": {
       "cpu": "CPU",
       "memory": "Pamięć",
@@ -54,7 +69,8 @@
       "disk": "Dysk",
       "network": "Sieć",
       "board": "Płyta główna",
-      "other": "Inne"
+      "other": "Inne",
+      "npu": "NPU"
     },
     "all": {
       "disk": "Inteligentne wyświetlanie dysków",
@@ -200,6 +216,12 @@
       "numbered": "Wentylator {index}",
       "short": "Went.",
       "option": "Wentylator"
+    },
+    "npu": {
+      "short": "NPU",
+      "option": "Wykorzystanie",
+      "tag": "Obc.",
+      "name": "NPU"
     }
   },
   "desktop": {
@@ -214,19 +236,20 @@
     },
     "layout": {
       "title": "Układ",
-      "desc": "Panel układa grupy urządzeń pionowo; pasek ustawia je poziomo i zawija między grupami, gdy brakuje miejsca.",
       "panel": "Panel",
       "strip": "Pasek"
     },
     "style": {
       "title": "Styl",
+      "tiles": "Kafelki",
+      "matrix": "Matryca",
       "list": "Lista",
       "curves": "Krzywe",
-      "gauges": "Wskaźniki"
+      "gauges": "Wskaźniki",
+      "classic": "Klasyczny"
     },
     "grouping": {
       "title": "Grupowanie",
-      "desc": "Jak style Lista i Krzywe oddzielają odczyty poszczególnych urządzeń.",
       "cards": "Karty",
       "stripes": "Kolorowe paski",
       "rules": "Linie podziału"
@@ -239,7 +262,7 @@
     },
     "clickThrough": {
       "title": "Przepuszczanie kliknięć",
-      "desc": "Kliknięcia i przeciągnięcia trafiają do okna pod spodem. Po włączeniu można to wyłączyć tylko na tej stronie."
+      "desc": "Kliknięcia i przeciągnięcia trafiają do okna pod spodem. Po włączeniu można to wyłączyć w oknie Argusa."
     },
     "opacity": {
       "title": "Krycie"
@@ -248,13 +271,42 @@
       "open": "Otwórz Argusa",
       "topmost": "Zawsze na wierzchu",
       "locked": "Zablokuj położenie",
-      "settings": "Ustawienia komponentów…",
+      "settings": "Edytuj monitor pulpitu…",
       "hide": "Wyłącz monitor pulpitu",
       "look": "Układ",
+      "tiles": "Panel z kafelkami",
+      "matrix": "Panel z matrycą",
       "list": "Panel listy",
       "curves": "Panel krzywych",
       "gauges": "Panel wskaźników",
       "strip": "Pasek"
+    },
+    "background": {
+      "title": "Krycie tła",
+      "fixed": "Argus działa z nieprzezroczystymi oknami, więc to ustawienie nic nie zmienia."
+    },
+    "zoom": {
+      "title": "Powiększenie"
+    },
+    "width": {
+      "title": "Szerokość",
+      "brief": "Skrócona",
+      "full": "Pełna",
+      "double": "Dwie kolumny"
+    },
+    "graph": {
+      "title": "Wykres",
+      "desc": "Co kafelki pokazują obok wartości. Zmiana tutaj dotyczy wszystkich urządzeń; dla pojedynczego urządzenia wybierz inny wykres w karcie Zawartość.",
+      "curve": "Krzywa",
+      "bar": "Pasek",
+      "none": "Brak"
+    },
+    "devices": {
+      "swap": "Zamień miejscami oba odczyty"
+    },
+    "card": {
+      "title": "Karta odczytu po najechaniu",
+      "desc": "Gdy wskaźnik spoczywa na grupie odczytów, obok pojawia się przegląd urządzenia i najbardziej obciążające aplikacje. Niedostępne przy włączonej opcji „Przepuszczaj kliknięcia”."
     }
   },
   "taskbar": {
@@ -276,23 +328,23 @@
     },
     "style": {
       "title": "Styl",
-      "desc": "Krzywe, kapsułki i duże cyfry wymagają miejsca na dwa wiersze tekstu; na niższym pasku zadań są wyświetlane jako etykiety.",
       "labels": "Etykiety",
+      "graphs": "Dwuwierszowe krzywe",
       "curves": "Krzywe",
       "capsules": "Kapsułki",
       "figures": "Duże cyfry"
     },
     "panel": {
-      "settings": "Ustawienia komponentów…",
+      "settings": "Edytuj monitor paska zadań…",
       "adjust": "Dostosuj położenie",
       "hide": "Wyłącz monitor paska zadań"
     },
     "rows": {
       "title": "Wiersze",
-      "desc": "Układa etykiety w dwóch wierszach lub jednym na poziomym pasku zadań; niski pasek zawsze używa jednego.",
       "two": "Dwa wiersze",
       "one": "Jeden wiersz"
     },
+    "compactLayout": "Układ zwarty",
     "color": {
       "title": "Kolor wartości",
       "desc": "Kolor wartości w stanie normalnym; po przekroczeniu progów zmienia się zgodnie z nimi.",
@@ -303,7 +355,6 @@
     },
     "labelColor": {
       "title": "Kolor etykiet",
-      "desc": "Kolor tylko etykiet urządzeń (CPU, RAM, GPU itp.); progi go nie zmieniają.",
       "system": "Jednokolorowy",
       "device": "Kolorowy",
       "custom": "Własny",
@@ -316,8 +367,7 @@
       "large": "Duży"
     },
     "opacity": {
-      "title": "Krycie",
-      "desc": "Krycie tekstu i kafelków monitora. Jego okno nie rysuje tła, więc pasek zadań zawsze prześwituje."
+      "title": "Krycie"
     },
     "format": {
       "title": "Format liczb",
@@ -334,8 +384,6 @@
         "desc": "Średnia z 3 ostatnich próbek"
       },
       "custom": "Własny",
-      "unfold": "Pokaż opcje",
-      "fold": "Ukryj opcje",
       "brief": {
         "title": "Zapis szybkości",
         "desc": "Skrócony zapis pomija B i /s, zostawiając tylko pierwszą literę jednostki."
@@ -371,14 +419,6 @@
         "tenths": "1 miejsce po przecinku",
         "bare": "Bez znaku %"
       }
-    },
-    "name": {
-      "open": "Zmień nazwę na pasku zadań",
-      "label": "Nazwa na pasku zadań",
-      "hint": "Tylko dla monitora paska zadań, do {max} znaków. Pozostaw puste, aby użyć nazwy domyślnej.",
-      "preview": "Podgląd paska zadań",
-      "reset": "Przywróć nazwę domyślną",
-      "shown": "„{name}”"
     },
     "cut": {
       "title": {
@@ -424,13 +464,10 @@
       "allDiskRates": "Szybkości aplikacji to sumy dla wszystkich dysków.",
       "allNetworkRates": "Szybkości aplikacji to sumy dla wszystkich kart sieciowych.",
       "networkUnavailable": "Dane o ruchu sieciowym poszczególnych procesów są niedostępne.",
+      "npuUnavailable": "Użycie NPU przez poszczególne procesy jest niedostępne.",
       "more": "Więcej działań",
       "performance": "Otwórz na stronie Wydajność",
       "history": "Pokaż historię"
-    },
-    "swap": {
-      "label": "Zamień kolejność",
-      "undo": "Przywróć domyślną kolejność"
     },
     "font": {
       "title": "Czcionka",
@@ -438,7 +475,6 @@
     },
     "fontWeight": {
       "title": "Grubość czcionki",
-      "desc": "Standardowa używa zwykłych etykiet i średnio pogrubionych wartości; Pogrubiona pogrubia cały tekst monitora paska zadań.",
       "standard": "Standardowa",
       "bold": "Pogrubiona"
     },
@@ -470,6 +506,10 @@
       "fromTop": "Od górnej krawędzi paska zadań",
       "hint": "Przeciągnij monitor, aby go przesunąć; przyciąga się do krawędzi i do najdalszego punktu, w którym widać wszystkie odczyty. Kliknięcie w innym miejscu również kończy.",
       "done": "Gotowe"
+    },
+    "card": {
+      "title": "Karta odczytu po najechaniu",
+      "desc": "Gdy wskaźnik spoczywa na odczycie, pojawia się przegląd urządzenia i najbardziej obciążające aplikacje; na „+N” widać listę odczytów, które się nie zmieściły."
     }
   },
   "planned": {
@@ -497,7 +537,7 @@
   },
   "thresholds": {
     "title": "Wysoki i krytyczny",
-    "desc": "Wspólne dla monitorów pulpitu i paska zadań; ikona w zasobniku (oprócz Biegacza) używa wiersza wykorzystania CPU. Wartości zmieniają kolor na bursztynowy przy progu Wysoki i na czerwony przy Krytyczny; Utrzymanie określa, jak długo wartość musi przekraczać próg, zanim to nastąpi.",
+    "desc": "Wspólne dla monitorów pulpitu i paska zadań oraz wszystkich zmieniających się stylów ikony w zasobniku oprócz Biegacza. Wartości zmieniają kolor na bursztynowy przy progu Wysoki i na czerwony przy Krytyczny. Utrzymanie określa, jak długo wartość musi przekraczać próg, zanim to nastąpi.",
     "reading": "Odczyt",
     "now": "Teraz",
     "high": "Wysoki",
@@ -509,5 +549,61 @@
     "reset": "Przywróć domyślne",
     "resetAll": "Przywróć wszystkie domyślne",
     "note": "Temperatura dysku domyślnie przyjmuje temperaturę ostrzegawczą dysku (lub 70 °C); bateria dotyczy tylko zasilania z baterii."
+  },
+  "editor": {
+    "edit": "Edytuj…",
+    "shows": "{style} · {names}",
+    "showsMore": {
+      "one": "{style} · {names} i inne ({count} pozycja)",
+      "few": "{style} · {names} i inne ({count} pozycje)",
+      "many": "{style} · {names} i inne ({count} pozycji)",
+      "other": "{style} · {names} i inne ({count} pozycji)"
+    },
+    "at": "{monitor} › {tab}",
+    "openAt": "Otwórz w edytorze",
+    "tab": {
+      "content": "Zawartość",
+      "look": "Wygląd",
+      "window": "Okno",
+      "place": "Położenie"
+    },
+    "show": "Pokaż",
+    "nothing": "Brak wyświetlanych odczytów",
+    "remove": "Usuń",
+    "empty": "Nie jest wyświetlane żadne urządzenie. Dodaj je poniżej.",
+    "add": "Dodaj urządzenie",
+    "back": "Wstecz",
+    "device": {
+      "readings": "Odczyty",
+      "names": "Nazwy",
+      "graph": "Wykres",
+      "device": "Urządzenie",
+      "single": "Standardowa",
+      "double": "Podwójna"
+    },
+    "look": {
+      "size": "Rozmiar",
+      "colors": "Kolor i krycie",
+      "text": "Tekst",
+      "layout": "Układ"
+    },
+    "place": {
+      "end": "Strona",
+      "drag": "Przeciągnij na pasku zadań",
+      "adjust": "Dostosuj położenie"
+    },
+    "stage": {
+      "zoomed": "Powiększenie {zoom}%",
+      "width": "Rzeczywisty rozmiar · szerokość {width}",
+      "actual": "Rzeczywisty rozmiar",
+      "night": "Ciemne tło",
+      "day": "Jasne tło",
+      "white": "Białe tło",
+      "taskbar": "Pasek zadań · {display}"
+    },
+    "title": {
+      "desktop": "Edycja monitora pulpitu",
+      "taskbar": "Edycja monitora paska zadań"
+    }
   }
 }

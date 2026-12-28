@@ -664,8 +664,8 @@ impl Desktop {
         });
         json!({
             "located": located,
-            "settings": active(&self.nav.settings_rail, &super::settings::SECTIONS),
-            "components": active(&self.nav.components_rail, &super::components::SECTIONS),
+            "settings": active(&self.nav.settings_rail, super::settings::SECTIONS),
+            "components": active(&self.nav.components_rail, super::components::SECTIONS),
             "cards": { "settings": cards("settings"), "components": cards("components") },
             "search": {
                 "settings": {

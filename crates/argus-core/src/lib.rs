@@ -53,6 +53,8 @@ pub mod power;
 #[cfg(windows)]
 pub mod privilege;
 pub mod process;
+#[cfg(target_os = "linux")]
+mod procfs;
 pub mod rules;
 mod serde_intern;
 pub mod services;

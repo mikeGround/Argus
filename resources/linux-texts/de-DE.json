@@ -1,0 +1,179 @@
+{
+  "actions": {
+    "end": {
+      "error": {
+        "critical": "Es handelt sich um einen kritischen Systemprozess. Das Beenden würde Linux zum Absturz bringen; die Aktion wurde blockiert."
+      }
+    },
+    "suspend": {
+      "error": {
+        "refused": "Es handelt sich um einen Systemprozess, Linux hat ihn eingefroren, oder beim Anhalten würden der Bildschirm oder Argus nicht mehr reagieren.",
+        "critical": "{name} ist ein kritischer Systemprozess. Das Anhalten würde Linux einfrieren; die Aktion wurde blockiert."
+      }
+    },
+    "error": {
+      "accessDeniedPrivileged": "Linux hat den Vorgang auch mit Administratorrechten abgelehnt. Möglicherweise schützt Linux oder eine Sicherheitssoftware diesen Prozess.",
+      "accessDenied": "Zugriff verweigert."
+    }
+  },
+  "performance": {
+    "memory": {
+      "committedDescription": "Speicher, den Linux Prozessen und sich selbst zugesichert hat. Jede zugesicherte Seite braucht Platz im RAM oder in der Auslagerungsdatei.",
+      "commitLimitDescription": "{left} frei; höchste Zusicherung seit dem Start von Linux: {peak}"
+    },
+    "gpu": {
+      "utilSource": {
+        "windows": "Linux-Engines"
+      }
+    }
+  },
+  "processes": {
+    "column": {
+      "sessionId": {
+        "title": "Nummer der Linux-Sitzung, zu der der Prozess gehört."
+      },
+      "userName": {
+        "title": "Linux-Konto, unter dem der Prozess ausgeführt wird."
+      },
+      "type": {
+        "title": "Einordnung: App, Hintergrundprozess oder Systemprozess."
+      }
+    },
+    "basePriorityBetween": "Von Linux festgelegte Basispriorität zwischen {below} und {above}.",
+    "basePriorityCustom": "Von Linux festgelegte Basispriorität dieses Prozesses.",
+    "cores": {
+      "note": {
+        "all": "Keine Beschränkung: Linux verteilt auf alle Kerne."
+      }
+    },
+    "appMark": {
+      "suspended": "App: von Linux angehalten"
+    },
+    "visibility": {
+      "processHint": "Linux-Komponenten und -Prozesse in der zusätzlichen Ausblendliste ausblenden und die immer angezeigte Liste beibehalten. Ändert nur die angezeigte Liste."
+    },
+    "section": {
+      "windows": "Systemprozesse"
+    },
+    "type": {
+      "windows": "Systemprozess"
+    }
+  },
+  "services": {
+    "error": {
+      "accessDeniedPrivileged": "Linux hat die Änderung am Dienst „{name}“ abgelehnt. Möglicherweise schützt Linux oder eine Sicherheitssoftware diesen Dienst.",
+      "accessDenied": "Keine Berechtigung zum Ändern des Dienstes „{name}“."
+    },
+    "cause": {
+      "accessDeniedPrivileged": "Linux hat den Vorgang abgelehnt. Möglicherweise schützt Linux oder eine Sicherheitssoftware diesen Dienst."
+    },
+    "manageHint": "Für Änderungen an Systemdiensten fragt das System nach einer Berechtigung; Benutzerdienste brauchen keine."
+  },
+  "settings": {
+    "hotkey": {
+      "hint": {
+        "maybeTaken": "Wenn nach dem Drücken einer Kombination nichts passiert, wird sie möglicherweise von Linux oder einer anderen App verwendet."
+      },
+      "warning": {
+        "printScreen": "{shortcut} kann mit dem Linux-Screenshot oder einer Screenshot-App in Konflikt stehen."
+      },
+      "error": {
+        "taken": "{shortcut} wird von Linux oder einem anderen Programm verwendet, möglicherweise einer weiteren Argus-Instanz. Wählen Sie eine andere Kombination."
+      },
+      "issue": {
+        "reserved": "{shortcut} wird von Linux oder den meisten Apps verwendet."
+      }
+    },
+    "motion": {
+      "ui": {
+        "desc": "Seiten- und Dialogübergänge, die verschiebbare Auswahlmarkierung und Symbolanimationen. Folgt standardmäßig der Linux-Einstellung für Animationseffekte."
+      }
+    },
+    "about": {
+      "tagline": "Ein schneller, moderner und informativer Task-Manager für Linux.",
+      "diagnostics": {
+        "windows": "Linux-Version",
+        "systemScale": "Linux-Skalierung"
+      }
+    },
+    "theme": {
+      "system": "Wie das System"
+    },
+    "typeGroups": {
+      "desc": "Gruppiert in den Ansichten „Apps“ und „Liste“ nach Apps, Hintergrundprozessen und Systemprozessen. Automatisch gruppiert nur bei Sortierung nach Namen."
+    },
+    "startup": {
+      "autostart": {
+        "title": "Beim Anmelden starten"
+      },
+      "closeToTray": {
+        "desc": "Nach dem Schließen des Fensters läuft Argus im Hintergrund weiter; Desktopmonitor, Verlauf und Regeln arbeiten weiter.",
+        "off": "Das Schließen des Fensters beendet Argus; Desktopmonitor, Verlauf und Regeln enden damit."
+      }
+    },
+    "rules": {
+      "title": "Prioritäten und CPU-Kerne beim Programmstart automatisch anwenden"
+    },
+    "data": {
+      "history": {
+        "record": {
+          "memoryDetailDesc": "Zugesichert, im Cache, komprimiert"
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "background": {
+      "hotkeyTaken": "{shortcut} wird von Linux oder einer anderen Anwendung verwendet, möglicherweise von einer weiteren Argus-Instanz. In den Einstellungen eine andere Kombination wählen."
+    },
+    "privilege": {
+      "risk": "Nur geprüfte Argus-Kopien in diesem Linux-Konto können den Dienst nutzen. Diese Aktionen erfordern keine erneute Freigabe und können Schutzprogramme oder Backups stören. Argus nur aus vertrauenswürdigen Quellen beziehen.",
+      "body": "Argus läuft mit Standardrechten. Einige Systemprozesse lassen sich damit nicht auslesen, beenden oder anpassen. Der optionale privilegierte Dienst läuft im Hintergrund als root und ermöglicht:"
+    },
+    "components": {
+      "body": "Den Systemzustand ohne Fenster im Blick: Infobereich und Desktop können aktuelle Werte zeigen."
+    }
+  },
+  "details": {
+    "noAccess": "Die aktuellen Rechte reichen zum Lesen von Befehlszeile und Benutzerinformationen nicht aus.",
+    "inspector": {
+      "modules": "Bibliotheken"
+    }
+  },
+  "startup": {
+    "toggle": {
+      "error": {
+        "accessDenied": "Zugriff verweigert: Autostarteintrag {name} konnte nicht geändert werden.",
+        "taskAccessDenied": "Zugriff verweigert: Geplante Aufgabe {name} konnte nicht geändert werden.",
+        "taskAccessDeniedElevated": "Zugriff verweigert: Geplante Aufgabe {name} konnte auch mit Argus als Administrator nicht geändert werden."
+      }
+    },
+    "delete": {
+      "error": {
+        "accessDenied": "Zugriff verweigert: Autostart-App {name} konnte nicht gelöscht werden.",
+        "taskAccessDenied": "Zugriff verweigert: Geplante Aufgabe {name} konnte nicht gelöscht werden.",
+        "taskAccessDeniedElevated": "Zugriff verweigert: Geplante Aufgabe {name} konnte auch mit Argus als Administrator nicht gelöscht werden."
+      }
+    },
+    "search": "Nach Name oder Befehl suchen"
+  },
+  "common": {
+    "languageSystem": "Wie das System"
+  },
+  "components": {
+    "tray": {
+      "show": {
+        "onlyRelaunch": "Globale Tastenkombination und Desktopmonitor sind ausgeschaltet: Nach dem Schließen öffnet nur ein erneuter Start von Argus das Fenster."
+      },
+      "moved": {
+        "desc": "Symbol, Verhalten beim Schließen und das Intervall im Infobereich."
+      }
+    },
+    "thresholds": {
+      "desc": "Desktopmonitor und alle Live-Symbole außer dem Läufer teilen diese Schwellen: Werte werden bei der hohen Schwelle gelb, bei der kritischen rot, sobald sie so lange wie angegeben überschritten sind."
+    }
+  },
+  "connections": {
+    "unowned": "Unbekannter Prozess"
+  }
+}

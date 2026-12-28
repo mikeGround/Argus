@@ -811,7 +811,7 @@ mod native {
         }
         std::fs::read_to_string(format!("/proc/{pid}/stat"))
             .ok()
-            .and_then(|text| crate::collector::linux::parse_stat(&text))
+            .and_then(|text| crate::procfs::parse_stat(&text))
             .map(|stat| stat.comm)
             .unwrap_or_default()
     }

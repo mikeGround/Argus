@@ -583,7 +583,6 @@
       "windows": "Механизмы Windows",
       "process": "Механизмы процессов",
       "nvml": "Ядро GPU NVIDIA",
-      "macos": "Движки IOKit",
       "linux": "Движки Linux"
     },
     "engineUtilization": "Использование механизма",

@@ -570,7 +570,6 @@
       "windows": "Windows engines",
       "process": "Process engines",
       "nvml": "NVIDIA GPU core",
-      "macos": "IOKit engines",
       "linux": "Linux engines"
     },
     "engineUtilization": "Engine utilization",

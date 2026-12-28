@@ -12,7 +12,6 @@ use super::tool_window::ToolWindow;
 use super::*;
 use crate::frontend::backend::settings_edit::{self, SettingsEdit};
 use argus_core::rules::{ProcessRule, RuleCores, Unfit};
-use argus_view_logic::cores::{Layout, Picker};
 use argus_view_logic::rules as logic;
 use gpui_kit::component::ActiveTheme as _;
 
@@ -490,7 +489,7 @@ impl Desktop {
             Some(Err(unfit)) => Some(*unfit),
             _ => None,
         };
-        let picker = Picker::new(Layout::clone(&layout), limits.and_then(Result::ok));
+        let picker = super::cores::picker(&layout, limits.and_then(Result::ok));
         let text = picker.text();
         let numbers = cx.new(|cx| {
             let mut state = InputState::new(window, cx);

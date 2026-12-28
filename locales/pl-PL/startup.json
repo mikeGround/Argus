@@ -13,9 +13,6 @@
     "userAutostart": "Folder autostartu (bieżący użytkownik)",
     "systemAutostart": "Folder autostartu (wszyscy użytkownicy)"
   },
-  "menu": {
-    "copyCommand": "Kopiuj polecenie"
-  },
   "delete": {
     "title": "Usunąć aplikację autostartu {name}?",
     "registry": "Wpis „{entry}” zostanie usunięty z lokalizacji {location}. Tej operacji nie można cofnąć; sam program zostanie zachowany.",
@@ -39,7 +36,8 @@
   "search": "Szukaj nazwy, wydawcy lub polecenia",
   "column": {
     "publisher": "Wydawca",
-    "location": "Lokalizacja"
+    "location": "Lokalizacja",
+    "trigger": "Wyzwalacz"
   },
   "missing": {
     "label": "Brak pliku",
@@ -71,5 +69,13 @@
     "folder": "Folder autostartu",
     "package": "Pakiet aplikacji",
     "task": "Zaplanowane zadanie"
+  },
+  "trigger": {
+    "boot": "Rozruch",
+    "logon": "Logowanie",
+    "time": "O określonej porze",
+    "daily": "Codziennie",
+    "weekly": "Co tydzień",
+    "monthly": "Co miesiąc"
   }
 }

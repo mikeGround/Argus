@@ -72,6 +72,7 @@ use crate::{Options, native_runtime::Host};
 use answers::Answer;
 use argus_core::tr;
 pub(in crate::frontend) use argus_view_logic::page::Page;
+pub(in crate::frontend) use argus_view_logic::platform;
 use argus_view_logic::side_nav::{self, SideNav};
 pub(in crate::frontend) use argus_view_logic::views::{
     ConnectionView, CpuMode, DevicePage, ProcessView, TreemapMode,

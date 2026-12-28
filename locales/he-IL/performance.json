@@ -573,7 +573,8 @@
     "utilSource": {
       "windows": "מנועי Windows",
       "process": "מנועי תהליכים",
-      "nvml": "ליבת GPU של NVIDIA"
+      "nvml": "ליבת GPU של NVIDIA",
+      "linux": "מנועי Linux"
     },
     "engineUtilization": "ניצול מנועים",
     "dedicatedMemory": "זיכרון GPU ייעודי",

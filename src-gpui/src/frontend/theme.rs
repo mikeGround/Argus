@@ -559,6 +559,12 @@ fn resolve_families(cx: &App) {
                         .into_iter()
                         .find(|name| installed(name))
                         .map(SharedString::new_static)
+                        .or_else(|| {
+                            let mono = kind == Kind::Mono;
+                            crate::system_fonts::desktop_family(mono)
+                                .filter(|name| installed(name))
+                                .map(SharedString::from)
+                        })
                         .unwrap_or_else(|| {
                             if kind == Kind::Mono {
                                 cx.theme().mono_font_family.clone()

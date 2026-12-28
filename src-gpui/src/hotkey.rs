@@ -122,14 +122,27 @@ pub(crate) fn character_key(text: &str) -> Option<(String, bool)> {
     Some((code, shifted))
 }
 
+/// The active keyboard layout, as the shell reads it over its connection to
+/// the X server.
+#[cfg(not(windows))]
+pub(crate) struct KeyboardLayout {
+    /// Which of the offered keys types a character, and whether with Shift.
+    pub typing: for<'a> fn(char, &[&'a str]) -> Option<(&'a str, bool)>,
+    /// What a key prints.
+    pub printed: fn(&str) -> Option<char>,
+}
+
+#[cfg(not(windows))]
+pub(crate) static LAYOUT: std::sync::OnceLock<KeyboardLayout> = std::sync::OnceLock::new();
+
 #[cfg(not(windows))]
 pub(crate) fn character_key(text: &str) -> Option<(String, bool)> {
     let mut chars = text.chars();
     let (character, None) = (chars.next()?, chars.next()) else {
         return None;
     };
-    let offered = TABLE.keys.iter().map(|key| key.code.as_str());
-    let (code, shifted) = crate::shell::typing(character, offered)?;
+    let offered: Vec<_> = TABLE.keys.iter().map(|key| key.code.as_str()).collect();
+    let (code, shifted) = (LAYOUT.get()?.typing)(character, &offered)?;
     Some((code.to_owned(), shifted))
 }
 
@@ -164,7 +177,7 @@ pub(crate) fn character_label(code: &str) -> Option<String> {
     if !matches!(key.group.as_str(), "letter" | "digit" | "symbol") {
         return None;
     }
-    crate::shell::printed(code).map(String::from)
+    (LAYOUT.get()?.printed)(code).map(String::from)
 }
 
 #[cfg(windows)]

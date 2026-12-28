@@ -11,8 +11,7 @@
     "selectTip": "Zaznacz aplikację lub proces, aby zobaczyć szczegóły. Zaznacz go ponownie, aby wyczyścić zaznaczenie.",
     "closeTip": "Użyj {icon} na pasku narzędzi strony, aby zwinąć panel.",
     "tips": "Wskazówki",
-    "tipsCollapse": "Zwiń wskazówki",
-    "tipsExpand": "Rozwiń wskazówki",
+    "tipsDismiss": "Nie pokazuj więcej wskazówek",
     "cpu": "Procesor",
     "cores": {
       "one": "{count} rdzeń",
@@ -61,7 +60,7 @@
     "totals": "Sumy",
     "location": "Lokalizacja pliku",
     "commandLine": "Wiersz polecenia",
-    "version": "Wersja pliku"
+    "version": "Wersja i podpis"
   },
   "parent": "Proces nadrzędny",
   "parentLink": "{name} ({pid})",
@@ -92,6 +91,7 @@
   "workingSet": "Zestaw roboczy",
   "commit": "Rozmiar zadeklarowany",
   "peak": " (szczyt {value})",
+  "inBrackets": " ({text})",
   "contextSwitches": "Przełączenia kontekstu",
   "pageFaults": "Błędy strony",
   "eventRate": "{value}/s",
@@ -138,5 +138,22 @@
     "wait": "Kod przyczyny oczekiwania",
     "cpu": "Czas CPU (ms)",
     "switches": "Przełączenia kontekstu"
+  },
+  "signature": {
+    "verified": "Zweryfikowany",
+    "signed": "Zweryfikowany · {signer}",
+    "catalog": " (podpis z katalogu Windows)",
+    "package": "Pakiet aplikacji",
+    "packageOf": "Pakiet aplikacji · {signer}",
+    "installed": " (zweryfikowany przez Windows podczas instalacji)",
+    "offline": "Podpis zgadza się z plikiem, a ten komputer ufa certyfikatowi. Sprawdzenie odbywa się na tym komputerze i nie ustala przez internet, czy certyfikat unieważniono.",
+    "invalid": "Nieprawidłowy: {reason}",
+    "modified": "plik zmieniono po podpisaniu",
+    "untrusted": "ten komputer nie ufa certyfikatowi",
+    "expired": "certyfikat wygasł",
+    "damaged": "dane podpisu lub certyfikat są nieprawidłowe",
+    "unconfirmed": "Nie można potwierdzić",
+    "unconfirmedHint": "Plik ma podpis cyfrowy, ale na tym komputerze brakuje certyfikatów wystawcy potrzebnych do jego potwierdzenia. Argus nie pobiera ich z internetu.",
+    "checking": "Sprawdzanie…"
   }
 }

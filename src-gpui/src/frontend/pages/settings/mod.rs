@@ -33,18 +33,7 @@ pub(in crate::frontend) use animation::AdapterListing;
 pub(in crate::frontend) use cards::BODY_INDENT;
 pub(in crate::frontend) use plugins::PluginPanel;
 
-pub(super) const SECTIONS: [&str; 10] = [
-    "language",
-    "startup",
-    "hotkey",
-    "privilege",
-    "motion",
-    "data",
-    "ai",
-    "rules",
-    "update",
-    "transfer",
-];
+pub(super) use argus_view_logic::platform::SETTINGS_SECTIONS as SECTIONS;
 fn section_icon(section: &str) -> &'static str {
     match section {
         "language" => "GlobeIcon",
@@ -188,8 +177,8 @@ impl Desktop {
                 && status.version.is_some()
         });
         let sections = SECTIONS
-            .into_iter()
-            .map(|section| RailSection {
+            .iter()
+            .map(|&section| RailSection {
                 headed: true,
                 entry: RailEntry {
                     key: section,
@@ -467,59 +456,17 @@ impl Desktop {
                 if self.kernel_sensors_supported() {
                     cards.push(self.sensors_card(window, cx));
                 }
-                cards.push(self.task_manager_card(cx));
+                if platform::TASK_MANAGER {
+                    cards.push(self.task_manager_card(cx));
+                }
                 if self.portable() {
                     cards.push(self.portable_cleanup_card(cx));
                 }
             }
             "motion" => {
-                let window_motion = self.toggle(
-                    "window-motion",
-                    label("settings.motion.window.title"),
-                    crate::window_motion::enabled(),
-                    false,
-                    |this, on, window, cx| {
-                        this.preference(
-                            "windowMotion",
-                            json!(if on { "on" } else { "off" }),
-                            window,
-                            cx,
-                        );
-                    },
-                    window,
-                    cx,
-                );
-                cards.push(self.setting_text(
-                    "windowMotion",
-                    "AppIcon",
-                    "settings.motion.window.title",
-                    "settings.motion.window.desc",
-                    vec![window_motion],
-                ));
-                // The Task Manager entries fade in only with the window fades on;
-                // the choice is kept while they are off.
-                use crate::frontend::backend::TASK_MANAGER_FADE;
-                let task_manager_fade = self.toggle(
-                    "task-manager-fade",
-                    label("settings.motion.taskManager.title"),
-                    self.prefs.get::<bool>(TASK_MANAGER_FADE, false),
-                    false,
-                    |this, on, window, cx| {
-                        this.preference(TASK_MANAGER_FADE, json!(on), window, cx);
-                    },
-                    window,
-                    cx,
-                );
-                cards.push(
-                    self.setting_text(
-                        "taskManagerFade",
-                        "KeyboardIcon",
-                        "settings.motion.taskManager.title",
-                        "settings.motion.taskManager.desc",
-                        vec![task_manager_fade],
-                    )
-                    .folded("taskManagerFade", crate::window_motion::enabled()),
-                );
+                if platform::WINDOW_FADES {
+                    self.window_motion_cards(&mut cards, window, cx);
+                }
                 let motion = self.motion_toggle("ui-motion", window, cx);
                 cards.push(self.setting_text(
                     "uiMotion",
@@ -583,6 +530,62 @@ impl Desktop {
             _ => {}
         }
         cards
+    }
+
+    /// Argus's own fades of its windows.
+    fn window_motion_cards(
+        &self,
+        cards: &mut Vec<SectionCard>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let window_motion = self.toggle(
+            "window-motion",
+            label("settings.motion.window.title"),
+            crate::window_motion::enabled(),
+            false,
+            |this, on, window, cx| {
+                this.preference(
+                    "windowMotion",
+                    json!(if on { "on" } else { "off" }),
+                    window,
+                    cx,
+                );
+            },
+            window,
+            cx,
+        );
+        cards.push(self.setting_text(
+            "windowMotion",
+            "AppIcon",
+            "settings.motion.window.title",
+            "settings.motion.window.desc",
+            vec![window_motion],
+        ));
+        // The Task Manager entries fade in only with the window fades on;
+        // the choice is kept while they are off.
+        use crate::frontend::backend::TASK_MANAGER_FADE;
+        let task_manager_fade = self.toggle(
+            "task-manager-fade",
+            label("settings.motion.taskManager.title"),
+            self.prefs.get::<bool>(TASK_MANAGER_FADE, false),
+            false,
+            |this, on, window, cx| {
+                this.preference(TASK_MANAGER_FADE, json!(on), window, cx);
+            },
+            window,
+            cx,
+        );
+        cards.push(
+            self.setting_text(
+                "taskManagerFade",
+                "KeyboardIcon",
+                "settings.motion.taskManager.title",
+                "settings.motion.taskManager.desc",
+                vec![task_manager_fade],
+            )
+            .folded("taskManagerFade", crate::window_motion::enabled()),
+        );
     }
 }
 

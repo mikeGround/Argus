@@ -11,6 +11,7 @@
 // - native.json and the desktop catalogs share no key;
 // - resources/plugin-policy.json says of every key whether a language plugin
 //   may translate it;
+// - resources/linux-texts/ stands for texts there are, with their placeholders;
 // - every key the Rust code looks up (tr!("…")) exists, with the same placeholders;
 // - user-facing text is not written into the code: Chinese outside comments,
 //   tests and tools/window-probe/fixtures is an error. Mark a deliberate exception with
@@ -144,6 +145,28 @@ for (const [locale, namespaces] of catalogs) {
         if (!/^(zh|ja)(-|$)/.test(locale) && !(ns === "common" && key.startsWith("languageName.")) && HAN.test(text)) error(file, `${label}: untranslated Chinese text`);
         if (/QZX\d|XZQ|\[ZX\d+XZ\]/.test(text)) error(file, `${label}: translation marker left in text`);
         for (const message of textErrors(original, text, { key: `${ns}.${key}` })) error(file, `${label}: ${message}`);
+      }
+    }
+  }
+}
+
+// The Linux build shows these in the place of the texts that speak of Windows.
+for (const locale of locales) {
+  const file = `resources/linux-texts/${locale}.json`;
+  for (const [ns, node] of Object.entries(JSON.parse(readFileSync(join(root, file), "utf8")))) {
+    for (const [key, value] of flatten(node, "", new Map(), file)) {
+      const original = catalogs.get(locale).get(ns)?.get(key);
+      if (original === undefined) {
+        error(file, `${ns}.${key} is not in locales/${locale}`);
+        continue;
+      }
+      const forms = (text) => (typeof text === "string" ? { text } : text);
+      for (const [form, text] of Object.entries(forms(value))) {
+        const replaced = forms(original)[form];
+        if (replaced === undefined) error(file, `${ns}.${key}: ${locale} has no form "${form}" of it`);
+        else if (!same(placeholders(text), placeholders(replaced))) error(file, `${ns}.${key}: placeholders ${list(placeholders(text))}, the text it stands for has ${list(placeholders(replaced))}`);
+        else if (tags(text) !== tags(replaced)) error(file, `${ns}.${key}: tags differ from the text it stands for`);
+        if (!/^(zh|ja)(-|$)/.test(locale) && HAN.test(text)) error(file, `${ns}.${key}: untranslated Chinese text`);
       }
     }
   }

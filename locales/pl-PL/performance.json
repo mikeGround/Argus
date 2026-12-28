@@ -33,7 +33,6 @@
     "restore": "Przywróć domyślny widok"
   },
   "cpu": {
-    "coreType": "Typ rdzenia",
     "coreKind": {
       "p": "Rdzenie P",
       "e": "Rdzenie E",
@@ -50,19 +49,9 @@
       "lp": "Tylko rdzenie LP E"
     },
     "filterAll": "Wszystkie",
-    "filterTitle": {
-      "all": "Pokaż wszystkie procesory logiczne",
-      "p": "Pokaż tylko rdzenie wydajnościowe (rdzenie P)",
-      "e": "Pokaż tylko rdzenie energooszczędne (rdzenie E)",
-      "lp": "Pokaż tylko rdzenie energooszczędne niskiej mocy (rdzenie LP E)"
-    },
     "graph": "Wykres CPU",
     "overall": "Ogólny",
     "logical": "Logiczne",
-    "modeTitle": {
-      "overall": "Łączne wykorzystanie wszystkich procesorów logicznych",
-      "logical": "Osobny wykres dla każdego procesora logicznego"
-    },
     "pages": "Strony CPU",
     "page": {
       "overview": "Przegląd",
@@ -70,13 +59,13 @@
     },
     "filterShort": {
       "p": "Rdzenie P",
-      "e": "Rdzenie E",
-      "lp": "Rdzenie LP E"
+      "e": "Rdzenie E"
     },
     "utilizationChart": "% wykorzystania",
     "total": "Łącznie",
     "kernel": "Jądro",
     "kernelTime": "Czas jądra",
+    "showCoreMetrics": "Pokaż dane poszczególnych rdzeni",
     "showKernelTime": "Pokaż czas jądra",
     "coreTip": "Procesor logiczny {index}, rdzeń fizyczny {core}",
     "coreTipP": "Procesor logiczny {index}, rdzeń fizyczny {core} (rdzeń P)",
@@ -163,7 +152,6 @@
     "source": "Źródło: {source}",
     "smuPending": "Odczytywanie rozszerzonych czujników",
     "smuUnavailable": "Rozszerzone czujniki niedostępne",
-    "smuUnsupported": "Nierozpoznana tablica czujników: {version}",
     "columnCore": "Rdzeń",
     "columnClock": "Zegar",
     "columnEffective": "Efektywny zegar",
@@ -316,6 +304,14 @@
     "inUseCompressed": "W użyciu (skompresowana)",
     "available": "Dostępna",
     "committed": "Zadeklarowana",
+    "committedPageFile": "Plik stronicowania {value}",
+    "committedValue": "Zadeklarowana {value}",
+    "committedDescription": "Pamięć, którą Windows przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub w pliku stronicowania.",
+    "commitLimitValue": "Limit deklaracji {value}",
+    "commitLimitSplit": "Pamięć fizyczna {memory} plus plik stronicowania {file}",
+    "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia Windows to {peak}",
+    "pageFileUsage": "Plik stronicowania: używane {used} (szczyt {peak}), przydzielone {size}",
+    "pageFileDescription": "Przy kilku plikach stronicowania szczyt jest sumą szczytów poszczególnych plików",
     "cached": "W pamięci podręcznej",
     "pagedPool": "Pula stronicowana",
     "nonPagedPool": "Pula niestronicowana",
@@ -425,6 +421,7 @@
       "serviceOutdated": "Zaktualizuj usługę uprzywilejowaną w „Ustawienia → Uprawnienia”, aby uzyskać więcej danych SMART.",
       "smartDisabled": "SMART jest wyłączony na tym urządzeniu."
     },
+    "vendorDriver": "Ten dysk obsługuje sterownik pamięci masowej producenta ({driver}). Przy niektórych takich sterownikach odczyt stanu dysku może destabilizować Windows, dlatego Argus odczytuje stan i temperaturę tylko przez sterownik NVMe dostarczany z Windows.",
     "device": "Informacje o urządzeniu",
     "model": "Model",
     "firmware": "Oprogramowanie układowe",
@@ -581,7 +578,6 @@
       "windows": "Silniki Windows",
       "process": "Silniki procesów",
       "nvml": "Rdzeń GPU NVIDIA",
-      "macos": "Silniki IOKit",
       "linux": "Silniki Linux"
     },
     "engineUtilization": "Wykorzystanie silnika",

@@ -585,7 +585,8 @@
     "utilSource": {
       "windows": "محركات Windows",
       "process": "محركات العمليات",
-      "nvml": "نواة NVIDIA GPU"
+      "nvml": "نواة NVIDIA GPU",
+      "linux": "محركات Linux"
     },
     "engineUtilization": "استخدام المحرك",
     "dedicatedMemory": "ذاكرة GPU المخصصة",

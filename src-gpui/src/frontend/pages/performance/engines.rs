@@ -1,6 +1,7 @@
 //! The GPU view: which engines it charts, how their charts are laid
 //! out, and the memory charts sharing the height with them.
 use super::*;
+use crate::frontend::platform;
 
 /// Utilization (%) an engine has to reach within the charts' span to be charted by smart display.
 const BUSY_PERCENT: f64 = 1.;
@@ -832,25 +833,32 @@ impl Desktop {
                 cx,
             )
         };
+        let has_memory = |total: u64| platform::GPU_MEMORY_ALWAYS || total > 0;
+        let dedicated = has_memory(info.dedicated_total);
+        let shared = has_memory(info.shared_total);
         let pair = div()
             .grid()
-            .grid_cols(2)
+            .grid_cols(if dedicated && shared { 2 } else { 1 })
             .gap(px(16.))
             .flex_grow(1. - share)
             .flex_shrink(1.)
             .flex_basis(px(0.))
-            .child(div().flex().flex_col().child(memory_chart(
-                "gpu-memory-dedicated",
-                "dedicatedUsed",
-                "performance.gpu.dedicatedMemory",
-                info.dedicated_total as f64,
-            )))
-            .child(div().flex().flex_col().child(memory_chart(
-                "gpu-memory-shared",
-                "sharedUsed",
-                "performance.gpu.sharedMemory",
-                info.shared_total as f64,
-            )));
+            .children(dedicated.then(|| {
+                div().flex().flex_col().child(memory_chart(
+                    "gpu-memory-dedicated",
+                    "dedicatedUsed",
+                    "performance.gpu.dedicatedMemory",
+                    info.dedicated_total as f64,
+                ))
+            }))
+            .children(shared.then(|| {
+                div().flex().flex_col().child(memory_chart(
+                    "gpu-memory-shared",
+                    "sharedUsed",
+                    "performance.gpu.sharedMemory",
+                    info.shared_total as f64,
+                ))
+            }));
         let move_state = share_state.clone();
         let drop_state = share_state;
         out.push(
@@ -860,8 +868,9 @@ impl Desktop {
                 .flex()
                 .flex_col()
                 .child(grid)
-                .child(handle)
-                .child(pair)
+                .when(dedicated || shared, |charts| {
+                    charts.child(handle).child(pair)
+                })
                 .on_drag_move(
                     cx.listener(move |_, event: &DragMoveEvent<ShareDrag>, _, cx| {
                         let bounds = event.bounds;
@@ -892,30 +901,32 @@ impl Desktop {
         let integrated = info.intel_integrated;
         let gb_pair = |used: f64, total: f64| format!("{} / {}", gb(used), gb(total));
         let source = gpu.util_source.as_str();
-        let mut stats = vec![
-            self.hinted(
-                "gpu-stat-util",
-                Some(label("performance.gpu.utilizationHint")),
-                self.stat(
-                    label("performance.gpu.utilization"),
-                    format!("{}", f64::from(gpu.util).round()),
-                    Some("%".into()),
-                    Some(label(&format!("performance.gpu.utilSource.{source}"))),
-                ),
-            ),
+        let mut stats = vec![self.hinted(
+            "gpu-stat-util",
+            Some(label("performance.gpu.utilizationHint")),
             self.stat(
+                label("performance.gpu.utilization"),
+                format!("{}", f64::from(gpu.util).round()),
+                Some("%".into()),
+                Some(label(&format!("performance.gpu.utilSource.{source}"))),
+            ),
+        )];
+        if dedicated {
+            stats.push(self.stat(
                 label("performance.gpu.dedicatedMemory"),
                 gb_pair(gpu.dedicated_used as f64, info.dedicated_total as f64),
                 Some(gb_symbol()),
                 None,
-            ),
-            self.stat(
+            ));
+        }
+        if shared {
+            stats.push(self.stat(
                 label("performance.gpu.sharedMemory"),
                 gb_pair(gpu.shared_used as f64, info.shared_total as f64),
                 Some(gb_symbol()),
                 None,
-            ),
-        ];
+            ));
+        }
         if let Some(celsius) = gpu.temperature.map(f64::from) {
             stats.push(self.stat(
                 label("performance.gpu.temperature"),
@@ -1073,6 +1084,9 @@ impl Desktop {
             ),
             (info.driver_date.as_deref(), "performance.gpu.driverDate"),
         ] {
+            if title == "performance.gpu.driverDate" && !platform::GRAPHICS_DRIVER_FACTS {
+                continue;
+            }
             rows.push((
                 label(title),
                 plain(
@@ -1094,7 +1108,9 @@ impl Desktop {
                 )
             })
             .unwrap_or_else(missing);
-        rows.push((label("performance.gpu.directXVersion"), plain(direct_x)));
+        if platform::GRAPHICS_DRIVER_FACTS {
+            rows.push((label("performance.gpu.directXVersion"), plain(direct_x)));
+        }
         if let Some(limit) = gpu.board_power_limit.map(f64::from).filter(|v| *v != 0.) {
             rows.push((
                 label("performance.gpu.powerLimit"),

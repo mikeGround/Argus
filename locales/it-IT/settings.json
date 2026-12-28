@@ -619,6 +619,7 @@
     "tagline": "Un gestore attività per Windows veloce, moderno e ricco di informazioni.",
     "admin": "In esecuzione come amministratore.",
     "service": "In esecuzione come utente standard. Il servizio privilegiato è connesso ed esegue le azioni che richiedono diritti di amministratore.",
+    "helper": "Diritti di amministratore tramite il servizio con privilegi: è connesso, legge i dati che richiedono root ed esegue azioni sui processi di sistema.",
     "standard": "In esecuzione come utente standard. Le informazioni e le azioni per alcuni processi di sistema sono limitate.",
     "whatsNew": "Novità",
     "quit": "Esci da Argus",

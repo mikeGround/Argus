@@ -80,6 +80,8 @@ mod run_linux;
 mod sampler;
 #[cfg(not(windows))]
 mod service;
+#[cfg(not(windows))]
+mod service_state;
 mod settings;
 #[cfg(windows)]
 mod shell;

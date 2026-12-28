@@ -700,9 +700,6 @@
     "currentStandard": "当前进程：普通权限",
     "restart": "切换后将重新启动 Argus，并保留设置与历史记录。",
     "afterOnboarding": "授权后可继续完成引导，结束引导时重新启动并应用权限。",
-    "standardAccount": "当前账户没有管理员身份，无法开启自动管理员运行。可使用特权服务执行受支持的管理操作。",
-    "approval": "特权辅助程序正在等待批准。请在系统设置的登录项与扩展中允许 Argus 的后台项目，批准后重新打开开关。",
-    "openApprovalSettings": "打开登录项设置",
     "portableConfirm": {
       "title": "在免安装版中开启管理员运行？",
       "body": "开启后会在任务计划程序注册持久化任务，并在 Program Files 下的 Argus Privileged 保留受保护副本。免安装版没有系统卸载入口，移动或删除程序文件前务必先关闭此开关或使用“清理系统组件”。日常使用建议改用安装版。",

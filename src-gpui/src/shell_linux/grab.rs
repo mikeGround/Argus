@@ -235,11 +235,8 @@ fn typed(character: char) -> u32 {
 
 /// Which of the offered keys types `character` in the active layout, and
 /// whether with Shift.
-pub(crate) fn typing<'a>(
-    character: char,
-    offered: impl Iterator<Item = &'a str>,
-) -> Option<(&'a str, bool)> {
-    typing_with(&*grabs()?.keymap()?, character, offered)
+pub(crate) fn typing<'a>(character: char, offered: &[&'a str]) -> Option<(&'a str, bool)> {
+    typing_with(&*grabs()?.keymap()?, character, offered.iter().copied())
 }
 
 fn typing_with<'a>(

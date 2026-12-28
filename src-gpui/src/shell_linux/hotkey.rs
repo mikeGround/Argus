@@ -26,6 +26,10 @@ impl Registrar for System {
 
 /// Registers the saved hotkey.
 pub fn init(app: &Host, _window: &NativeWindow) {
+    let _ = crate::hotkey::LAYOUT.set(crate::hotkey::KeyboardLayout {
+        typing: grab::typing,
+        printed: grab::printed,
+    });
     let store = app.settings();
     let saved = store.get().hotkey;
     if let Ok(a) = parse(&saved) {

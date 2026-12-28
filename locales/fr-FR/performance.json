@@ -578,7 +578,6 @@
       "windows": "Moteurs Windows",
       "process": "Moteurs de processus",
       "nvml": "Cœur GPU NVIDIA",
-      "macos": "Moteurs IOKit",
       "linux": "Moteurs Linux"
     },
     "engineUtilization": "Utilisation du moteur",

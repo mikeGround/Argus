@@ -130,6 +130,7 @@
     "busy": "Trwa inna operacja na usłudze",
     "otherOwner": "Usługa uprzywilejowana jest autoryzowana dla innego konta Windows; odinstaluj ją przed instalacją",
     "incompatible": "Wersja usługi uprzywilejowanej jest niezgodna; zaktualizuj usługę w Ustawieniach",
+    "clientMismatch": "Usługa uprzywilejowana nie mogła zweryfikować tej kopii Argusa. Zaktualizuj usługę z tej kopii.",
     "foreignService": "Usługa o tej samej nazwie nie została skonfigurowana przez Argusa; operacja została zatrzymana",
     "taskManagerActive": "Zastąpienie Menedżera zadań nie zostało w pewny sposób cofnięte, więc aktualizacja lub odinstalowanie usługi zostały zatrzymane; najpierw przywróć Menedżera zadań Windows w Ustawieniach",
     "taskManagerConflict": "W kluczu IFEO pliku taskmgr.exe jest zastąpienie lub filtr ścieżki innego programu. Argus go nie nadpisze, więc aktualizacja lub odinstalowanie usługi zostały zatrzymane; wyłącz je w narzędziu, które je zapisało, i spróbuj ponownie",

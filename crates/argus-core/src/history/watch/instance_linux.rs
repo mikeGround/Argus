@@ -29,7 +29,7 @@ impl Instance {
         };
         let instance = Self { fd, pid };
         // Read once the descriptor is held: this run or none from here on.
-        let birth = crate::collector::linux::birth_ms_of(pid).map(ProcessBirthMs::from_raw);
+        let birth = crate::procfs::birth_ms_of(pid).map(ProcessBirthMs::from_raw);
         if birth != Some(ProcessBirthMs::from(created)) || instance.has_exited() != Some(false) {
             return Err(WatchError::Identity);
         }
@@ -89,7 +89,7 @@ mod tests {
         while std::fs::read_link(&link).is_ok_and(|path| path == own) {
             std::thread::yield_now();
         }
-        let raw = crate::collector::linux::birth_ms_of(child.id()).unwrap();
+        let raw = crate::procfs::birth_ms_of(child.id()).unwrap();
         let birth = UnixBirthMs::try_from(raw).unwrap();
         let run = Instance::open(child.id(), birth).ok().unwrap();
         assert!(run.program().unwrap().native_path.starts_with('/'));

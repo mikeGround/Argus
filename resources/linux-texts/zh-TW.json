@@ -1,0 +1,170 @@
+{
+  "actions": {
+    "suspend": {
+      "error": {
+        "refused": "此處理程序為系統處理程序、已由 Linux 凍結，或暫停後畫面或 Argus 會停止回應。",
+        "critical": "{name} 是系統關鍵處理程序，暫停該處理程序會使 Linux 停止回應，操作已封鎖。"
+      }
+    },
+    "error": {
+      "accessDeniedPrivileged": "即使以系統管理員權限執行，Linux 仍拒絕了此操作。該處理程序可能受到系統或安全性軟體保護。",
+      "accessDenied": "沒有權限。"
+    }
+  },
+  "performance": {
+    "memory": {
+      "committedDescription": "Linux 已向處理程序與系統本身承諾提供的記憶體。每個已認可的頁面都需要實體記憶體或分頁檔中的空間。",
+      "commitLimitDescription": "剩餘 {left}；自 Linux 啟動以來，已認可記憶體的峰值為 {peak}"
+    },
+    "gpu": {
+      "utilSource": {
+        "windows": "Linux 引擎"
+      }
+    }
+  },
+  "processes": {
+    "column": {
+      "sessionId": {
+        "title": "處理程序所屬的 Linux 工作階段編號。"
+      },
+      "userName": {
+        "title": "執行此處理程序的 Linux 帳戶。"
+      },
+      "type": {
+        "title": "處理程序的分類：應用程式、背景處理程序或系統處理程序。"
+      }
+    },
+    "basePriorityBetween": "Linux 設定的基本優先順序，介於{below}與{above}之間。",
+    "basePriorityCustom": "Linux 為此處理程序設定的基本優先順序。",
+    "cores": {
+      "note": {
+        "all": "不限制核心，由 Linux 在全部核心上排程。"
+      }
+    },
+    "appMark": {
+      "suspended": "應用程式：已被 Linux 暫停"
+    },
+    "visibility": {
+      "processHint": "隱藏 Linux 系統元件與額外隱藏清單中的處理程序，保留一律顯示清單中的項目。僅影響清單顯示。"
+    },
+    "section": {
+      "windows": "系統處理程序"
+    },
+    "type": {
+      "windows": "系統處理程序"
+    }
+  },
+  "services": {
+    "error": {
+      "accessDeniedPrivileged": "Linux 拒絕變更服務「{name}」。該服務可能受到系統或安全性軟體保護。",
+      "accessDenied": "權限不足，無法變更服務「{name}」。"
+    },
+    "cause": {
+      "accessDeniedPrivileged": "Linux 拒絕了此操作。該服務可能受到系統或安全性軟體保護。"
+    },
+    "manageHint": "變更系統服務時，系統會要求授權；使用者服務無需授權。"
+  },
+  "settings": {
+    "hotkey": {
+      "hint": {
+        "maybeTaken": "按下組合鍵後若沒有回應，該組合可能已被 Linux 或其他程式佔用。"
+      },
+      "error": {
+        "taken": "{shortcut} 已被 Linux 或其他程式（包括另一個執行中的 Argus）佔用，請選擇其他組合鍵。"
+      },
+      "issue": {
+        "reserved": "{shortcut} 用於 Linux 或大多數程式的常用操作。"
+      }
+    },
+    "motion": {
+      "ui": {
+        "desc": "頁面和彈出視窗的轉場、滑動的選取標記，以及圖示的動態效果。預設跟隨 Linux 的「動畫效果」設定。"
+      }
+    },
+    "about": {
+      "tagline": "快速、現代、資訊豐富的 Linux 工作管理員。",
+      "diagnostics": {
+        "windows": "Linux 版本"
+      }
+    },
+    "theme": {
+      "system": "與系統一致"
+    },
+    "typeGroups": {
+      "desc": "在「應用程式」和「清單」檢視中依應用程式、背景處理程序和系統處理程序分組。自動模式僅在依名稱排序時分組。"
+    },
+    "startup": {
+      "autostart": {
+        "title": "登入時啟動"
+      },
+      "closeToTray": {
+        "desc": "關閉視窗後 Argus 留在背景；桌面監視器、歷程記錄和規則繼續運作。",
+        "off": "關閉視窗會結束 Argus；桌面監視器、歷程記錄和規則隨之停止。"
+      }
+    },
+    "rules": {
+      "title": "程式啟動時自動套用優先順序與 CPU 核心"
+    },
+    "data": {
+      "history": {
+        "record": {
+          "memoryDetailDesc": "已認可、快取、壓縮"
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "background": {
+      "hotkeyTaken": "{shortcut} 已被 Linux 或其他程式（包括另一個執行中的 Argus）佔用，可在設定中更換組合鍵。"
+    },
+    "privilege": {
+      "risk": "只有目前 Linux 帳戶下通過驗證的 Argus 能呼叫此服務。安裝後，Argus 無須再次確認即可執行上述操作，可能影響安全軟體或中斷備份。請確認 Argus 來源可信。",
+      "body": "Argus 預設以標準權限執行，部分系統處理程序的資訊無法讀取，也無法結束或調整。可選的特殊權限服務在背景以 root 身分執行，安裝後可以："
+    },
+    "components": {
+      "body": "無需開啟視窗也能了解系統狀況：系統匣和桌面都可以顯示即時讀數。"
+    }
+  },
+  "details": {
+    "noAccess": "目前的權限無法讀取命令列和使用者資訊，可使用系統管理員權限重試。",
+    "inspector": {
+      "modules": "程式庫"
+    }
+  },
+  "startup": {
+    "toggle": {
+      "error": {
+        "accessDenied": "沒有權限變更啟動項目 {name}。",
+        "taskAccessDenied": "沒有權限變更排程工作 {name}。",
+        "taskAccessDeniedElevated": "沒有權限變更排程工作 {name}，以系統管理員身分執行時同樣被拒絕。"
+      }
+    },
+    "delete": {
+      "error": {
+        "accessDenied": "沒有權限刪除啟動項目 {name}。",
+        "taskAccessDenied": "沒有權限刪除排程工作 {name}。",
+        "taskAccessDeniedElevated": "沒有權限刪除排程工作 {name}，以系統管理員身分執行時同樣被拒絕。"
+      }
+    },
+    "search": "搜尋名稱或命令"
+  },
+  "common": {
+    "languageSystem": "與系統一致"
+  },
+  "components": {
+    "tray": {
+      "show": {
+        "onlyRelaunch": "全域快速鍵和桌面監視器均已關閉：關閉視窗後，只有再次啟動 Argus 才能開啟視窗。"
+      },
+      "moved": {
+        "desc": "包括系統匣圖示、關閉視窗時的行為與背景常駐時的重新整理間隔。"
+      }
+    },
+    "thresholds": {
+      "desc": "桌面監視器和除「奔跑者」外的系統匣動態樣式共用這些閾值。數值達到「偏高」時變為琥珀色，達到「過高」時變為紅色；「持續」為變色前須超過閾值的時間。"
+    }
+  },
+  "connections": {
+    "unowned": "處理程序未知"
+  }
+}

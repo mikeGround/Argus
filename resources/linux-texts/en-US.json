@@ -1,0 +1,179 @@
+{
+  "actions": {
+    "end": {
+      "error": {
+        "critical": "This is a critical system process. Ending it would crash Linux, so the action was blocked."
+      }
+    },
+    "suspend": {
+      "error": {
+        "refused": "It is a system process, frozen by Linux, or one whose suspension would stop the screen or Argus from responding.",
+        "critical": "{name} is a critical system process. Suspending it would make Linux stop responding, so the action was blocked."
+      }
+    },
+    "error": {
+      "accessDeniedPrivileged": "Linux denied the operation, even with administrator rights. Linux or security software may protect this process.",
+      "accessDenied": "Access denied."
+    }
+  },
+  "performance": {
+    "memory": {
+      "committedDescription": "Memory Linux has promised to processes and to itself. Each committed page needs room in RAM or in the page file.",
+      "commitLimitDescription": "{left} left; commit has peaked at {peak} since Linux started"
+    },
+    "gpu": {
+      "utilSource": {
+        "windows": "Linux engines"
+      }
+    }
+  },
+  "processes": {
+    "column": {
+      "sessionId": {
+        "title": "Linux session that contains the process."
+      },
+      "userName": {
+        "title": "The Linux account the process runs under."
+      },
+      "type": {
+        "title": "Whether it is an app, a background process or a system process."
+      }
+    },
+    "basePriorityBetween": "Base priority set by Linux, between {below} and {above}.",
+    "basePriorityCustom": "Base priority set by Linux for this process.",
+    "cores": {
+      "note": {
+        "all": "No limit: Linux schedules on all cores."
+      }
+    },
+    "appMark": {
+      "suspended": "App: suspended by Linux"
+    },
+    "visibility": {
+      "processHint": "Hide Linux components and processes on the additional hide list, keeping the always-show list. Only changes the displayed list."
+    },
+    "section": {
+      "windows": "System processes"
+    },
+    "type": {
+      "windows": "System process"
+    }
+  },
+  "services": {
+    "error": {
+      "accessDeniedPrivileged": "Linux denied the change to service “{name}”. Linux or security software may protect this service.",
+      "accessDenied": "Permission denied for service “{name}”."
+    },
+    "cause": {
+      "accessDeniedPrivileged": "Linux denied the operation. Linux or security software may protect this service."
+    },
+    "manageHint": "The system asks for authorization to change system services; your own user services need none."
+  },
+  "settings": {
+    "hotkey": {
+      "hint": {
+        "maybeTaken": "If nothing happens after pressing a combination, Linux or another app may be using it."
+      },
+      "warning": {
+        "printScreen": "{shortcut} may conflict with the Linux screenshot or a screenshot app."
+      },
+      "error": {
+        "taken": "{shortcut} is in use by Linux or another app (possibly another running Argus). Choose a different combination."
+      },
+      "issue": {
+        "reserved": "{shortcut} is used by Linux or by most apps."
+      }
+    },
+    "motion": {
+      "ui": {
+        "desc": "Page and dialog transitions, the sliding selection marker, and icon motion. Follows the Linux Animation effects setting by default."
+      }
+    },
+    "about": {
+      "tagline": "A fast, modern, information-rich Linux task manager.",
+      "diagnostics": {
+        "windows": "Linux version",
+        "systemScale": "Linux scaling"
+      }
+    },
+    "theme": {
+      "system": "Same as system"
+    },
+    "typeGroups": {
+      "desc": "In the Apps and List views, groups processes into apps, background processes and system processes. Automatic mode groups only when sorted by name."
+    },
+    "startup": {
+      "autostart": {
+        "title": "Start when signing in"
+      },
+      "closeToTray": {
+        "desc": "Closing the window leaves Argus in the background; the desktop monitor, history and rules keep working.",
+        "off": "Closing the window exits Argus; the desktop monitor, history and rules stop with it."
+      }
+    },
+    "rules": {
+      "title": "Apply priorities and CPU cores when a program starts"
+    },
+    "data": {
+      "history": {
+        "record": {
+          "memoryDetailDesc": "Committed, cached, compressed"
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "background": {
+      "hotkeyTaken": "{shortcut} is in use by Linux or another app (possibly another running Argus). Choose a different combination in Settings."
+    },
+    "privilege": {
+      "risk": "Only verified copies of Argus running under this Linux account can use the service. These actions need no further approval and can disrupt security software or backups. Use Argus from a trusted source.",
+      "body": "By default, Argus runs as a standard user, so it can't read information about some system processes or end or adjust them. The optional privileged service runs in the background as root. With it, Argus can:"
+    },
+    "components": {
+      "body": "See how the system is doing without opening the window: the tray and the desktop can both show live readings."
+    }
+  },
+  "details": {
+    "noAccess": "Command line and user information are unavailable with current permissions.",
+    "inspector": {
+      "modules": "Libraries"
+    }
+  },
+  "startup": {
+    "toggle": {
+      "error": {
+        "accessDenied": "Access denied: startup item {name} could not be changed.",
+        "taskAccessDenied": "Access denied: scheduled task {name} could not be changed.",
+        "taskAccessDeniedElevated": "Access denied: scheduled task {name} could not be changed, even with Argus running as administrator."
+      }
+    },
+    "delete": {
+      "error": {
+        "accessDenied": "Access denied: startup app {name} could not be deleted.",
+        "taskAccessDenied": "Access denied: scheduled task {name} could not be deleted.",
+        "taskAccessDeniedElevated": "Access denied: scheduled task {name} could not be deleted, even with Argus running as administrator."
+      }
+    },
+    "search": "Search name or command"
+  },
+  "common": {
+    "languageSystem": "Same as system"
+  },
+  "components": {
+    "tray": {
+      "show": {
+        "onlyRelaunch": "The global shortcut and the desktop monitor are both off: once the window is closed, only starting Argus again opens it."
+      },
+      "moved": {
+        "desc": "The tray icon, what closing the window does and the refresh rate in the tray."
+      }
+    },
+    "thresholds": {
+      "desc": "The desktop monitor and all live tray styles except Runner share these thresholds. Values turn amber at High and red at Critical. Hold sets how long a value must exceed the threshold first."
+    }
+  },
+  "connections": {
+    "unowned": "Unknown process"
+  }
+}

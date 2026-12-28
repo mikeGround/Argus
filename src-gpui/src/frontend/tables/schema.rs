@@ -1,6 +1,7 @@
 //! The columns of each table: the kind of value each shows, the track its
 //! width follows and its label.
 use super::*;
+use crate::frontend::platform;
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum CellKind {
@@ -174,6 +175,7 @@ pub(super) fn fields(page: Page, sources: columns::Sources, _available: f32) -> 
     };
     definitions
         .into_iter()
+        .filter(|(key, ..)| *key != "publisher" || platform::PUBLISHERS)
         .map(|(key, title, kind, track)| Field {
             key,
             label: label(title),

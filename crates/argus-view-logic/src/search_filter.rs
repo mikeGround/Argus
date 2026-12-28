@@ -42,6 +42,21 @@ impl SearchScope {
         }
     }
 
+    /// Whether this system has something for `field` to match, and for
+    /// `value` of it when one is given. A field it has not is understood
+    /// where it is typed, matches nothing and is not suggested.
+    fn offers(self, field: &str, value: Option<&str>) -> bool {
+        use crate::platform;
+        match (field, value) {
+            ("company" | "publisher", _) => platform::PUBLISHERS,
+            ("win", _) => platform::WINDOW_TITLES,
+            ("status", Some("efficiency" | "frozen")) if self == Self::Processes => {
+                platform::PROCESS_QOS
+            }
+            _ => true,
+        }
+    }
+
     /// Looks up a field by canonical name or alias (ASCII case-insensitive).
     pub fn find_field(self, key: &str) -> Option<&'static FieldSpec> {
         self.fields().iter().find(|spec| {
@@ -682,6 +697,7 @@ pub fn completions(
         let mut candidates: Vec<(String, Option<&'static str>, Option<String>)> = spec
             .values
             .iter()
+            .filter(|v| scope.offers(spec.name, Some(v.value)))
             .map(|v| (v.value.to_owned(), v.label_key, None))
             .collect();
         if scope == SearchScope::Processes && spec.name == "user" {
@@ -742,6 +758,7 @@ pub fn completions(
     let items: Vec<CompletionItem> = scope
         .fields()
         .iter()
+        .filter(|spec| scope.offers(spec.name, None))
         .filter(|spec| {
             prefix.is_empty()
                 || spec.name.starts_with(&prefix)

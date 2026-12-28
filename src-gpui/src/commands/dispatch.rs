@@ -160,16 +160,9 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
             {
                 argus_service::inspector::query(request)
             }
-            // The inspection reads handles, modules and threads through the
-            // Windows worker; elsewhere the dialog reports it unsupported.
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
             {
-                argus_core::inspector::Report {
-                    request,
-                    error: Some(argus_core::actions::ActionError::UnsupportedPlatform),
-                    incomplete: true,
-                    ..Default::default()
-                }
+                argus_core::inspector::query(request)
             }
         })),
         #[cfg(windows)]

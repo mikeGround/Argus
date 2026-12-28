@@ -30,8 +30,7 @@
     "openConsoleTitle": "Otwórz konsolę usług Windows"
   },
   "menu": {
-    "startType": "Typ uruchomienia: {type}",
-    "copyName": "Kopiuj nazwę usługi"
+    "startType": "Typ uruchomienia: {type}"
   },
   "delete": {
     "title": "Usunąć usługę {name}?",

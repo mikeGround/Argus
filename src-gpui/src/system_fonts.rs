@@ -67,6 +67,12 @@ pub(crate) fn family_usable(name: &str) -> Option<bool> {
     find_family(&system_collection(false)?, name).map(|(_, usable)| usable)
 }
 
+/// The desktop's own family for text where the theme has none installed:
+/// Windows always has one of the theme's.
+pub(crate) fn desktop_family(_mono: bool) -> Option<String> {
+    None
+}
+
 /// Where the family `name` (in any of its names) is in `collection`, and
 /// whether it can show interface text; `None` when it is not there.
 pub(crate) fn find_family(collection: &IDWriteFontCollection1, name: &str) -> Option<(u32, bool)> {

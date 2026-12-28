@@ -63,6 +63,21 @@ mod tests {
                 let catalog = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
                 flatten(prefix, &catalog, &mut source);
             }
+            // The Linux build has its own wording for some.
+            #[cfg(target_os = "linux")]
+            {
+                let path = locales
+                    .join("../resources/linux-texts")
+                    .join(format!("{}.json", locale.tag()));
+                let own: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+                for (file, texts) in own.as_object().unwrap() {
+                    let prefix = if file == "native" { "" } else { file };
+                    let mut over = BTreeMap::new();
+                    flatten(prefix, texts, &mut over);
+                    source.extend(over);
+                }
+            }
             let packed: Vec<_> = texts(locale).collect();
             assert_eq!(packed.len(), source.len(), "{}", locale.tag());
             for (key, text) in packed {

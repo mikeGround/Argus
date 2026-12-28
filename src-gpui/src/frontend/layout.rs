@@ -1532,7 +1532,7 @@ impl Desktop {
                 .icon("StarIcon"),
             );
         }
-        if self.nav.page == Page::Services {
+        if self.nav.page == Page::Services && platform::SERVICES_CONSOLE {
             items.push(
                 MenuItem::new(
                     label("services.control.openConsoleTitle"),

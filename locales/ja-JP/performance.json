@@ -568,7 +568,6 @@
       "windows": "Windowsエンジン",
       "process": "プロセスエンジン",
       "nvml": "NVIDIA GPUコア",
-      "macos": "IOKitエンジン",
       "linux": "Linuxエンジン"
     },
     "engineUtilization": "エンジン使用率",

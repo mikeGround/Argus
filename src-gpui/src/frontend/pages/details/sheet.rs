@@ -213,7 +213,7 @@ impl Desktop {
                 file_version.to_owned(),
             ));
         }
-        if !picked.group {
+        if !picked.group && platform::SIGNATURES {
             version.extend(self.signature_fact(key, process));
         }
         Sheet {
@@ -355,7 +355,7 @@ impl Desktop {
             }
         };
         let [sets, affinity] = self.core_facts(process);
-        vec![
+        let mut facts = vec![
             Fact::selectable(
                 "details-pid",
                 label("processes.column.pid.label"),
@@ -383,7 +383,6 @@ impl Desktop {
                 info.and_then(|info| info.user.clone())
                     .unwrap_or_else(missing),
             ),
-            Fact::selectable("details-integrity", label("details.integrity"), integrity),
             Fact::selectable(
                 "details-architecture",
                 label("details.architecture"),
@@ -395,21 +394,7 @@ impl Desktop {
                 column("ioPriority"),
                 level("ioPriority", process.io_priority.map(|p| p.as_str())),
             ),
-            Fact::selectable(
-                "details-memory-priority",
-                column("memoryPriority"),
-                level(
-                    "memoryPriority",
-                    process.memory_priority.map(|p| p.as_str()),
-                ),
-            ),
-            sets,
             affinity,
-            Fact::selectable(
-                "details-efficiency",
-                label("common.efficiencyMode"),
-                on_off(process.efficiency, "common.on", "common.off"),
-            ),
             Fact::selectable(
                 "details-suspended",
                 column("suspended"),
@@ -428,7 +413,44 @@ impl Desktop {
                     process.session_id.to_string()
                 },
             ),
-        ]
+        ];
+        // Windows' integrity levels and scheduling classes, in their places
+        // above.
+        if platform::PROCESS_QOS {
+            let place = |facts: &[Fact], name: String| {
+                facts
+                    .iter()
+                    .position(|fact| fact.label == name)
+                    .map_or(facts.len(), |at| at + 1)
+            };
+            let at = place(&facts, label("details.user"));
+            facts.insert(
+                at,
+                Fact::selectable("details-integrity", label("details.integrity"), integrity),
+            );
+            let at = place(&facts, column("ioPriority"));
+            facts.insert(
+                at,
+                Fact::selectable(
+                    "details-memory-priority",
+                    column("memoryPriority"),
+                    level(
+                        "memoryPriority",
+                        process.memory_priority.map(|p| p.as_str()),
+                    ),
+                ),
+            );
+            facts.insert(at + 1, sets);
+            facts.insert(
+                at + 3,
+                Fact::selectable(
+                    "details-efficiency",
+                    label("common.efficiencyMode"),
+                    on_off(process.efficiency, "common.on", "common.off"),
+                ),
+            );
+        }
+        facts
     }
 
     /// Resource readings of one process, or of an app group's members added up.
@@ -473,7 +495,7 @@ impl Desktop {
                 .quiet(peak(Col::PeakWorkingSet, &theme::memory)),
             Fact::plain(column("sharedWs"), memory(Col::SharedWs)),
             Fact::plain(label("details.commit"), memory(Col::Commit))
-                .quiet(peak(Col::PeakCommit, &theme::memory)),
+                .quiet(peak(Col::PeakCommit, &theme::memory).filter(|_| Col::PeakCommit.offered())),
         ];
         if !group {
             facts.push(
@@ -490,6 +512,9 @@ impl Desktop {
             ("pagedPool", Col::PagedPool),
             ("nonPagedPool", Col::NonPagedPool),
         ] {
+            if !col.offered() {
+                continue;
+            }
             facts.push(Fact::plain(
                 column(field),
                 measured(col).map(bytes).unwrap_or_else(missing),
@@ -533,6 +558,9 @@ impl Desktop {
             ("ioWrite", Col::IoWrite, Col::IoWriteOps),
             ("ioOther", Col::IoOther, Col::IoOtherOps),
         ] {
+            if !col.offered() {
+                continue;
+            }
             facts.push(
                 Fact::new(
                     column(field),
@@ -754,6 +782,9 @@ impl Desktop {
                 Col::IoOtherOpsTotal,
             ),
         ] {
+            if !total_col.offered() {
+                continue;
+            }
             facts.push(
                 reading(id, column(field), total_col, transferred)
                     .quiet(measured(ops_col).map(|count| operations(count, false))),

@@ -1,6 +1,26 @@
 //! Text projection shared by virtualized inspection rows and clipboard output.
 use argus_core::inspector::{Entry, Kind};
 
+/// A handle's value: Linux counts its descriptors.
+fn handle(value: u64) -> String {
+    if cfg!(windows) {
+        format!("0x{value:X}")
+    } else {
+        value.to_string()
+    }
+}
+
+/// The rights a handle was opened with: an access mask on Windows, reading
+/// and writing on Linux.
+fn rights(access: u32) -> String {
+    if cfg!(windows) {
+        return format!("0x{access:X}");
+    }
+    ["r", "w", "rw"]
+        .get(access as usize)
+        .map_or_else(|| access.to_string(), |rights| (*rights).to_owned())
+}
+
 pub fn headings(kind: Kind) -> &'static [&'static str] {
     match kind {
         Kind::Handles => &[
@@ -18,6 +38,15 @@ pub fn headings(kind: Kind) -> &'static [&'static str] {
             "details.inspector.address",
             "details.inspector.size",
             "details.inspector.path",
+        ],
+        // Linux tells neither where a thread began nor, by number, what it
+        // waits for.
+        Kind::Threads if cfg!(not(windows)) => &[
+            "details.inspector.tid",
+            "details.inspector.priority",
+            "details.inspector.state",
+            "details.inspector.cpu",
+            "details.inspector.switches",
         ],
         Kind::Threads => &[
             "details.inspector.tid",
@@ -40,8 +69,8 @@ pub fn cells(entry: &Entry) -> Vec<String> {
             access,
         } => vec![
             path.clone().unwrap_or_else(missing),
-            format!("0x{value:X}"),
-            access.map(|v| format!("0x{v:X}")).unwrap_or_else(missing),
+            handle(*value),
+            access.map(rights).unwrap_or_else(missing),
         ],
         Entry::Handle {
             value,
@@ -49,16 +78,35 @@ pub fn cells(entry: &Entry) -> Vec<String> {
             name,
             access,
         } => vec![
-            format!("0x{value:X}"),
+            handle(*value),
             object_type.clone().unwrap_or_else(missing),
             name.clone().unwrap_or_else(missing),
-            format!("0x{access:X}"),
+            rights(*access),
         ],
         Entry::Module { base, size, path } => vec![
             format!("0x{base:X}"),
             size.map(|n| n.to_string()).unwrap_or_else(missing),
             path.clone().unwrap_or_else(missing),
         ],
+        Entry::Thread {
+            tid,
+            start,
+            priority,
+            state,
+            wait_reason,
+            cpu_ms,
+            switches,
+        } if cfg!(not(windows)) => {
+            let _ = (start, wait_reason);
+            vec![
+                tid.to_string(),
+                priority.to_string(),
+                // The letter `ps` shows.
+                char::from_u32(*state).map_or_else(missing, String::from),
+                cpu_ms.to_string(),
+                switches.to_string(),
+            ]
+        }
         Entry::Thread {
             tid,
             start,

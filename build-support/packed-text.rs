@@ -34,6 +34,9 @@ pub fn catalogs(name: &str, files: &[(&str, &str)]) {
                 .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
             flatten(prefix, catalog, &mut texts);
         }
+        if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+            lay_over(language, files, &mut texts);
+        }
         (language, texts)
     });
     let keys: BTreeSet<_> = languages
@@ -67,6 +70,26 @@ pub fn catalogs(name: &str, files: &[(&str, &str)]) {
         code += &include(format!("{name}-{language}.z"), join(texts.collect()));
     }
     fs::write(output(&format!("{name}.rs")), code + "])").unwrap();
+}
+
+/// Puts the texts of `resources/linux-texts/<language>.json` in the place of
+/// those that speak of Windows. They are kept there by the file of
+/// `locales/` they stand for; plural forms are replaced together.
+fn lay_over(language: &str, files: &[(&str, &str)], texts: &mut BTreeMap<String, String>) {
+    let path = source(&format!("resources/linux-texts/{language}.json"));
+    let mut over: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap())
+        .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    for (prefix, file) in files {
+        let mut own = BTreeMap::new();
+        let given = over[*file].take();
+        if !given.is_null() {
+            flatten(prefix, given, &mut own);
+        }
+        for (key, text) in own {
+            assert!(texts.contains_key(&key), "{language}: no text {key}");
+            texts.insert(key, text);
+        }
+    }
 }
 
 /// Packs one file of the repository as `<file name>.z`.

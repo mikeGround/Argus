@@ -10,10 +10,10 @@ use std::time::Instant;
 
 use super::super::ProcessSource;
 use super::super::linux_icons::AppIcons;
-use super::{birth_ms, boot_time_secs, clock_hz, parse_stat};
 use crate::actions::{CoreReader, io_priority};
 use crate::identity::{NtBirthTicks, ProcessBirthMs};
 use crate::process::{Facts, ProcessCounters, ProcessExtra, ProcessRow};
+use crate::procfs::{Stat, birth_ms, boot_time_secs, clock_hz, parse_stat};
 use crate::sessions::LogonSession;
 use crate::system::CycleUsage;
 
@@ -31,7 +31,7 @@ const MAX_INTERVAL_SECS: f64 = 35.;
 struct Entry {
     pid: u32,
     birth: i64,
-    stat: super::Stat,
+    stat: Stat,
     /// None when the file did not answer: the process ended, or `/proc` is
     /// mounted to hide other accounts' processes.
     status: Option<Status>,

@@ -26,13 +26,32 @@ pub const MEMORY_DUMPS: bool = WINDOWS;
 pub const MEMORY_TRIMMING: bool = WINDOWS;
 /// The kernel's paged and non-paged memory pools.
 pub const KERNEL_POOLS: bool = WINDOWS;
+/// Closing one TCP connection: Linux leaves that to root.
+pub const CLOSE_CONNECTION: bool = WINDOWS;
+/// The windows of a program with their titles: the desktops on Wayland show
+/// no program another's.
+pub const WINDOW_TITLES: bool = WINDOWS;
+/// Who published a program, from the version resource of its file.
+pub const PUBLISHERS: bool = WINDOWS;
+/// The card and the panel Argus draws beside its tray icon: elsewhere the
+/// desktop draws the tip and the menu, and tells no place for them.
+pub const TRAY_PANELS: bool = WINDOWS;
+/// Fading windows in and out: elsewhere the window manager animates them.
+pub const WINDOW_FADES: bool = WINDOWS;
 /// Picking a program by its window: the desktops on Wayland do not tell whose
 /// window lies under the pointer.
 pub const WINDOW_PICKER: bool = WINDOWS;
 /// A service that starts a while after the system does.
 pub const SERVICE_DELAYED_START: bool = WINDOWS;
+/// The system's own window for its services.
+pub const SERVICES_CONSOLE: bool = WINDOWS;
 /// Removing a service.
 pub const SERVICE_DELETE: bool = WINDOWS;
+/// The version of DirectX and the date of a graphics driver.
+pub const GRAPHICS_DRIVER_FACTS: bool = WINDOWS;
+/// Whether every graphics card has figures for memory of its own and shared
+/// memory. Linux drivers tell only of what the card has.
+pub const GPU_MEMORY_ALWAYS: bool = WINDOWS;
 /// Updates installed by Argus itself.
 pub const UPDATES: bool = WINDOWS;
 
@@ -49,6 +68,54 @@ pub const TASK_IDENTITIES: &[&str] = if WINDOWS {
 } else {
     &["standard", "administrator"]
 };
+
+/// The sections of the Settings page, in its order.
+pub const SETTINGS_SECTIONS: &[&str] = if UPDATES {
+    &[
+        "language",
+        "startup",
+        "hotkey",
+        "privilege",
+        "motion",
+        "data",
+        "ai",
+        "rules",
+        "update",
+        "transfer",
+    ]
+} else {
+    &[
+        "language",
+        "startup",
+        "hotkey",
+        "privilege",
+        "motion",
+        "data",
+        "ai",
+        "rules",
+        "transfer",
+    ]
+};
+
+/// The sections of the Components page: one per available component, the
+/// limits their readings share, then the planned ones.
+pub const COMPONENT_SECTIONS: &[&str] = if TASKBAR_MONITOR {
+    &["desktop", "taskbar", "tray", "thresholds", "planned"]
+} else {
+    &["desktop", "tray", "thresholds", "planned"]
+};
+
+/// Whether the introduction has the step `step` of `desktop.json` here. The
+/// kernel sensors' step also depends on the processor.
+pub fn onboarding_step(step: &str) -> bool {
+    match step {
+        "update" => UPDATES,
+        "administrator" => ADMINISTRATOR_START,
+        "sensors" => KERNEL_SENSORS,
+        "taskManager" => TASK_MANAGER,
+        _ => true,
+    }
+}
 
 /// Between the volumes of a disk: drive letters need no more than a space,
 /// names and paths can have spaces of their own.

@@ -90,3 +90,8 @@ pub const MAX_ENTRIES: usize = 20_000;
 mod native;
 #[cfg(windows)]
 pub use native::{scan, scan_after};
+
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub use linux::query;

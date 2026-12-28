@@ -128,7 +128,8 @@
       "batteryTemp": "Temperatura baterii",
       "processes": "Procesy",
       "threads": "Wątki",
-      "handles": "Dojścia"
+      "handles": "Dojścia",
+      "npu": "Wykorzystanie NPU"
     },
     "short": {
       "cpuKernel": "Czas jądra",
@@ -247,6 +248,7 @@
     "moment": "Procesy o {time}",
     "range": "Procesy w zakresie {range}",
     "pid": "PID {pid}",
+    "lastSeen": "Kiedy Argus ostatnio widział działający proces: {mark}",
     "loading": "Odczytywanie…",
     "modeMoment": "Chwila",
     "modeRange": "Zakres",
@@ -281,7 +283,8 @@
       "gpuMem": "Dedykowana pamięć GPU",
       "power": "Zużycie energii",
       "threads": "Wątki",
-      "handles": "Dojścia"
+      "handles": "Dojścia",
+      "npu": "NPU"
     },
     "range": {
       "cpu": "Średnie CPU",
@@ -297,7 +300,8 @@
       "power": "Zużycie energii",
       "seen": "Czas zapisu",
       "threads": "Wątki",
-      "handles": "Dojścia"
+      "handles": "Dojścia",
+      "npu": "Średnie NPU"
     },
     "trend": "Trend · {name}",
     "trendTitle": "Zmiana w wybranym zakresie, dla odczytu z górnej ścieżki"
@@ -307,7 +311,8 @@
     "mem": "Pamięć",
     "disk": "Dysk",
     "net": "Sieć",
-    "gpu": "GPU"
+    "gpu": "GPU",
+    "npu": "NPU"
   },
   "clearCursor": "Wyczyść kursor (Esc)",
   "selection": {
@@ -363,7 +368,8 @@
       "gpu": "Wykorzystanie GPU",
       "mem": "Wykorzystanie pamięci",
       "temp": "Temperatura CPU",
-      "net": "Odbieranie w sieci"
+      "net": "Odbieranie w sieci",
+      "npu": "Użycie NPU"
     },
     "eventsTitle": "Zdarzenia",
     "eventsCount": {
@@ -382,7 +388,8 @@
       "gpu": "GPU",
       "net": "Sieć",
       "disk": "Dysk",
-      "gap": "Brak zapisów"
+      "gap": "Brak zapisów",
+      "npu": "NPU"
     },
     "event": {
       "cpu": "Duże obciążenie CPU",
@@ -390,7 +397,8 @@
       "mem": "Niedobór pamięci",
       "gpu": "Długie duże obciążenie GPU",
       "net": "Intensywne pobieranie",
-      "disk": "Zajęty dysk"
+      "disk": "Zajęty dysk",
+      "npu": "Długie wysokie obciążenie NPU"
     },
     "eventPeak": "{time} · szczyt {peak}"
   },

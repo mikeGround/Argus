@@ -143,12 +143,17 @@ fn volume_name(path: String) -> String {
     name.map(str::to_owned).unwrap_or(path)
 }
 
+/// Whether the desktop named the mount after the volume's identifier, for
+/// want of a label.
+fn is_identifier(name: &str) -> bool {
+    !name.contains('/') && Path::new("/dev/disk/by-uuid").join(name).exists()
+}
+
 /// The volumes on each disk.
 pub(super) fn volumes() -> HashMap<String, Vec<String>> {
     let text = std::fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
     let mut out: HashMap<String, Vec<String>> = HashMap::new();
     for (device, path) in mounts(&text) {
-        let path = volume_name(path);
         // `/dev/mapper/…` links to the device proper.
         let Some(name) = std::fs::canonicalize(&device)
             .ok()
@@ -156,6 +161,9 @@ pub(super) fn volumes() -> HashMap<String, Vec<String>> {
         else {
             continue;
         };
+        let path = Some(volume_name(path))
+            .filter(|path| !is_identifier(path))
+            .unwrap_or_else(|| name.clone());
         let mut disks = Vec::new();
         disks_below(&name, 6, &mut disks);
         for disk in disks {

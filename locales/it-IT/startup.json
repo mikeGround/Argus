@@ -9,7 +9,9 @@
     "userTask": "Attività pianificata (utente corrente)",
     "commonTask": "Attività pianificata (tutti gli utenti)",
     "systemTask": "Attività pianificata (SYSTEM)",
-    "otherTask": "Attività pianificata (altro utente)"
+    "otherTask": "Attività pianificata (altro utente)",
+    "userAutostart": "Cartella di avvio automatico (utente corrente)",
+    "systemAutostart": "Cartella di avvio automatico (tutti gli utenti)"
   },
   "delete": {
     "title": "Eliminare l'app di avvio {name}?",
@@ -53,7 +55,8 @@
     }
   },
   "blocked": {
-    "unavailable": "Impossibile leggere lo stato di questa attività di avvio. Nessuna modifica apportata."
+    "unavailable": "Impossibile leggere lo stato di questa attività di avvio. Nessuna modifica apportata.",
+    "condition": "Si avvia solo quando è soddisfatta la sua condizione (ad esempio un’impostazione o un file); il suo interruttore non può cambiarlo."
   },
   "stateUnavailable": "Non disponibile",
   "loading": "Lettura app di avvio in corso…",

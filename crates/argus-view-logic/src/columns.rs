@@ -149,6 +149,35 @@ impl ProcessColumn {
         self.definition().aggregate
     }
 
+    /// Whether this system has such a value at all. A column it has not is
+    /// kept in saved choices, and neither offered nor shown.
+    pub const fn offered(self) -> bool {
+        if cfg!(windows) {
+            return true;
+        }
+        // Resources of a Windows executable, Windows' scheduling and memory
+        // classes, and counts the kernel does not keep for a process.
+        !matches!(
+            self,
+            Self::Company
+                | Self::Version
+                | Self::Signature
+                | Self::Efficiency
+                | Self::PeakCommit
+                | Self::PagedPool
+                | Self::NonPagedPool
+                | Self::MemoryPriority
+                | Self::DiskReadOps
+                | Self::DiskWriteOps
+                | Self::DiskReadOpsTotal
+                | Self::DiskWriteOpsTotal
+                | Self::IoOther
+                | Self::IoOtherOps
+                | Self::IoOtherTotal
+                | Self::IoOtherOpsTotal
+        )
+    }
+
     pub fn from_key(key: &str) -> Option<Self> {
         match key {
             "name" => Some(Self::Name),
@@ -1235,6 +1264,7 @@ pub fn matching(category: &str, query: &str) -> Vec<&'static Definition> {
         .collect::<Vec<_>>();
     DEFINITIONS
         .iter()
+        .filter(|column| column.col.offered())
         .filter(|column| {
             if terms.is_empty() {
                 return category == "all" || column.category == category;
@@ -1330,18 +1360,18 @@ impl Preferences {
         self.selected
             .iter()
             .filter_map(|key| ProcessColumn::from_key(key))
-            .any(ProcessColumn::is_extra)
+            .any(|column| column.offered() && column.is_extra())
     }
 
     pub fn shows(&self, column: ProcessColumn) -> bool {
-        self.selected.iter().any(|key| key == column.key())
+        column.offered() && self.selected.iter().any(|key| key == column.key())
     }
 
     pub fn visible(&self, sources: Sources) -> Vec<&'static Definition> {
         self.ordered_selected()
             .into_iter()
             .filter_map(|key| definition(key))
-            .filter(|column| sources.measures(column.category))
+            .filter(|column| column.col.offered() && sources.measures(column.category))
             .collect()
     }
 
@@ -1626,13 +1656,20 @@ mod tests {
         }
         let mut prefs = Preferences::default();
         assert!(!prefs.needs_extra_counters());
+        // Asked for only where the column is offered.
         prefs.set_selected("diskReadOps", true);
-        assert!(prefs.needs_extra_counters());
+        assert_eq!(
+            prefs.needs_extra_counters(),
+            ProcessColumn::DiskReadOps.offered()
+        );
         prefs.set_selected("diskReadOps", false);
         assert!(!prefs.needs_extra_counters());
         assert!(!prefs.shows(ProcessColumn::Signature));
         prefs.set_selected("signature", true);
-        assert!(prefs.shows(ProcessColumn::Signature));
+        assert_eq!(
+            prefs.shows(ProcessColumn::Signature),
+            ProcessColumn::Signature.offered()
+        );
         assert!(!prefs.shows(ProcessColumn::UserName));
         prefs.set_selected("userName", true);
         assert!(prefs.shows(ProcessColumn::UserName));

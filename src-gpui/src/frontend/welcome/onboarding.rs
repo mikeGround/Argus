@@ -21,6 +21,7 @@ impl Desktop {
         values(&configuration()["onboardingSteps"])
             .iter()
             .filter_map(Value::as_str)
+            .filter(|step| platform::onboarding_step(step))
             .filter(|step| sensors || *step != "sensors")
             .collect()
     }
@@ -645,25 +646,27 @@ impl Desktop {
                         tray,
                     ))
                     .child(self.onboarding_row(label("components.tray.metric.title"), None, metric))
-                    .child(self.onboarding_row(
-                        label("components.taskbar.title"),
-                        Some(label("onboarding.components.taskbarHint")),
-                        self.setting_toggle(
-                            "onboarding-taskbarMonitor",
-                            "components.taskbar.title",
-                            settings.taskbar_monitor.enabled,
-                            |enabled| {
-                                crate::app_command::AppCommand::SetTaskbarMonitor(
-                                    TaskbarMonitorPatch {
-                                        enabled: Some(enabled),
-                                        ..Default::default()
-                                    },
-                                )
-                            },
-                            window,
-                            cx,
-                        ),
-                    ))
+                    .children(platform::TASKBAR_MONITOR.then(|| {
+                        self.onboarding_row(
+                            label("components.taskbar.title"),
+                            Some(label("onboarding.components.taskbarHint")),
+                            self.setting_toggle(
+                                "onboarding-taskbarMonitor",
+                                "components.taskbar.title",
+                                settings.taskbar_monitor.enabled,
+                                |enabled| {
+                                    crate::app_command::AppCommand::SetTaskbarMonitor(
+                                        TaskbarMonitorPatch {
+                                            enabled: Some(enabled),
+                                            ..Default::default()
+                                        },
+                                    )
+                                },
+                                window,
+                                cx,
+                            ),
+                        )
+                    }))
                     .child(self.onboarding_row(
                         label("components.desktop.title"),
                         Some(label("onboarding.components.desktopHint")),

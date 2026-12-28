@@ -114,7 +114,7 @@ impl Desktop {
             })
         };
         let cards = [
-            self.rule_card(
+            Some(self.rule_card(
                 "priority",
                 "GaugeIcon",
                 label("settings.rules.cpu"),
@@ -124,18 +124,20 @@ impl Desktop {
                 }),
                 caution,
                 cx,
-            ),
-            self.rule_card(
-                "efficiency",
-                "LeafIcon",
-                label("common.efficiencyMode"),
-                Some(label("settings.rules.efficiency.desc")),
-                std::iter::once(keep).chain(toggles).collect(),
-                None,
-                cx,
-            ),
-            self.rule_cores_card(window, cx),
-            self.rule_card(
+            )),
+            platform::PROCESS_QOS.then(|| {
+                self.rule_card(
+                    "efficiency",
+                    "LeafIcon",
+                    label("common.efficiencyMode"),
+                    Some(label("settings.rules.efficiency.desc")),
+                    std::iter::once(keep).chain(toggles).collect(),
+                    None,
+                    cx,
+                )
+            }),
+            Some(self.rule_cores_card(window, cx)),
+            Some(self.rule_card(
                 "io",
                 "DiskIcon",
                 label("processes.menu.ioPriority"),
@@ -145,22 +147,26 @@ impl Desktop {
                 }),
                 None,
                 cx,
-            ),
-            self.rule_card(
-                "memory",
-                "MemoryIcon",
-                label("processes.menu.memoryPriority"),
-                Some(label("settings.rules.memory")),
-                level_choices(
-                    &MEMORY_PRIORITIES,
-                    rule.memory_priority,
-                    &rule.id,
-                    |rule, to| rule.memory_priority = to,
-                ),
-                None,
-                cx,
-            ),
-        ];
+            )),
+            platform::PROCESS_QOS.then(|| {
+                self.rule_card(
+                    "memory",
+                    "MemoryIcon",
+                    label("processes.menu.memoryPriority"),
+                    Some(label("settings.rules.memory")),
+                    level_choices(
+                        &MEMORY_PRIORITIES,
+                        rule.memory_priority,
+                        &rule.id,
+                        |rule, to| rule.memory_priority = to,
+                    ),
+                    None,
+                    cx,
+                )
+            }),
+        ]
+        .into_iter()
+        .flatten();
         let stretch = bounce::Stretch::inside();
         let scroll = self.rules.editor_scroll.clone();
         bounce::bouncing(
@@ -476,6 +482,8 @@ impl Desktop {
         let means = open.picker.means();
         let means_choices: Vec<_> = [(Means::Sets, "sets"), (Means::Affinity, "affinity")]
             .into_iter()
+            // One means is no choice.
+            .filter(|_| platform::PROCESS_QOS)
             .map(|(to, key)| {
                 let name = label(&format!("processes.cores.{key}.name"));
                 let choice = Choice::new(key, name, means == to, move |this, window, cx| {

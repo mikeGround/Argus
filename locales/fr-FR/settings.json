@@ -736,9 +736,6 @@
     "currentStandard": "Processus actuel : autorisations standard",
     "restart": "Argus redémarre après la commutation, en conservant les paramètres et l’historique.",
     "afterOnboarding": "Après l’autorisation, vous pouvez poursuivre le guide. Argus redémarre avec les droits choisis à la fin du guide.",
-    "standardAccount": "Ce compte n’a pas d’identité d’administrateur, le démarrage automatique de l’administrateur n’est donc pas disponible. Le service privilégié peut effectuer des actions administratives prises en charge.",
-    "approval": "L'assistant privilégié attend une approbation. Autorisez Argus dans les réglages système, sous Général > Éléments de connexion et extensions, puis réactivez le commutateur.",
-    "openApprovalSettings": "Ouvrir les réglages des éléments de connexion",
     "portableConfirm": {
       "title": "Activer l’exécution en tant qu’administrateur dans la version portable ?",
       "body": "Cela enregistre une tâche persistante dans le Planificateur de tâches et conserve une copie protégée dans Program Files\\Argus Privileged. La version portable n’a pas d’entrée de désinstallation ; désactivez cette option ou utilisez « Nettoyer les composants système » avant de déplacer ou supprimer ce fichier. L’installeur est recommandé au quotidien.",

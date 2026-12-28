@@ -31,9 +31,7 @@
   },
   "menu": {
     "end": "Zakończ {name}",
-    "close": "Zamknij to połączenie",
-    "copyLocal": "Kopiuj adres lokalny",
-    "copyRemote": "Kopiuj adres zdalny"
+    "close": "Zamknij to połączenie"
   },
   "copied": {
     "local": "adres lokalny",

@@ -1750,7 +1750,9 @@ impl Desktop {
                 .disabled(!identity_ready),
             );
         }
-        if let Some(shell) = desktop_shell_member(&members, self.held.desktop_shell.get()) {
+        if platform::SHELL_RESTART
+            && let Some(shell) = desktop_shell_member(&members, self.held.desktop_shell.get())
+        {
             items.push(
                 MenuItem::new(
                     label("tasks.explorer.restart"),
@@ -1793,7 +1795,7 @@ impl Desktop {
         );
         // Task Manager's "Debug" and "Create memory dump file", for one
         // process: "Debug" only where a debugger is registered, as there.
-        if !group {
+        if !group && platform::MEMORY_DUMPS {
             advanced.push(MenuItem::separator());
             let pid = primary.pid;
             let target = json!({
@@ -2074,15 +2076,17 @@ impl Desktop {
             );
         }
         let efficient = members.iter().all(|member| member.efficiency);
-        items.push(
-            MenuItem::new(
-                label("common.efficiencyMode"),
-                FrontendAction::Dialog("efficiency".into(), with("on", json!(!efficient))),
-            )
-            .icon("LeafIcon")
-            .disabled(!identity_ready)
-            .checked(efficient),
-        );
+        if platform::PROCESS_QOS {
+            items.push(
+                MenuItem::new(
+                    label("common.efficiencyMode"),
+                    FrontendAction::Dialog("efficiency".into(), with("on", json!(!efficient))),
+                )
+                .icon("LeafIcon")
+                .disabled(!identity_ready)
+                .checked(efficient),
+            );
+        }
         let page = |title: &str, kind: &str, levels: &[&str], current: Option<&str>| {
             let choices = levels
                 .iter()
@@ -2109,13 +2113,15 @@ impl Desktop {
                 &IO_PRIORITIES,
                 shared_text(members, |m| m.io_priority.map(|p| p.as_str())),
             ),
-            page(
+        ];
+        if platform::PROCESS_QOS {
+            tabs.push(page(
                 "common.resource.memory",
                 "memoryPriority",
                 &MEMORY_PRIORITIES,
                 shared_text(members, |m| m.memory_priority.map(|p| p.as_str())),
-            ),
-        ];
+            ));
+        }
         // The service may still set cores when what a member is kept to can't
         // be read.
         if let Some(layout) = cores {
@@ -2305,20 +2311,23 @@ impl Desktop {
         };
         let closable = conn.protocol == "tcp" && !v6 && conn.state == Some("established");
         let remote = conn.remote_address.as_deref();
-        vec![
-            reveal,
-            end,
-            MenuItem::new(
-                label("connections.menu.close"),
-                FrontendAction::Invoke(crate::app_command::UiCommand::CloseConnection {
-                    local_address: conn.local_address.clone(),
-                    local_port: conn.local_port,
-                    remote_address: remote.unwrap_or_default().to_owned(),
-                    remote_port: conn.remote_port.unwrap_or(0),
-                }),
-            )
-            .icon("DismissIcon")
-            .disabled(!closable),
+        let mut items = vec![reveal, end];
+        if platform::CLOSE_CONNECTION {
+            items.push(
+                MenuItem::new(
+                    label("connections.menu.close"),
+                    FrontendAction::Invoke(crate::app_command::UiCommand::CloseConnection {
+                        local_address: conn.local_address.clone(),
+                        local_port: conn.local_port,
+                        remote_address: remote.unwrap_or_default().to_owned(),
+                        remote_port: conn.remote_port.unwrap_or(0),
+                    }),
+                )
+                .icon("DismissIcon")
+                .disabled(!closable),
+            );
+        }
+        items.extend([
             MenuItem::separator(),
             MenuItem::new(
                 label("connections.column.localAddress"),
@@ -2339,7 +2348,8 @@ impl Desktop {
             )
             .disabled(remote.is_none()),
             MenuItem::separator(),
-        ]
+        ]);
+        items
     }
     /// Pin and note items, kept under the row's mark key.
     fn mark_menu(&self, row: &Row) -> Vec<MenuItem> {
@@ -2600,12 +2610,12 @@ mod tests {
             let menu = Desktop::batch_items(&members, &base, ready, None);
             let panel = menu.iter().find(|item| item.tabbed).unwrap();
             assert_eq!(panel.disabled, !ready);
-            assert_eq!(panel.children.len(), 3);
-            for (tab, (kind, count)) in panel.children.iter().zip([
-                ("priority", 6),
-                ("ioPriority", 3),
-                ("memoryPriority", 5),
-            ]) {
+            let mut pages = vec![("priority", 6), ("ioPriority", 3)];
+            if crate::frontend::platform::PROCESS_QOS {
+                pages.push(("memoryPriority", 5));
+            }
+            assert_eq!(panel.children.len(), pages.len());
+            for (tab, (kind, count)) in panel.children.iter().zip(pages) {
                 assert_eq!(tab.children.len(), count);
                 for choice in &tab.children {
                     let FrontendAction::Dialog(action, args) = &choice.action else {

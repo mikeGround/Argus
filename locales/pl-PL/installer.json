@@ -1,5 +1,6 @@
 {
   "ArgusFace": "Segoe UI",
+  "appRunning": "Program {product} jest uruchomiony. Zamknij go i spróbuj ponownie.",
   "ArgusTagline": "Szybki, nowoczesny i bogaty w informacje menedżer zadań dla Windows",
   "ArgusVersion": "Wersja {version}",
   "ArgusUpgradeFrom": "Aktualizacja z wersji {oldVersion} do {version}",
@@ -28,7 +29,7 @@
   "ArgusUninstalling": "Odinstalowywanie programu Argus…",
   "ArgusUninstalled": "Argus został odinstalowany",
   "ArgusUninstalledText": "Argus został usunięty z tego komputera.",
-  "appRunning": "Program {product} jest uruchomiony. Zamknij go i spróbuj ponownie.",
+  "ArgusPawnIOKept": "Współdzielony sterownik PawnIO pozostaje zainstalowany, ponieważ może go używać inne oprogramowanie. Jeśli nie jest już potrzebny, odinstaluj go osobno w Ustawieniach Windows → Aplikacje.",
   "appRunningOkKill": "Program {product} jest uruchomiony.\nKliknij OK, aby go zakończyć.",
   "failedToKillApp": "Nie udało się zakończyć programu {product}. Zamknij go i spróbuj ponownie.",
   "silentDowngrades": "Instalacja starszej wersji nie jest obsługiwana. Aby ją zainstalować, najpierw odinstaluj bieżącą wersję.\n",

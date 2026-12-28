@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 use argus_helper_linux::{BINARY_NAME, INSTALL_BIN, PROTOCOL_VERSION, SOCKET_PATH, UNIT_NAME};
 use serde_json::{Value, json};
 
-use crate::service::{RepairAction, ServiceIssue, ServiceState, ServiceStatus};
+use crate::service_state::{RepairAction, ServiceIssue, ServiceState, ServiceStatus};
 
 /// How long one request may take before the connection is dropped.
 const TIMEOUT: Duration = Duration::from_secs(3);
@@ -287,8 +287,10 @@ fn pkexec(program: &str, args: &[&str]) -> Result<(), ServiceIssue> {
     }
 }
 
-pub fn manage(action: crate::service::ManageServiceAction) -> Result<ServiceStatus, ServiceIssue> {
-    use crate::service::ManageServiceAction as Action;
+pub fn manage(
+    action: crate::service_state::ManageServiceAction,
+) -> Result<ServiceStatus, ServiceIssue> {
+    use crate::service_state::ManageServiceAction as Action;
     match action {
         Action::Install | Action::Update | Action::Repair => {
             let binary = bundled_binary().ok_or_else(|| {

@@ -2215,7 +2215,11 @@ mod tests {
                 "item".into(),
                 String::new(),
             );
-            for key in ["publisher", "enabled", "location", "trigger"] {
+            let publisher = crate::frontend::platform::PUBLISHERS.then_some("publisher");
+            for key in ["enabled", "location", "trigger"]
+                .into_iter()
+                .chain(publisher)
+            {
                 assert_eq!(spec(&item, Page::Startup, key).color, None);
             }
             let command = spec(&item, Page::Startup, "command");

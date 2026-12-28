@@ -51,7 +51,7 @@ pub(in crate::frontend) const COMPONENTS: [Component; 4] = [
     Component {
         key: "taskbar",
         glyph: "GaugeIcon",
-        available: true,
+        available: platform::TASKBAR_MONITOR,
     },
     Component {
         key: "tray",
@@ -81,10 +81,7 @@ pub(in crate::frontend) struct OptionRow {
     pub metrics: Vec<Metric>,
 }
 
-/// The page's sections, in order: one per available component, the limits
-/// their readings share, then the planned ones.
-pub(in crate::frontend) const SECTIONS: [&str; 5] =
-    ["desktop", "taskbar", "tray", "thresholds", "planned"];
+pub(in crate::frontend) use argus_view_logic::platform::COMPONENT_SECTIONS as SECTIONS;
 /// The icon of the thresholds' section, which is no component.
 const THRESHOLDS_GLYPH: &str = "WarningIcon";
 
@@ -166,12 +163,13 @@ impl Desktop {
             window.request_animation_frame();
         }
         let desktop = self.monitor_cards(Monitor::Desktop, window, cx);
-        let taskbar = self.monitor_cards(Monitor::Taskbar, window, cx);
+        let taskbar =
+            platform::TASKBAR_MONITOR.then(|| self.monitor_cards(Monitor::Taskbar, window, cx));
         let tray = self.tray_cards(window, cx);
         let thresholds = self.threshold_cards(window, cx);
         let planned = COMPONENTS
             .iter()
-            .filter(|component| !component.available)
+            .filter(|component| !component.available && component.key != "taskbar")
             .map(|component| {
                 let title = label(&format!("components.planned.{}.title", component.key));
                 let desc = label(&format!("components.planned.{}.desc", component.key));
@@ -204,13 +202,13 @@ impl Desktop {
             cards,
             overlays: Vec::new(),
         };
-        let sections = vec![
-            section("desktop", desktop),
-            section("taskbar", taskbar),
+        let mut sections = vec![section("desktop", desktop)];
+        sections.extend(taskbar.map(|cards| section("taskbar", cards)));
+        sections.extend([
             section("tray", tray),
             section("thresholds", thresholds),
             section("planned", planned),
-        ];
+        ]);
         self.section_page(
             "components",
             |this| &mut this.nav.components_rail,
@@ -444,7 +442,7 @@ impl Desktop {
             [shown_title, shown_desc],
         );
         // The settings that need a visible icon fold away with it.
-        vec![
+        let mut cards = vec![
             shown,
             self.setting_text(
                 "trayIcon",
@@ -468,22 +466,28 @@ impl Desktop {
             )
             .with_terms(icon_terms)
             .folded("trayMetric", visible),
-            self.setting_text(
-                "trayCard",
-                "PointerIcon",
-                "components.tray.card.title",
-                "components.tray.card.desc",
-                vec![card],
-            )
-            .folded("trayCard", visible),
-            self.setting_text(
-                "trayMenu",
-                "DashboardIcon",
-                "components.tray.menu.title",
-                "components.tray.menu.desc",
-                vec![menu],
-            )
-            .folded("trayMenu", visible),
+        ];
+        if platform::TRAY_PANELS {
+            cards.extend([
+                self.setting_text(
+                    "trayCard",
+                    "PointerIcon",
+                    "components.tray.card.title",
+                    "components.tray.card.desc",
+                    vec![card],
+                )
+                .folded("trayCard", visible),
+                self.setting_text(
+                    "trayMenu",
+                    "DashboardIcon",
+                    "components.tray.menu.title",
+                    "components.tray.menu.desc",
+                    vec![menu],
+                )
+                .folded("trayMenu", visible),
+            ]);
+        }
+        cards.extend([
             // What closing the window does, as it is set: off, it exits.
             self.setting_text(
                 "closeToTray",
@@ -498,7 +502,8 @@ impl Desktop {
             ),
             self.tray_page_setting(cx),
             interval,
-        ]
+        ]);
+        cards
     }
 
     /// The rows of options for one kind of reading, from the sample: one row
@@ -960,7 +965,7 @@ mod tests {
             keys,
             [
                 ("desktop", true),
-                ("taskbar", true),
+                ("taskbar", super::platform::TASKBAR_MONITOR),
                 ("tray", true),
                 ("lookout", false)
             ]

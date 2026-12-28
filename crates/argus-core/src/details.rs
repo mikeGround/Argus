@@ -523,7 +523,7 @@ pub fn query_instance(
     create_time: crate::identity::ProcessBirthMs,
     path: Option<&str>,
 ) -> ProcessDetails {
-    if create_time.is_known() && crate::actions::process_birth_ms(pid).ok() != Some(create_time) {
+    if create_time.is_known() && crate::procfs::birth_ms_of(pid) != Some(create_time.0) {
         return ProcessDetails::default();
     }
     query(pid, path)

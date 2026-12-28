@@ -111,3 +111,19 @@ pub(crate) fn family_usable(name: &str) -> Option<bool> {
     let face = find(&fonts, name)?;
     Some(covers(&fonts, face, NEEDED) == Some(true))
 }
+
+/// The family fontconfig gives for interface text, or for text of one width:
+/// what the interface is set in where none of the theme's own is installed.
+pub(crate) fn desktop_family(mono: bool) -> Option<String> {
+    let generic = if mono { "monospace" } else { "system-ui" };
+    let output = std::process::Command::new("fc-match")
+        .args(["-f", "%{family[0]}", generic])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()
+        .filter(|output| output.status.success())?;
+    let name = String::from_utf8(output.stdout).ok()?;
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_owned())
+}

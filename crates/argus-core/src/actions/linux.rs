@@ -98,7 +98,7 @@ fn linux_from_errno(errno: libc::c_int) -> ActionError {
 /// Linux counterpart of the `GetProcessTimes` read the Windows verify
 /// path uses, and the same computation the collector uses.
 pub fn process_birth_ms(pid: u32) -> Result<ProcessBirthMs, ActionError> {
-    crate::collector::linux::birth_ms_of(pid)
+    crate::procfs::birth_ms_of(pid)
         .map(ProcessBirthMs::from_raw)
         .ok_or(ActionError::NotFound)
 }
@@ -247,7 +247,7 @@ fn linux_image_name(pid: u32) -> Option<String> {
         }
     }
     let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
-    crate::collector::linux::parse_stat(&text)
+    crate::procfs::parse_stat(&text)
         .map(|stat| stat.comm)
         .filter(|comm| !comm.is_empty())
 }
@@ -282,7 +282,7 @@ fn linux_children_map() -> std::collections::HashMap<u32, Vec<u32>> {
         let Ok(text) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
             continue;
         };
-        if let Some(stat) = crate::collector::linux::parse_stat(&text)
+        if let Some(stat) = crate::procfs::parse_stat(&text)
             && stat.ppid != pid
         {
             children.entry(stat.ppid).or_default().push(pid);
@@ -666,7 +666,7 @@ mod tests {
         set_suspended(pid, birth, true).unwrap();
         let state = || {
             let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
-            crate::collector::linux::parse_stat(&text).unwrap().state
+            crate::procfs::parse_stat(&text).unwrap().state
         };
         let deadline = Instant::now() + Duration::from_secs(2);
         while state() != b'T' && Instant::now() < deadline {

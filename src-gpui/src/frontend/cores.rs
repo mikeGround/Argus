@@ -4,7 +4,7 @@
 use super::*;
 use argus_core::ProcessRow;
 use argus_core::actions::{CoreChange, CoreLimits, Processors};
-use argus_view_logic::cores::{Layout, Lit, Means, Part, Preset, ranges, shared};
+use argus_view_logic::cores::{Layout, Lit, Means, Part, Picker, Preset, ranges, shared};
 use argus_view_logic::model::Row;
 
 /// What a menu item has to do with the processor's cores.
@@ -86,10 +86,23 @@ pub(super) fn named(layout: &Layout, numbers: &[usize]) -> String {
         .map_or_else(|| brief(numbers), |preset| choice_name(&preset))
 }
 
+/// The picker for processes kept to `current`, by the means there are: Linux
+/// has no CPU Sets.
+pub(super) fn picker(layout: &Layout, current: Option<CoreLimits>) -> Picker {
+    let mut picker = Picker::new(layout.clone(), current);
+    if !platform::PROCESS_QOS {
+        picker.set_means(Means::Affinity);
+    }
+    picker
+}
+
 /// What a menu's choice changes. Every core stands for no limit by either
 /// means; a part of the processor is kept to by CPU Sets.
 fn quick(layout: &Layout, preset: &Preset) -> CoreChange {
     let sets = layout.processors(preset.threads.iter().copied());
+    if !platform::PROCESS_QOS {
+        return Means::Affinity.change(sets);
+    }
     CoreChange {
         affinity: sets.is_empty().then(Processors::default),
         sets: Some(sets),
@@ -174,7 +187,11 @@ pub(super) fn menu_page(layout: &Rc<Layout>, members: &[&ProcessRow], base: &Val
     let mut named = false;
     for preset in layout.menu_presets() {
         let current = shared.is_some_and(|limits| {
-            limits.affinity.is_empty() && layout.numbers(&limits.sets) == preset.threads
+            if platform::PROCESS_QOS {
+                limits.affinity.is_empty() && layout.numbers(&limits.sets) == preset.threads
+            } else {
+                layout.numbers(&limits.affinity) == preset.threads
+            }
         });
         named |= current;
         let mut args = base.clone();
@@ -342,7 +359,8 @@ mod tests {
     use argus_core::ProcessRow;
     use argus_core::actions::{CoreChange, CoreLimits, Processors};
     use argus_core::hardware::{CpuInfo, CpuThread};
-    use argus_view_logic::cores::Layout;
+    use argus_view_logic::cores::{Layout, Means};
+    use argus_view_logic::platform;
     use serde_json::json;
     use std::rc::Rc;
 
@@ -410,6 +428,14 @@ mod tests {
         assert_eq!(args["members"][0]["pid"], 1);
     }
 
+    fn by_menu() -> Means {
+        if platform::PROCESS_QOS {
+            Means::Sets
+        } else {
+            Means::Affinity
+        }
+    }
+
     #[test]
     fn a_choice_carries_its_change_and_every_core_lifts_both_means() {
         let items = page(&layout(4), &[&row(1, None)]);
@@ -424,30 +450,30 @@ mod tests {
         assert_eq!(
             change(1),
             CoreChange {
-                sets: Some(Processors::default()),
+                sets: platform::PROCESS_QOS.then(Processors::default),
                 affinity: Some(Processors::default())
             }
         );
-        assert_eq!(
-            change(3),
-            CoreChange {
-                sets: Some(Processors::of_group(0, 0xF0)),
-                affinity: None
-            }
-        );
+        assert_eq!(change(3), by_menu().change(Processors::of_group(0, 0xF0)));
     }
 
     #[test]
     fn what_all_share_is_checked_and_other_cores_are_told_on_the_picker() {
         let layout = layout(4);
-        let performance = row(1, limits(0xF, 0));
+        // By what the menu's choices set.
+        let own = |mask| match by_menu() {
+            Means::Sets => limits(mask, 0),
+            Means::Affinity => limits(0, mask),
+        };
+        let performance = row(1, own(0xF));
         assert_eq!(checked(&page(&layout, &[&performance])), [2]);
         assert_eq!(checked(&page(&layout, &[&performance, &performance])), [2]);
         let free = row(2, limits(0, 0));
         let mixed = page(&layout, &[&performance, &free]);
         assert!(checked(&mixed).is_empty() && mixed[5].detail.is_none());
         // The same cores by affinity are another limit, and so are others.
-        for limits in [limits(0, 0xF), limits(0b11, 0)] {
+        let other = platform::PROCESS_QOS.then(|| limits(0, 0xF));
+        for limits in other.into_iter().chain([own(0b11)]) {
             let custom = page(&layout, &[&row(3, limits)]);
             assert_eq!(checked(&custom), [5]);
             assert!(custom[5].detail.is_some());

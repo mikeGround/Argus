@@ -197,7 +197,7 @@ impl Desktop {
             None if limits.iter().all(Option::is_some) => Known::Differ,
             None => Known::Unread,
         };
-        let picker = Picker::new(Layout::clone(&layout), shared);
+        let picker = crate::frontend::cores::picker(&layout, shared);
         self.form(NUMBERS, &picker.text(), window, cx);
         let numbers = self.overlay.forms[NUMBERS].clone();
         let mut open = self.new_core_picker(CoreHost::Dialog, picker, numbers, window, cx);
@@ -402,7 +402,7 @@ impl Desktop {
             .text_size(theme::font(13.))
             .line_height(theme::line_height())
             .child(self.core_picker_header(modal))
-            .child(self.core_means(open, cx))
+            .children(platform::PROCESS_QOS.then(|| self.core_means(open, cx)))
             .child(self.core_choices(open, window, cx))
             .child(self.core_map(open, window, cx))
             .child(self.core_summary(open, window, cx))

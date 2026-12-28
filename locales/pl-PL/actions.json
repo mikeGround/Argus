@@ -83,16 +83,6 @@
     },
     "done": "Priorytet pamięci {name} ustawiono na „{priority}”."
   },
-  "cpuSets": {
-    "failed": "Nie udało się zmienić rdzeni, na których działa {name}. {error}",
-    "partial": {
-      "one": "Zmieniono rdzenie {count} procesu; nie udało się zmienić: {failed}: {error}",
-      "few": "Zmieniono rdzenie {count} procesów; nie udało się zmienić: {failed}: {error}",
-      "many": "Zmieniono rdzenie {count} procesów; nie udało się zmienić: {failed}: {error}",
-      "other": "Zmieniono rdzenie {count} procesu; nie udało się zmienić: {failed}: {error}"
-    },
-    "done": "Domyślne rdzenie {name} ustawiono na „{priority}”."
-  },
   "efficiency": {
     "on": {
       "failed": "Nie udało się włączyć trybu wydajności dla {name}. {error}",
@@ -266,15 +256,6 @@
         "other": "Priorytet pamięci {count} procesu ustawiono na „{priority}”."
       }
     },
-    "cpuSets": {
-      "failed": "Nie udało się zmienić rdzeni, na których działają zaznaczone procesy. {error}",
-      "done": {
-        "one": "Domyślne rdzenie {count} procesu ustawiono na „{priority}”.",
-        "few": "Domyślne rdzenie {count} procesów ustawiono na „{priority}”.",
-        "many": "Domyślne rdzenie {count} procesów ustawiono na „{priority}”.",
-        "other": "Domyślne rdzenie {count} procesu ustawiono na „{priority}”."
-      }
-    },
     "efficiency": {
       "on": {
         "failed": "Nie udało się włączyć trybu wydajności dla zaznaczonych procesów. {error}",
@@ -294,6 +275,14 @@
           "other": "Wyłączono tryb wydajności dla {count} procesu."
         }
       }
+    },
+    "cores": {
+      "failed": "Nie udało się zmienić rdzeni, na których działają zaznaczone procesy. {error}",
+      "done": "Zaznaczone procesy używają teraz tych rdzeni: {cores}.",
+      "lifted": "Zaznaczone procesy mogą znów używać wszystkich rdzeni.",
+      "undone": "Cofnięto zmianę rdzeni zaznaczonych procesów.",
+      "held": "Część zaznaczonych procesów obejmuje też inne ograniczenie. Rdzenie, których faktycznie mogą używać: {cores}.",
+      "confined": "Usunięto ograniczenie koligacji zaznaczonych procesów, ale część z nich do ponownego uruchomienia może używać tylko rdzeni bieżącej grupy procesorów."
     }
   },
   "window": {
@@ -313,5 +302,19 @@
     "refused": "Argus nie zezwala na tę operację na tym procesie.",
     "notFound": "Proces już się zakończył.",
     "notFoundNamed": "{name} już się zakończył."
+  },
+  "cores": {
+    "failed": "Nie udało się zmienić rdzeni, na których działa {name}. {error}",
+    "partial": {
+      "one": "Zmieniono rdzenie {count} procesu; nie udało się zmienić: {failed}: {error}",
+      "few": "Zmieniono rdzenie {count} procesów; nie udało się zmienić: {failed}: {error}",
+      "many": "Zmieniono rdzenie {count} procesów; nie udało się zmienić: {failed}: {error}",
+      "other": "Zmieniono rdzenie {count} procesu; nie udało się zmienić: {failed}: {error}"
+    },
+    "done": "{name} używa teraz tych rdzeni: {cores}.",
+    "lifted": "{name} może znów używać wszystkich rdzeni.",
+    "undone": "Cofnięto zmianę rdzeni {name}.",
+    "held": "{name} obejmuje też inne ograniczenie. Rdzenie, których faktycznie może używać: {cores}.",
+    "confined": "Usunięto ograniczenie koligacji {name}, ale do ponownego uruchomienia może używać tylko rdzeni bieżącej grupy procesorów."
   }
 }

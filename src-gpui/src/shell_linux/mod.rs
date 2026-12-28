@@ -26,7 +26,6 @@ use crate::sampler::{Control, WindowState};
 use crate::settings::{Settings, TaskbarMonitor, Theme, Thresholds};
 
 pub(crate) use crate::tray_anchor::Anchor;
-pub(crate) use grab::{printed, typing};
 pub(crate) use taskbar::*;
 
 static HOST: OnceLock<Host> = OnceLock::new();

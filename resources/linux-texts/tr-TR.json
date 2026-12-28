@@ -1,0 +1,179 @@
+{
+  "actions": {
+    "end": {
+      "error": {
+        "critical": "Bu, kritik bir sistem işlemi. Sonlandırılması Linux'un çökmesine yol açacağından eylem engellendi."
+      }
+    },
+    "suspend": {
+      "error": {
+        "refused": "Bu bir sistem işlemi, Linux tarafından dondurulmuş bir işlem ya da askıya alınması ekranın veya Argus'un yanıt vermemesine yol açacak bir işlem.",
+        "critical": "{name} kritik bir sistem işlemi. Askıya alınması Linux'un yanıt vermemesine yol açacağından eylem engellendi."
+      }
+    },
+    "error": {
+      "accessDeniedPrivileged": "Linux, yönetici haklarıyla bile işlemi reddetti. Bu işlem Linux veya güvenlik yazılımı tarafından korunuyor olabilir.",
+      "accessDenied": "Erişim reddedildi."
+    }
+  },
+  "performance": {
+    "memory": {
+      "committedDescription": "Linux'un işlemlere ve kendisine sağlamayı taahhüt ettiği bellek. Kaydedilen her sayfa için RAM'de veya disk belleği dosyasında yer gerekir.",
+      "commitLimitDescription": "{left} kaldı; Linux başladığından beri kaydedilen belleğin en yüksek değeri: {peak}"
+    },
+    "gpu": {
+      "utilSource": {
+        "windows": "Linux altyapıları"
+      }
+    }
+  },
+  "processes": {
+    "column": {
+      "sessionId": {
+        "title": "İşlemi içeren Linux oturumu."
+      },
+      "userName": {
+        "title": "İşlemin çalıştığı Linux hesabı."
+      },
+      "type": {
+        "title": "Sınıf: uygulama, arka plan işlemi veya sistem işlemi."
+      }
+    },
+    "basePriorityBetween": "Linux tarafından {below} ile {above} arasında ayarlanan temel öncelik.",
+    "basePriorityCustom": "Linux tarafından bu işlem için ayarlanan temel öncelik.",
+    "cores": {
+      "note": {
+        "all": "Sınır yok: Linux tüm çekirdekleri kullanır."
+      }
+    },
+    "appMark": {
+      "suspended": "Uygulama: Linux tarafından askıya alındı"
+    },
+    "visibility": {
+      "processHint": "Linux bileşenlerini ve ek gizleme listesindeki işlemleri gizler, her zaman gösterilecekler listesini korur. Yalnızca görüntülenen listeyi değiştirir."
+    },
+    "section": {
+      "windows": "Sistem işlemleri"
+    },
+    "type": {
+      "windows": "Sistem işlemi"
+    }
+  },
+  "services": {
+    "error": {
+      "accessDeniedPrivileged": "Linux, “{name}” hizmetindeki değişikliği reddetti. Bu hizmet Linux veya güvenlik yazılımı tarafından korunuyor olabilir.",
+      "accessDenied": "“{name}” hizmeti için izin reddedildi."
+    },
+    "cause": {
+      "accessDeniedPrivileged": "Linux işlemi reddetti. Bu hizmet Linux veya güvenlik yazılımı tarafından korunuyor olabilir."
+    },
+    "manageHint": "Sistem hizmetlerini değiştirmek için sistem yetki ister; kullanıcı hizmetleri için gerekmez."
+  },
+  "settings": {
+    "hotkey": {
+      "hint": {
+        "maybeTaken": "Bir bileşime bastıktan sonra hiçbir şey olmuyorsa Linux veya başka bir uygulama onu kullanıyor olabilir."
+      },
+      "warning": {
+        "printScreen": "{shortcut}, Linux ekran görüntüsü veya bir ekran görüntüsü uygulamasıyla çakışabilir."
+      },
+      "error": {
+        "taken": "{shortcut}, Linux veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Farklı bir bileşim seçin."
+      },
+      "issue": {
+        "reserved": "{shortcut}, Linux veya çoğu uygulama tarafından kullanılıyor."
+      }
+    },
+    "motion": {
+      "ui": {
+        "desc": "Sayfa ve iletişim kutusu geçişleri, kayan seçim işareti ve simge hareketi. Varsayılan olarak Linux Animasyon efektleri ayarını izler."
+      }
+    },
+    "about": {
+      "tagline": "Hızlı, modern ve bilgi dolu bir Linux görev yöneticisi.",
+      "diagnostics": {
+        "windows": "Linux sürümü",
+        "systemScale": "Linux ölçeklendirmesi"
+      }
+    },
+    "theme": {
+      "system": "Sistemle aynı"
+    },
+    "typeGroups": {
+      "desc": "Uygulamalar ve Liste görünümlerinde işlemleri uygulamalar, arka plan işlemleri ve sistem işlemleri olarak gruplar. Otomatik mod yalnızca ada göre sıralandığında gruplar."
+    },
+    "startup": {
+      "autostart": {
+        "title": "Oturum açıldığında başlat"
+      },
+      "closeToTray": {
+        "desc": "Pencere kapatıldığında Argus arka planda kalır; masaüstü izleyicisi, geçmiş ve kurallar çalışmaya devam eder.",
+        "off": "Pencere kapatıldığında Argus'tan çıkılır; masaüstü izleyicisi, geçmiş ve kurallar da durur."
+      }
+    },
+    "rules": {
+      "title": "Bir program başladığında öncelikleri ve CPU çekirdeklerini uygula"
+    },
+    "data": {
+      "history": {
+        "record": {
+          "memoryDetailDesc": "Kaydedilen, önbellekteki, sıkıştırılmış"
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "background": {
+      "hotkeyTaken": "{shortcut}, Linux veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Ayarlar'dan farklı bir tuş bileşimi seçin."
+    },
+    "privilege": {
+      "risk": "Hizmeti yalnızca bu Linux hesabında çalışan doğrulanmış Argus kopyaları kullanabilir. Yeniden onay gerektirmeyen bu işlemler güvenlik yazılımlarını veya yedeklemeleri aksatabilir. Argus’u güvenilir bir kaynaktan indirin.",
+      "body": "Argus varsayılan olarak standart kullanıcı olarak çalışır; bu yüzden bazı sistem işlemlerinin bilgilerini okuyamaz, onları sonlandıramaz veya ayarlayamaz. İsteğe bağlı ayrıcalıklı hizmet arka planda root olarak çalışır. Bu hizmetle Argus şunları yapabilir:"
+    },
+    "components": {
+      "body": "Pencereyi açmadan sistemin durumunu görün: sistem tepsisi ve masaüstü canlı değerler gösterebilir."
+    }
+  },
+  "details": {
+    "noAccess": "Geçerli izinlerle komut satırı ve kullanıcı bilgileri kullanılamıyor.",
+    "inspector": {
+      "modules": "Kitaplıklar"
+    }
+  },
+  "startup": {
+    "toggle": {
+      "error": {
+        "accessDenied": "Erişim reddedildi: {name} başlangıç öğesi değiştirilemedi.",
+        "taskAccessDenied": "Erişim reddedildi: {name} zamanlanmış görevi değiştirilemedi.",
+        "taskAccessDeniedElevated": "Erişim reddedildi: {name} zamanlanmış görevi, Argus yönetici olarak çalışırken de değiştirilemedi."
+      }
+    },
+    "delete": {
+      "error": {
+        "accessDenied": "Erişim reddedildi: {name} başlangıç uygulaması silinemedi.",
+        "taskAccessDenied": "Erişim reddedildi: {name} zamanlanmış görevi silinemedi.",
+        "taskAccessDeniedElevated": "Erişim reddedildi: {name} zamanlanmış görevi, Argus yönetici olarak çalışırken de silinemedi."
+      }
+    },
+    "search": "Ad veya komut ara"
+  },
+  "common": {
+    "languageSystem": "Sistemle aynı"
+  },
+  "components": {
+    "tray": {
+      "show": {
+        "onlyRelaunch": "Genel kısayol ve masaüstü izleyicisi kapalı: pencere kapatıldıktan sonra yalnızca Argus'u yeniden başlatmak onu açar."
+      },
+      "moved": {
+        "desc": "Sistem tepsisi simgesi, pencereyi kapatmanın ne yaptığı ve sistem tepsisindeki yenileme hızı."
+      }
+    },
+    "thresholds": {
+      "desc": "Bu eşikler masaüstü izleyicisi ile Koşucu dışındaki sistem tepsisi simgeleri için ortaktır. Değerler “Yüksek”te kehribar rengine, “Kritik”te kırmızıya döner. “Bekleme” renk değişmeden önce eşiğin ne kadar süre aşılması gerektiğini belirler."
+    }
+  },
+  "connections": {
+    "unowned": "Bilinmeyen işlem"
+  }
+}

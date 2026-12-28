@@ -53,6 +53,12 @@ impl Desktop {
             .text_color(p.ink);
         let (mut count, mut found) = (0, false);
         for (key, title, desc) in MARKS {
+            // Whether a window answers is known only where windows are.
+            if (key == name_marks::SIGNATURE && !platform::SIGNATURES)
+                || (key == name_marks::HUNG && !platform::WINDOW_TITLES)
+            {
+                continue;
+            }
             let on = match key {
                 name_marks::HUNG => shown.hung,
                 name_marks::SIGNATURE => shown.signature,

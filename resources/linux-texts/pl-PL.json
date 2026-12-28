@@ -1,0 +1,179 @@
+{
+  "actions": {
+    "end": {
+      "error": {
+        "critical": "To krytyczny proces systemowy. Jego zakończenie spowodowałoby awarię Linux, więc działanie zostało zablokowane."
+      }
+    },
+    "suspend": {
+      "error": {
+        "refused": "To proces systemowy, proces zamrożony przez Linux albo taki, którego wstrzymanie sprawiłoby, że ekran lub Argus przestaną odpowiadać.",
+        "critical": "{name} to krytyczny proces systemowy. Jego wstrzymanie sprawiłoby, że Linux przestanie odpowiadać, więc działanie zostało zablokowane."
+      }
+    },
+    "error": {
+      "accessDeniedPrivileged": "Linux odmówił wykonania operacji, mimo uprawnień administratora. Proces może być chroniony przez Linux lub oprogramowanie zabezpieczające.",
+      "accessDenied": "Odmowa dostępu."
+    }
+  },
+  "performance": {
+    "memory": {
+      "committedDescription": "Pamięć, którą Linux przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub w pliku stronicowania.",
+      "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia Linux to {peak}"
+    },
+    "gpu": {
+      "utilSource": {
+        "windows": "Silniki Linux"
+      }
+    }
+  },
+  "processes": {
+    "column": {
+      "sessionId": {
+        "title": "Sesja Linux, w której działa proces."
+      },
+      "userName": {
+        "title": "Konto Linux, na którym działa proces."
+      },
+      "type": {
+        "title": "Klasyfikacja: aplikacja, proces w tle lub proces systemowy."
+      }
+    },
+    "basePriorityBetween": "Priorytet bazowy ustawiony przez Linux, między {below} a {above}.",
+    "basePriorityCustom": "Priorytet bazowy ustawiony przez Linux dla tego procesu.",
+    "cores": {
+      "note": {
+        "all": "Bez ograniczeń: Linux korzysta ze wszystkich rdzeni."
+      }
+    },
+    "appMark": {
+      "suspended": "Aplikacja: wstrzymana przez Linux"
+    },
+    "visibility": {
+      "processHint": "Ukrywa składniki Linux i procesy z dodatkowej listy ukrywanych, z zachowaniem listy zawsze pokazywanych. Zmienia tylko wyświetlaną listę."
+    },
+    "section": {
+      "windows": "Procesy systemowe"
+    },
+    "type": {
+      "windows": "Proces systemowy"
+    }
+  },
+  "services": {
+    "error": {
+      "accessDeniedPrivileged": "Linux odrzucił zmianę usługi „{name}”. Usługa może być chroniona przez Linux lub oprogramowanie zabezpieczające.",
+      "accessDenied": "Brak uprawnień do usługi „{name}”."
+    },
+    "cause": {
+      "accessDeniedPrivileged": "Linux odrzucił operację. Usługa może być chroniona przez Linux lub oprogramowanie zabezpieczające."
+    },
+    "manageHint": "Zmiana usług systemowych wymaga autoryzacji, o którą zapyta system; usługi użytkownika jej nie wymagają."
+  },
+  "settings": {
+    "hotkey": {
+      "hint": {
+        "maybeTaken": "Jeśli po naciśnięciu kombinacji nic się nie dzieje, może jej używać Linux lub inna aplikacja."
+      },
+      "warning": {
+        "printScreen": "{shortcut} może kolidować ze zrzutem ekranu Linux lub aplikacją do zrzutów ekranu."
+      },
+      "error": {
+        "taken": "Kombinacja {shortcut} jest używana przez Linux lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację."
+      },
+      "issue": {
+        "reserved": "{shortcut} jest używany przez Linux lub większość aplikacji."
+      }
+    },
+    "motion": {
+      "ui": {
+        "desc": "Przejścia stron i okien dialogowych, przesuwany znacznik zaznaczenia i ruch ikon. Domyślnie zgodne z ustawieniem efektów animacji Linux."
+      }
+    },
+    "about": {
+      "tagline": "Szybki, nowoczesny i bogaty w informacje menedżer zadań dla Linux.",
+      "diagnostics": {
+        "windows": "Wersja Linux",
+        "systemScale": "Skalowanie Linux"
+      }
+    },
+    "theme": {
+      "system": "Tak jak w systemie"
+    },
+    "typeGroups": {
+      "desc": "W widokach Aplikacje i Lista grupuje procesy na aplikacje, procesy w tle i procesy systemowe. Tryb automatyczny grupuje tylko przy sortowaniu według nazwy."
+    },
+    "startup": {
+      "autostart": {
+        "title": "Uruchamiaj po zalogowaniu"
+      },
+      "closeToTray": {
+        "desc": "Po zamknięciu okna Argus działa w tle; monitor pulpitu, historia i reguły pracują dalej.",
+        "off": "Zamknięcie okna kończy pracę Argusa; monitor pulpitu, historia i reguły też się zatrzymują."
+      }
+    },
+    "rules": {
+      "title": "Ustawiaj priorytety i rdzenie CPU przy uruchomieniu programu"
+    },
+    "data": {
+      "history": {
+        "record": {
+          "memoryDetailDesc": "Pamięć zadeklarowana, podręczna, skompresowana"
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "background": {
+      "hotkeyTaken": "Kombinacja {shortcut} jest używana przez Linux lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację w Ustawieniach."
+    },
+    "privilege": {
+      "risk": "Uprawnienie należy do bieżącego konta Linux: każdy program działający na tym koncie może korzystać z tych funkcji, co odpowiada częściowym uprawnieniom administratora. Instaluj ją tylko na koncie, z którego korzystasz sam.",
+      "body": "Domyślnie Argus działa jako zwykły użytkownik, więc nie może odczytać informacji o niektórych procesach systemowych ani ich kończyć czy zmieniać. Opcjonalna usługa uprzywilejowana działa w tle jako root. Dzięki niej Argus może:"
+    },
+    "components": {
+      "body": "Stan systemu bez otwierania okna: zasobnik i pulpit mogą pokazywać bieżące odczyty."
+    }
+  },
+  "details": {
+    "noAccess": "Wiersz polecenia i informacje o użytkowniku są niedostępne przy bieżących uprawnieniach.",
+    "inspector": {
+      "modules": "Biblioteki"
+    }
+  },
+  "startup": {
+    "toggle": {
+      "error": {
+        "accessDenied": "Odmowa dostępu: nie udało się zmienić elementu autostartu {name}.",
+        "taskAccessDenied": "Odmowa dostępu: nie udało się zmienić zaplanowanego zadania {name}.",
+        "taskAccessDeniedElevated": "Odmowa dostępu: nie udało się zmienić zaplanowanego zadania {name}, nawet gdy Argus działa jako administrator."
+      }
+    },
+    "delete": {
+      "error": {
+        "accessDenied": "Odmowa dostępu: nie udało się usunąć aplikacji autostartu {name}.",
+        "taskAccessDenied": "Odmowa dostępu: nie udało się usunąć zaplanowanego zadania {name}.",
+        "taskAccessDeniedElevated": "Odmowa dostępu: nie udało się usunąć zaplanowanego zadania {name}, nawet gdy Argus działa jako administrator."
+      }
+    },
+    "search": "Szukaj nazwy lub polecenia"
+  },
+  "common": {
+    "languageSystem": "Tak jak w systemie"
+  },
+  "components": {
+    "tray": {
+      "show": {
+        "onlyRelaunch": "Skrót globalny i monitor pulpitu są wyłączone: po zamknięciu okno otworzy dopiero ponowne uruchomienie Argusa."
+      },
+      "moved": {
+        "desc": "Ikona w zasobniku, zachowanie przy zamykaniu okna i częstotliwość odświeżania w zasobniku."
+      }
+    },
+    "thresholds": {
+      "desc": "Wspólne dla monitora pulpitu i ikon w zasobniku oprócz Biegacza. Wartości zmieniają kolor na bursztynowy przy progu Wysoki i na czerwony przy Krytyczny; Utrzymanie określa, jak długo wartość musi przekraczać próg."
+    }
+  },
+  "connections": {
+    "unowned": "Nieznany proces"
+  }
+}

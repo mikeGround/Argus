@@ -1,7 +1,7 @@
 //! Only inspection data adapts here. The same DataTable as the main lists owns
 //! virtual rows, headers, column resizing, keyboard selection and accessibility.
 use super::*;
-use argus_core::inspector::{Entry, Report};
+use argus_core::inspector::Report;
 use argus_view_logic::inspector::cells;
 use gpui_kit::component::{
     Sizable,
@@ -26,8 +26,8 @@ impl InspectionTable {
         let raw = cells(entry).get(col).cloned().unwrap_or_default();
         // Format counts regionally; preserve hexadecimal addresses and NT codes.
         if matches!(
-            (entry, col),
-            (Entry::Module { .. }, 1) | (Entry::Thread { .. }, 5 | 6)
+            headings(self.kind).get(col).copied(),
+            Some("details.inspector.size" | "details.inspector.cpu" | "details.inspector.switches")
         ) {
             raw.parse::<f64>().map(theme::count).unwrap_or(raw)
         } else {
@@ -243,6 +243,7 @@ impl Desktop {
                     Kind::Handles => &[84., 150., 0., 112.],
                     Kind::Files => &[0., 90., 112.],
                     Kind::Modules => &[160., 112., 0.],
+                    Kind::Threads if cfg!(not(windows)) => &[100., 100., 110., 160., 0.],
                     Kind::Threads => &[80., 160., 80., 85., 120., 145., 130.],
                 };
                 let fixed: f32 = widths.iter().sum::<f32>() * scale;

@@ -1,4 +1,16 @@
 {
+  "treemap": {
+    "unattributed": "Nieprzypisane (jądro / pamięć podręczna / współdzielone)",
+    "idle": "Bezczynność",
+    "mode": {
+      "cpu": "CPU",
+      "memory": "Pamięć",
+      "sideBySide": "Obok siebie",
+      "stacked": "Jeden nad drugim"
+    },
+    "other": "Inne",
+    "filtered": "Niedopasowane"
+  },
   "visibility": {
     "toggle": "Ukryj procesy systemowe",
     "show": "Pokaż procesy systemowe",
@@ -69,11 +81,13 @@
     },
     "cpu": {
       "label": "CPU",
-      "title": "Udział w całkowitej mocy obliczeniowej procesora"
+      "title": "Udział w całkowitej mocy obliczeniowej procesora",
+      "alternateTitle": "Czas CPU na sekundę we wszystkich procesorach logicznych."
     },
     "mem": {
       "label": "Pamięć",
-      "title": "Prywatny zestaw roboczy: pamięć fizyczna używana wyłącznie przez ten proces"
+      "title": "Prywatny zestaw roboczy: pamięć fizyczna używana wyłącznie przez ten proces",
+      "alternateTitle": "Nagłówek pokazuje użycie pamięci systemu. Każdy wiersz pokazuje prywatny zestaw roboczy jako procent całej pamięci fizycznej."
     },
     "diskRead": {
       "label": "Odczyt z dysku",
@@ -89,11 +103,13 @@
     },
     "gpu": {
       "label": "GPU",
-      "title": "Udział czasu, w którym proces używa swojego najbardziej obciążonego silnika GPU"
+      "title": "Udział czasu, w którym proces używa swojego najbardziej obciążonego silnika GPU",
+      "alternateTitle": "Czas na sekundę spędzony na najbardziej obciążonym silniku GPU."
     },
     "net": {
       "label": "Sieć",
-      "title": "Bajty wysłane i odebrane na sekundę"
+      "title": "Bajty wysłane i odebrane na sekundę, bez pętli zwrotnej",
+      "alternateTitle": "Szacowane z szybkości procesu i przepustowości najbardziej obciążonej karty; pierwszeństwo mają karty fizyczne."
     },
     "threads": {
       "label": "Wątki",
@@ -233,11 +249,11 @@
     },
     "netReceived": {
       "label": "Odbieranie w sieci",
-      "title": "Ruch sieciowy odbierany przez proces na sekundę."
+      "title": "Ruch sieciowy odbierany przez proces na sekundę, bez pętli zwrotnej."
     },
     "netSent": {
       "label": "Wysyłanie w sieci",
-      "title": "Ruch sieciowy wysyłany przez proces na sekundę."
+      "title": "Ruch sieciowy wysyłany przez proces na sekundę, bez pętli zwrotnej."
     },
     "gpuEngine": {
       "label": "Silnik GPU",
@@ -362,6 +378,36 @@
     "type": {
       "label": "Typ",
       "title": "Klasyfikacja z Menedżera zadań: aplikacja, proces w tle lub proces Windows."
+    },
+    "signature": {
+      "label": "Podpis cyfrowy",
+      "title": "Kto podpisał plik programu albo informacja, że jest niepodpisany lub podpis nie przeszedł weryfikacji."
+    },
+    "netLoopback": {
+      "label": "Pętla zwrotna",
+      "title": "Bajty na sekundę wymieniane z programami na tym komputerze. Ten ruch nie przechodzi przez żadną kartę sieciową i nie jest wliczany do kolumny Sieć."
+    },
+    "cores": {
+      "label": "Rdzenie CPU",
+      "title": "Rdzenie, których proces może używać, ograniczone zestawami CPU lub koligacją; wszystkie, gdy nic ich nie ogranicza."
+    },
+    "disk": {
+      "label": "Dysk",
+      "title": "Łączna liczba bajtów odczytanych z dysku i zapisanych na nim w ciągu sekundy, bez sieci i I/O innych urządzeń",
+      "alternateTitle": "Czas aktywności najbardziej obciążonego dysku, podzielony według odczytanych i zapisanych bajtów. ≈ oznacza wartość szacunkową."
+    },
+    "userName": {
+      "label": "Nazwa użytkownika",
+      "title": "Konto Windows, na którym działa proces."
+    },
+    "npuEngine": {
+      "title": "Najbardziej obciążony silnik NPU procesu.",
+      "label": "Silnik NPU"
+    },
+    "npu": {
+      "label": "NPU",
+      "title": "Udział czasu, w którym proces używa swojego najbardziej obciążonego silnika NPU",
+      "alternateTitle": "Czas na sekundę spędzony na najbardziej obciążonym silniku NPU."
     }
   },
   "noMatch": "Brak procesów pasujących do „{query}”",
@@ -373,10 +419,18 @@
   },
   "suspended": "Wstrzymany",
   "netRates": "Wysyłanie {sent}, odbieranie {received}",
+  "netLoopbackRates": "Pętla zwrotna: wysyłanie {sent}, odbieranie {received}",
+  "netLoopbackUnavailable": "Usługa uprzywilejowana jest zbyt stara, by odróżnić ruch pętli zwrotnej, więc kolumna Sieć go obejmuje. Zaktualizuj usługę w Ustawieniach, aby widzieć go osobno.",
   "section": {
     "apps": "Aplikacje",
     "background": "Procesy w tle",
-    "windows": "Procesy Windows"
+    "windows": "Procesy Windows",
+    "entries": {
+      "one": "{count} pozycja",
+      "few": "{count} pozycje",
+      "many": "{count} pozycji",
+      "other": "{count} pozycji"
+    }
   },
   "user": {
     "system": "System",
@@ -420,12 +474,6 @@
     "belowNormal": "Poniżej normalnego",
     "normal": "Normalny"
   },
-  "cpuSets": {
-    "all": "Wszystkie rdzenie",
-    "performance": "Tylko rdzenie P",
-    "efficient": "Tylko rdzenie E",
-    "custom": "Własne"
-  },
   "power": {
     "veryLow": "Bardzo niskie",
     "low": "Niskie",
@@ -444,7 +492,7 @@
     "priorityAndCores": "Priorytet i rdzenie",
     "ioPriority": "Priorytet I/O",
     "memoryPriority": "Priorytet pamięci",
-    "cpuSets": "Rdzenie CPU",
+    "cores": "Rdzenie CPU",
     "suspend": "Wstrzymaj proces",
     "resume": "Wznów proces",
     "advanced": "Zaawansowane",
@@ -466,7 +514,8 @@
     "open": "Pokaż {device} na stronie Wydajność",
     "diskActive": "Aktywność {value}%",
     "netTitle": "O: odebrane, W: wysłane",
-    "netRates": "O: {received} W: {sent}"
+    "netRates": "O: {received} W: {sent}",
+    "resize": "Zmień rozmiar przeglądu procesów"
   },
   "memoryScope": {
     "vital": "Systemowe wykorzystanie pamięci fizycznej to całość minus pamięć dostępna. Obejmuje pamięć używaną i zmodyfikowaną.",
@@ -474,6 +523,9 @@
     "section": "Suma prywatnych zestawów roboczych w tej kategorii. Pamięć współdzielona i systemowa są liczone osobno."
   },
   "columns": {
+    "resourceValues": "Wartości zasobów",
+    "percentages": "Procenty",
+    "values": "Wartości",
     "choose": "Wybierz kolumny",
     "autoWidth": "Szerokości automatyczne",
     "fullWidth": "Pełna szerokość",
@@ -489,7 +541,7 @@
     "hide": "Ukryj kolumnę {name}",
     "description": "Przeciągaj elementy na liście po prawej lub nagłówki kolumn, aby zmienić kolejność kolumn.",
     "networkUnavailable": "Wybrane kolumny sieci pojawią się, gdy dane o ruchu będą dostępne.",
-    "networkSlotsFull": "W Windows nie ma już wolnych sesji śledzenia zdarzeń, więc na razie nie da się mierzyć ruchu sieciowego poszczególnych procesów. Argus ponawia próby automatycznie; miejsca zajmują też sesje pozostawione przez inne programy, a ponowne uruchomienie komputera je zwalnia.",
+    "networkSlotsFull": "W Windows nie ma już wolnych sesji śledzenia zdarzeń, więc na razie nie da się mierzyć ruchu sieciowego poszczególnych procesów. Miejsca zajmują też sesje pozostawione przez inne programy, a ponowne uruchomienie komputera je zwalnia.",
     "gpuUnavailable": "Nie wykryto GPU. Wybrane kolumny GPU są ukryte.",
     "category": {
       "general": "Ogólne",
@@ -498,7 +550,8 @@
       "io": "Dysk i I/O",
       "network": "Sieć",
       "gpu": "GPU",
-      "all": "Wszystkie"
+      "all": "Wszystkie",
+      "npu": "NPU"
     },
     "order": "Kolejność kolumn",
     "moveUp": "Przenieś w górę",
@@ -510,7 +563,8 @@
     "noMatch": "Brak pasujących kolumn",
     "fixed": "Stała",
     "selectionSummary": "Wybrane: {count}",
-    "virtualAliases": "pamięć wirtualna bajty wirtualne rezerwacja adresów virtual memory virtual bytes address reservation"
+    "virtualAliases": "pamięć wirtualna bajty wirtualne rezerwacja adresów virtual memory virtual bytes address reservation",
+    "npuUnavailable": "Nie wykryto NPU. Wybrane kolumny NPU są ukryte."
   },
   "basePriorityBetween": "Priorytet bazowy ustawiony przez Windows, między {below} a {above}.",
   "basePriorityCustom": "Priorytet bazowy ustawiony przez Windows dla tego procesu.",
@@ -626,5 +680,100 @@
       "media": "Usługa multimediów",
       "plugin": "Proces wtyczki"
     }
+  },
+  "marks": {
+    "hung": "Nie odpowiada",
+    "hungFor": "Okno nie odpowiada od około {span}",
+    "hungMember": "Okno procesu {name} nie odpowiada od około {span}",
+    "hungCount": {
+      "one": "{count} proces z nieodpowiadającym oknem, najdłużej od około {span}",
+      "few": "{count} procesy z nieodpowiadającym oknem, najdłużej od około {span}",
+      "many": "{count} procesów z nieodpowiadającym oknem, najdłużej od około {span}",
+      "other": "{count} procesu z nieodpowiadającym oknem, najdłużej od około {span}"
+    },
+    "x86": "32-bitowy",
+    "x86Hint": "Program 32-bitowy",
+    "x86Count": {
+      "one": "{count} proces 32-bitowy",
+      "few": "{count} procesy 32-bitowe",
+      "many": "{count} procesów 32-bitowych",
+      "other": "{count} procesu 32-bitowego"
+    },
+    "elevated": "Działa jako administrator",
+    "elevatedCount": {
+      "one": "{count} proces działa jako administrator",
+      "few": "{count} procesy działają jako administrator",
+      "many": "{count} procesów działa jako administrator",
+      "other": "{count} procesu działa jako administrator"
+    },
+    "invalid": "Nieprawidłowy podpis",
+    "invalidHint": "Podpis cyfrowy nie przeszedł weryfikacji",
+    "invalidReason": "Podpis cyfrowy nie przeszedł weryfikacji: {reason}",
+    "invalidCount": {
+      "one": "{count} proces, którego podpis cyfrowy nie przeszedł weryfikacji",
+      "few": "{count} procesy, których podpis cyfrowy nie przeszedł weryfikacji",
+      "many": "{count} procesów, których podpis cyfrowy nie przeszedł weryfikacji",
+      "other": "{count} procesu, których podpis cyfrowy nie przeszedł weryfikacji"
+    },
+    "unsigned": "Niepodpisany",
+    "unsignedHint": "Plik programu nie ma podpisu cyfrowego, więc nie można potwierdzić wydawcy",
+    "unsignedCount": {
+      "one": "{count} proces, którego plik programu nie ma podpisu cyfrowego",
+      "few": "{count} procesy, których pliki programów nie mają podpisu cyfrowego",
+      "many": "{count} procesów, których pliki programów nie mają podpisu cyfrowego",
+      "other": "{count} procesu, których pliki programów nie mają podpisu cyfrowego"
+    }
+  },
+  "cores": {
+    "all": "Wszystkie rdzenie",
+    "performance": "Tylko rdzenie P",
+    "efficient": "Tylko rdzenie E",
+    "cache": "Grupa pamięci podręcznej {index}",
+    "group": "Grupa procesorów {index}",
+    "large": "Większa pamięć podręczna",
+    "current": "Teraz: {cores}",
+    "currentAffinity": "Koligacja: {cores}",
+    "choose": "Wybierz rdzenie…",
+    "title": "Wybór rdzeni CPU",
+    "recommended": "Zalecane",
+    "sets": {
+      "name": "Zestawy CPU",
+      "desc": "Windows preferuje wybrane rdzenie. Koligacja widoczna dla programu się nie zmienia, a wątki, które program sam przypisał, pozostają bez zmian."
+    },
+    "affinity": {
+      "name": "Koligacja CPU",
+      "desc": "Ściśle ogranicza dostępne rdzenie. Program widzi to ograniczenie, a uruchomione później procesy potomne je dziedziczą."
+    },
+    "invert": "Odwróć",
+    "single": "Jeden wątek na rdzeń",
+    "numbers": "Numery CPU",
+    "none": "Nie wybrano rdzeni",
+    "chosen": "Wybrano: {cores}",
+    "hint": "Przeciągnij, aby wybrać kilka; przytrzymaj Alt, aby wybrać jeden wątek",
+    "hintCores": "Przeciągnij, aby wybrać kilka",
+    "note": {
+      "all": "Bez ograniczeń: Windows korzysta ze wszystkich rdzeni.",
+      "sets": "Zwykle działa tylko na wybranych rdzeniach. Obowiązuje do zakończenia procesu.",
+      "affinity": "Wątki, które program sam przypisał, przechodzą na wybrane rdzenie, a przywrócenie ustawień domyślnych nie przywraca ich przypisania.",
+      "group": "Koligacja CPU obejmuje jedną grupę procesorów. Po jej ustawieniu proces nie może używać innych grup do ponownego uruchomienia.",
+      "differ": "Te procesy używają teraz różnych rdzeni; zastosowanie zmiany je ujednolici.",
+      "unread": "Nie można odczytać rdzeni używanych obecnie."
+    },
+    "other": {
+      "affinity": "Obowiązuje też koligacja CPU: {cores}. Używane są tylko rdzenie wspólne dla obu ograniczeń.",
+      "affinityOnly": "Obowiązuje też koligacja CPU: {cores}. Nie ma ona wspólnych rdzeni z wyborem, więc zestawy CPU nie zadziałają.",
+      "sets": "Obowiązują też zestawy CPU: {cores}. Używane są tylko rdzenie wspólne dla obu ograniczeń.",
+      "setsIgnored": "Obowiązują też zestawy CPU: {cores}. Nie mają one wspólnych rdzeni z wyborem, więc pierwszeństwo ma koligacja.",
+      "liftAffinity": "Usuń też ograniczenie koligacji",
+      "liftSets": "Usuń też ograniczenie zestawów CPU"
+    },
+    "error": {
+      "unreadable": "Wpisz numery lub zakresy, np. 0–7, 16.",
+      "beyond": "Najwyższy numer to {most}.",
+      "groups": "Koligacja CPU może obejmować rdzenie tylko jednej grupy procesorów.",
+      "none": "Wybierz co najmniej jeden rdzeń."
+    },
+    "reset": "Przywróć domyślne",
+    "apply": "Zastosuj"
   }
 }
