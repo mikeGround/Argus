@@ -62,6 +62,18 @@ test("no npm package is installed where Argus is built, signed and published", (
   for (const file of ["package.yml", "signing.yml", "release.yml"]) assert.doesNotMatch(workflows.get(file), /pnpm\/action-setup@|\b(?:pnpm|npm|npx|corepack) (?:install|i|ci|exec|run|dlx|enable)\b/, file);
 });
 
+test("a Linux tag publishes a pre-release, and only the job that builds nothing may write", () => {
+  const text = workflows.get("package-linux.yml");
+  assert.match(text, /^ {4}tags: \["linux-v\*"\]$/m);
+  assert.match(workflows.get("release.yml"), /^ {4}tags: \["v\*"\]$/m, "which a Linux tag does not start");
+  assert.deepEqual(text.match(/contents: write/g), ["contents: write"]);
+  const publish = text.slice(text.indexOf("\n  publish:"));
+  assert.match(publish, /if: github\.ref_type == 'tag'\n {4}needs: appimage/);
+  assert.match(publish, /contents: write/);
+  assert.match(publish, /gh release create "\$GITHUB_REF_NAME" assets\/\* --verify-tag --prerelease/);
+  assert.doesNotMatch(publish, /cargo|build\.mjs/);
+});
+
 /** The jobs a job of the nightly workflow waits for. */
 function needsOf(job) {
   const text = workflows.get("nightly.yml");

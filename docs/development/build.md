@@ -32,6 +32,15 @@ ARGUS_LOCALE=en-US cargo test --lib --bins --tests -p argus -p argus-core -p arg
 
 安装与 AppImage 的步骤见 [Linux 版](../guide/linux.md#安装)。
 
+`package-linux.yml` 在 Ubuntu 24.04 上测试、构建并打包 AppImage。手动运行时只生成制品；推送 `linux-v<版本号>` 标签时，还会在当前仓库发布预发布版本，正文取自 `packaging/linux/release-notes.md`。标签中的版本号须与 `package.json` 一致，同一版本重新打包时使用 `linux-v<版本号>-2` 等标签。这些标签不触发 Windows 的发布工作流。
+
+```bash
+git tag -a linux-v0.10.1 -m "Argus 0.10.1 for Linux"
+git push fork feat/linux linux-v0.10.1
+```
+
+复刻仓库需要先在 GitHub 的 Actions 页面启用工作流。只推送这一个标签，不使用 `git push --tags`：`v*` 标签会启动 Windows 的发布工作流。
+
 ## 构建脚本
 
 `scripts/build.mjs` 先构建任务管理器启动器与恢复程序，再将它们嵌入 `argus.exe`。`scripts/bundle.mjs` 调用 NSIS 生成安装包，并校验主程序 PE 架构，以及主程序从 `comctl32.dll` 导入的函数在系统自带的 5.82 版中均存在（原因见[程序资源与图标](#程序资源与图标)）。
