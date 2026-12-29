@@ -183,7 +183,7 @@ dependencies = [
 
 [[package]]
 name = "argus"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "argus-app",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "argus-app"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "argus-core",
@@ -249,7 +249,7 @@ dependencies = [
 
 [[package]]
 name = "argus-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "arc-swap",
  "argus-fuzz",
@@ -265,14 +265,14 @@ dependencies = [
 
 [[package]]
 name = "argus-fuzz"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "argus-gpui"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "gpui",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "argus-helper-linux"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "libc",
  "serde_json",
@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "argus-plugin"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "argus-plugin-cli"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "argus-app",
  "argus-plugin",
@@ -311,7 +311,7 @@ dependencies = [
 
 [[package]]
 name = "argus-service"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "argus-core",
  "argus-fuzz",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "argus-update-signature"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "argus-update-signature",
  "base64 0.23.1",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "argus-update-signer"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "argus-update-signature",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "argus-view-logic"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "argus-core",
  "argus-fuzz",
@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "argus-window-probe"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "half",
