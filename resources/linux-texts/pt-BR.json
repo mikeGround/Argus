@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Ao fechar a janela, o Argus continua em segundo plano; o monitor da área de trabalho, o histórico e as regras continuam funcionando.",
         "off": "Fechar a janela encerra o Argus; o monitor da área de trabalho, o histórico e as regras param com ele."
+      },
+      "trayPage": {
+        "desc": "Aplica-se ao reabrir a janela oculta pelo ícone da bandeja ou por um atalho de teclado. Ao restaurar a janela minimizada, a página atual é mantida."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "O atalho global e o monitor da área de trabalho estão desativados: depois de fechar a janela, só iniciar o Argus novamente a abre."
       },
       "moved": {
-        "desc": "Inclui o ícone da bandeja, o comportamento ao fechar a janela e a taxa de atualização em segundo plano."
+        "desc": "Ícone da bandeja, ação ao fechar a janela, página ao reabrir e taxa de atualização em segundo plano."
       }
     },
     "thresholds": {

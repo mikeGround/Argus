@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Nach dem Schließen des Fensters läuft Argus im Hintergrund weiter; Desktopmonitor, Verlauf und Regeln arbeiten weiter.",
         "off": "Das Schließen des Fensters beendet Argus; Desktopmonitor, Verlauf und Regeln enden damit."
+      },
+      "trayPage": {
+        "desc": "Gilt beim Öffnen des ausgeblendeten Fensters über das Symbol im Infobereich oder ein Tastenkürzel. Minimierte Fenster behalten beim Wiederherstellen die aktuelle Seite."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "Globale Tastenkombination und Desktopmonitor sind ausgeschaltet: Nach dem Schließen öffnet nur ein erneuter Start von Argus das Fenster."
       },
       "moved": {
-        "desc": "Symbol, Verhalten beim Schließen und das Intervall im Infobereich."
+        "desc": "Symbol, Verhalten beim Schließen, Seite beim erneuten Öffnen und Aktualisierungsintervall im Hintergrund."
       }
     },
     "thresholds": {

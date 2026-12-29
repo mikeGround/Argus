@@ -28,7 +28,7 @@
     },
     "moved": {
       "title": "Zasobnik i komponenty",
-      "desc": "Ikona w zasobniku, szybki panel, zachowanie przy zamykaniu okna i częstotliwość odświeżania w zasobniku.",
+      "desc": "Ikona w zasobniku, szybki panel, zachowanie przy zamykaniu okna, strona po ponownym otwarciu i częstotliwość odświeżania w zasobniku.",
       "open": "Otwórz Komponenty"
     },
     "show": {
@@ -249,10 +249,11 @@
       "classic": "Klasyczny"
     },
     "grouping": {
-      "title": "Grupowanie",
+      "title": "Wygląd grup",
       "cards": "Karty",
       "stripes": "Kolorowe paski",
-      "rules": "Linie podziału"
+      "rules": "Linie podziału",
+      "plain": "Brak"
     },
     "topmost": {
       "title": "Zawsze na wierzchu"
@@ -296,9 +297,11 @@
     },
     "graph": {
       "title": "Wykres",
-      "desc": "Co kafelki pokazują obok wartości. Zmiana tutaj dotyczy wszystkich urządzeń; dla pojedynczego urządzenia wybierz inny wykres w karcie Zawartość.",
+      "desc": "Co kafelki pokazują obok wartości. Zmiana tutaj dotyczy wszystkich grup; kliknij kafelek na podglądzie, aby wybrać dla niego inny wykres.",
       "curve": "Krzywa",
+      "side": "Krzywa z boku",
       "bar": "Pasek",
+      "ring": "Pierścień",
       "none": "Brak"
     },
     "devices": {
@@ -307,6 +310,16 @@
     "card": {
       "title": "Karta odczytu po najechaniu",
       "desc": "Gdy wskaźnik spoczywa na grupie odczytów, obok pojawia się przegląd urządzenia i najbardziej obciążające aplikacje. Niedostępne przy włączonej opcji „Przepuszczaj kliknięcia”."
+    },
+    "arrange": {
+      "title": "Rozmieszczenie",
+      "lead": "Jeden główny",
+      "side": "Obok siebie",
+      "lines": "Jeden w wierszu",
+      "auto": "Automatycznie"
+    },
+    "corner": {
+      "title": "Zaokrąglone rogi"
     }
   },
   "taskbar": {
@@ -344,7 +357,6 @@
       "two": "Dwa wiersze",
       "one": "Jeden wiersz"
     },
-    "compactLayout": "Układ zwarty",
     "color": {
       "title": "Kolor wartości",
       "desc": "Kolor wartości w stanie normalnym; po przekroczeniu progów zmienia się zgodnie z nimi.",
@@ -373,7 +385,7 @@
       "title": "Format liczb",
       "standard": {
         "title": "Standardowy",
-        "desc": "Jak w monitorze pulpitu"
+        "desc": "Tyle miejsc po przecinku, ile wymaga jednostka"
       },
       "compact": {
         "title": "Kompaktowy",
@@ -395,10 +407,11 @@
       },
       "decimals": {
         "title": "Miejsca po przecinku",
-        "desc": "Miejsca po przecinku dla procentów, temperatur i szybkości; Automatycznie jak w monitorze pulpitu.",
+        "desc": "Miejsca po przecinku dla procentów, temperatur i szybkości; Automatycznie zależy od jednostki.",
         "auto": "Automatycznie",
         "none": "0",
-        "one": "1"
+        "one": "1",
+        "even": "Równe"
       },
       "percent": {
         "title": "Znak procentu",
@@ -417,7 +430,12 @@
         "megabytes": "Co najmniej {unit}",
         "whole": "Liczby całkowite",
         "tenths": "1 miejsce po przecinku",
+        "even": "trzy cyfry znaczące",
         "bare": "Bez znaku %"
+      },
+      "even": {
+        "title": "Równy",
+        "desc": "Szybkości z trzema cyframi znaczącymi, dzięki czemu mają podobną szerokość"
       }
     },
     "cut": {
@@ -510,6 +528,12 @@
     "card": {
       "title": "Karta odczytu po najechaniu",
       "desc": "Gdy wskaźnik spoczywa na odczycie, pojawia się przegląd urządzenia i najbardziej obciążające aplikacje; na „+N” widać listę odczytów, które się nie zmieściły."
+    },
+    "plate": {
+      "title": "Tło",
+      "none": "Brak",
+      "card": "Karta",
+      "capsule": "Kapsułka"
     }
   },
   "planned": {
@@ -561,22 +585,14 @@
     },
     "at": "{monitor} › {tab}",
     "openAt": "Otwórz w edytorze",
-    "tab": {
-      "content": "Zawartość",
-      "look": "Wygląd",
-      "window": "Okno",
-      "place": "Położenie"
-    },
     "show": "Pokaż",
     "nothing": "Brak wyświetlanych odczytów",
     "remove": "Usuń",
     "empty": "Nie jest wyświetlane żadne urządzenie. Dodaj je poniżej.",
     "add": "Dodaj urządzenie",
-    "back": "Wstecz",
     "device": {
-      "readings": "Odczyty",
       "names": "Nazwy",
-      "graph": "Wykres",
+      "hidden": "Niewyświetlane",
       "device": "Urządzenie",
       "single": "Standardowa",
       "double": "Podwójna"
@@ -584,8 +600,7 @@
     "look": {
       "size": "Rozmiar",
       "colors": "Kolor i krycie",
-      "text": "Tekst",
-      "layout": "Układ"
+      "text": "Tekst"
     },
     "place": {
       "end": "Strona",
@@ -599,11 +614,156 @@
       "night": "Ciemne tło",
       "day": "Jasne tło",
       "white": "Białe tło",
-      "taskbar": "Pasek zadań · {display}"
+      "taskbar": "Pasek zadań · {display}",
+      "click": "Kliknij, aby zmienić, przeciągnij, aby przenieść",
+      "gap": "Między grupami: {width} px"
     },
     "title": {
       "desktop": "Edycja monitora pulpitu",
       "taskbar": "Edycja monitora paska zadań"
+    },
+    "sheet": {
+      "home": "Najczęstsze ustawienia",
+      "shape": "Kształt",
+      "text": "Tekst i kolor",
+      "order": "Kolejność i grupy",
+      "window": "Okno",
+      "place": "Położenie"
+    },
+    "set": {
+      "title": "Zestawy",
+      "daily": "Na co dzień",
+      "gaming": "Gry",
+      "temperatures": "Temperatury",
+      "network": "Sieć",
+      "everything": "Wszystko"
+    },
+    "said": {
+      "removed": "Usunięto „{name}”",
+      "set": "Wyświetlany zestaw: „{name}”",
+      "parted": "Rozdzielono",
+      "joined": "Dołączono do poprzedniej grupy",
+      "grouped": "Pogrupowano na nowo",
+      "plain": "Przywrócono domyślny wygląd stylu",
+      "kept": "Zapisano jako „{name}”",
+      "look": "Zastosowano „{name}”",
+      "dropped": "Usunięto „{name}”"
+    },
+    "card": {
+      "earlier": "Przesuń wcześniej",
+      "later": "Przesuń dalej",
+      "name": "Nazwa",
+      "more": "Więcej",
+      "less": "Mniej",
+      "alone": "Przenieś do osobnej grupy",
+      "split": "Rozdziel",
+      "join": "Dołącz do poprzedniej grupy",
+      "color": "Kolor",
+      "own": "Ustawione osobno",
+      "asRest": "Użyj ustawienia całego monitora",
+      "unit": "Pokaż jednostkę",
+      "raised": "Pokaż w górnym rogu",
+      "whole": "Cała grupa"
+    },
+    "undo": "Cofnij",
+    "redo": "Ponów",
+    "hints": {
+      "title": "Wskazówki",
+      "step": "{at} / {count}",
+      "skip": "Pomiń",
+      "next": "Dalej",
+      "done": "Rozumiem",
+      "reading": {
+        "title": "Kliknij odczyt, aby go zmienić",
+        "text": "Obok otworzy się karta, na której można zmienić jego nazwę, przenieść go lub usunąć."
+      },
+      "gap": {
+        "title": "Przeciągnij odstęp, aby go zmienić",
+        "text": "Przytrzymaj między dwiema grupami i przeciągnij: odstępy między wszystkimi grupami zmienią się jednocześnie."
+      },
+      "more": {
+        "title": "Pozostałe ustawienia są tutaj",
+        "text": "Kliknij kartę, aby ją przełączyć. Każda strona zostaje taka, jak ją opuszczono. Zatrzymaj wskaźnik na karcie, aby zobaczyć, co jest na niej ustawione."
+      },
+      "group": {
+        "title": "Przeciągaj, aby zmieniać kolejność i grupy",
+        "text": "Przytrzymaj uchwyt grupy lub jej puste miejsce, aby przeciągnąć całą grupę. Pojedynczy odczyt można przeciągnąć do innej grupy albo do osobnej."
+      }
+    },
+    "drag": {
+      "move": "Przenieś tutaj",
+      "alone": "Osobna grupa",
+      "into": "Dodaj do „{name}”",
+      "off": "Puść, aby usunąć",
+      "where": "Przeciągnij obok odczytu lub między grupy"
+    },
+    "group": {
+      "count": "Odczyty: {count}",
+      "add": "Dodaj odczyt",
+      "note": "Odczyty w jednej ramce są wyświetlane razem. Przeciągnij, aby zmienić ich układ.",
+      "unshown": "Niewyświetlane: kliknij, aby dodać, lub przeciągnij w górę",
+      "new": "Przeciągnij tutaj, aby utworzyć osobną grupę",
+      "summary": "Grupy: {groups}, odczyty: {count}",
+      "by": {
+        "device": "Według urządzeń",
+        "use": "Według zastosowania"
+      }
+    },
+    "tone": {
+      "usual": "Kolor urządzenia",
+      "cyan": "Cyjan",
+      "violet": "Fioletowy",
+      "pink": "Różowy",
+      "amber": "Bursztynowy",
+      "green": "Zielony",
+      "blue": "Niebieski",
+      "any": "Inny kolor"
+    },
+    "own": {
+      "title": "Moje style",
+      "name": "Mój styl {number}",
+      "made": "Zmieniono względem domyślnego wyglądu stylu",
+      "plain": "Przywróć domyślne",
+      "keep": "Zapisz jako mój styl",
+      "full": "Osiągnięto limit ({most})",
+      "drop": "Usuń „{name}”"
     }
+  },
+  "spacing": {
+    "title": "Odstępy",
+    "overall": "Ogólnie",
+    "desc": "Wybór jednej z opcji przywraca też odstępy zmienione osobno.",
+    "compact": "Zwarte",
+    "standard": "Standardowe",
+    "loose": "Luźne",
+    "each": "Poszczególne odstępy",
+    "adjusted": "Zmienione: {count}",
+    "edge": "Krawędzie",
+    "ends": "Oba końce",
+    "groups": "Między grupami",
+    "inside": "Wewnątrz kart",
+    "within": "Między odczytami",
+    "name": "Nazwa a wartość",
+    "unit": "Wartość a jednostka",
+    "rows": "Między wierszami",
+    "align": {
+      "title": "Wyrównanie",
+      "auto": "Automatyczne",
+      "left": "Do lewej",
+      "center": "Do środka",
+      "right": "Do prawej"
+    },
+    "separator": {
+      "title": "Separator",
+      "none": "Brak",
+      "line": "Linia",
+      "dot": "Kropka"
+    }
+  },
+  "group": {
+    "rates": "Szybkości",
+    "load": "Obciążenie",
+    "two": "{one} i {two}",
+    "other": "Inne"
   }
 }

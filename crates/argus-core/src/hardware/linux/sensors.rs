@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use super::cpu::socket_number;
 use super::{millidegrees, processor_place, read, read_trimmed};
 use crate::hardware::{
     BoardMetric, BoardMetricKind, CcdTemperature, CoreTemperature, CpuCoreSensors, CpuFanReading,
@@ -14,11 +15,18 @@ use crate::hardware::{
 /// Drivers come late, and some sensors with a device that is plugged in.
 const RESCAN: Duration = Duration::from_secs(30);
 
+/// A physical core: its first processor and its number in the model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Core {
+    processor: u32,
+    number: u32,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Role {
-    Package,
-    /// The processor whose core it is.
-    Core(u32),
+    /// The kernel's number of the package, where the driver tells it.
+    Package(Option<u32>),
+    Core(Core),
     /// AMD's control value, which can be above the real temperature.
     Control,
     Ccd(u8),
@@ -45,21 +53,44 @@ pub(super) struct Sensors {
     fans: Vec<Fan>,
     /// The chip on the mainboard that has the fans.
     board: Option<String>,
+    /// The kernel's numbers of the packages, in the order of their sockets.
+    packages: Vec<u32>,
     scanned: Option<Instant>,
 }
 
-/// Each physical core's first processor, by package and core number.
-fn first_processors() -> HashMap<(u32, u32), u32> {
-    let mut out = HashMap::new();
-    let present = read_trimmed("/sys/devices/system/cpu/present").unwrap_or_default();
-    for cpu in super::cpu_list(&present) {
+/// The physical cores by package and core number, and the packages: both are
+/// counted as `cpu::cpu_info` counts them.
+fn topology() -> (HashMap<(u32, u32), Core>, Vec<u32>) {
+    let mut cores = HashMap::new();
+    let mut packages = Vec::new();
+    let online = read_trimmed("/sys/devices/system/cpu/online").unwrap_or_default();
+    for cpu in super::cpu_list(&online) {
         let topology = PathBuf::from(format!("/sys/devices/system/cpu/cpu{cpu}/topology"));
         let number = |name: &str| read(&topology, name)?.parse::<u32>().ok();
         if let (Some(package), Some(core)) = (number("physical_package_id"), number("core_id")) {
-            out.entry((package, core)).or_insert(cpu);
+            socket_number(&mut packages, package);
+            let number = cores.len() as u32;
+            cores.entry((package, core)).or_insert(Core {
+                processor: cpu,
+                number,
+            });
         }
     }
-    out
+    (cores, packages)
+}
+
+/// The temperature of each socket, in the order of `packages`. Empty with a
+/// single socket, and where no thermometer tells its package.
+fn socket_temperatures(packages: &[u32], measured: &[(u32, f32)]) -> Vec<Option<f32>> {
+    let of = |package: &u32| {
+        let found = measured.iter().find(|(known, _)| known == package);
+        found.map(|&(_, celsius)| celsius)
+    };
+    let sockets: Vec<_> = packages.iter().map(of).collect();
+    if sockets.len() < 2 || sockets.iter().all(Option::is_none) {
+        return Vec::new();
+    }
+    sockets
 }
 
 /// What the label a driver gives a thermometer says it measures. Without a
@@ -69,7 +100,7 @@ fn role(
     label: Option<&str>,
     package: u32,
     address: Option<u8>,
-    cores: &HashMap<(u32, u32), u32>,
+    cores: &HashMap<(u32, u32), Core>,
 ) -> Option<Role> {
     match chip {
         "coretemp" => {
@@ -77,12 +108,15 @@ fn role(
             match label.strip_prefix("Core ") {
                 Some(core) => cores
                     .get(&(package, core.parse().ok()?))
-                    .map(|&cpu| Role::Core(cpu)),
-                None => label.starts_with("Package id").then_some(Role::Package),
+                    .map(|&core| Role::Core(core)),
+                None => {
+                    let package = label.strip_prefix("Package id")?;
+                    Some(Role::Package(package.trim().parse().ok()))
+                }
             }
         }
         "k10temp" | "zenpower" => match label {
-            Some("Tdie") => Some(Role::Package),
+            Some("Tdie") => Some(Role::Package(None)),
             Some("Tctl") | None => Some(Role::Control),
             Some(label) => {
                 let ccd: u8 = label.strip_prefix("Tccd")?.parse().ok()?;
@@ -122,8 +156,9 @@ fn inputs(folder: &Path, prefix: &str) -> Vec<u32> {
 
 impl Sensors {
     fn rescan(&mut self) {
-        let cores = first_processors();
+        let (cores, packages) = topology();
         *self = Self {
+            packages,
             scanned: Some(Instant::now()),
             ..Default::default()
         };
@@ -192,6 +227,7 @@ impl Sensors {
             ..Default::default()
         };
         let mut found = false;
+        let mut sockets = Vec::new();
         for thermometer in &self.thermometers {
             let Some(celsius) = millidegrees(&thermometer.folder, &thermometer.input) else {
                 continue;
@@ -206,7 +242,8 @@ impl Sensors {
             // The hottest of several processors.
             let hottest = |known: Option<f32>| Some(known.map_or(celsius, |c| c.max(celsius)));
             match thermometer.role {
-                Role::Package => {
+                Role::Package(package) => {
+                    sockets.extend(package.map(|package| (package, celsius)));
                     cpu.package_celsius = hottest(cpu.package_celsius);
                     cpu.metric(
                         CpuMetricKind::ThermalLimitCelsius,
@@ -215,15 +252,15 @@ impl Sensors {
                     );
                 }
                 Role::Control => cpu.control_celsius = hottest(cpu.control_celsius),
-                Role::Core(processor) => {
-                    let (group, processor) = processor_place(processor);
+                Role::Core(core) => {
+                    let (group, processor) = processor_place(core.processor);
                     cpu.core_temperatures.push(CoreTemperature {
                         group,
                         processor,
                         celsius,
                     });
                     cpu.cores.push(CpuCoreSensors {
-                        core: cpu.cores.len() as u32,
+                        core: core.number,
                         group,
                         processor,
                         celsius: Some(celsius),
@@ -239,6 +276,9 @@ impl Sensors {
                 Role::Memory(_) => {}
             }
         }
+        // The drivers' folders come in no order of the cores.
+        cpu.cores.sort_unstable_by_key(|core| core.core);
+        cpu.socket_celsius = socket_temperatures(&self.packages, &sockets);
         for (channel, fan) in self.fans.iter().enumerate() {
             let Some(rpm) = read(&fan.folder, &fan.input).and_then(|rpm| rpm.parse::<f32>().ok())
             else {
@@ -285,11 +325,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn sockets_keep_their_order_and_a_missed_reading_its_place() {
+        assert!(socket_temperatures(&[0], &[(0, 40.)]).is_empty());
+        assert!(socket_temperatures(&[0, 1], &[]).is_empty());
+        assert_eq!(
+            socket_temperatures(&[2, 0], &[(0, 50.), (2, 40.)]),
+            [Some(40.), Some(50.)]
+        );
+        assert_eq!(socket_temperatures(&[0, 1], &[(1, 50.)]), [None, Some(50.)]);
+    }
+
+    #[test]
     fn a_label_tells_what_is_measured() {
-        let cores = HashMap::from([((0, 8), 4), ((1, 8), 20)]);
+        let core = |processor, number| Core { processor, number };
+        let cores = HashMap::from([((0, 8), core(4, 2)), ((1, 8), core(20, 10))]);
         let of = |chip, label, package| role(chip, label, package, Some(0x51), &cores);
-        assert_eq!(of("coretemp", Some("Package id 0"), 0), Some(Role::Package));
-        assert_eq!(of("coretemp", Some("Core 8"), 1), Some(Role::Core(20)));
+        assert_eq!(
+            of("coretemp", Some("Package id 1"), 0),
+            Some(Role::Package(Some(1)))
+        );
+        assert_eq!(of("k10temp", Some("Tdie"), 0), Some(Role::Package(None)));
+        assert_eq!(
+            of("coretemp", Some("Core 8"), 1),
+            Some(Role::Core(core(20, 10)))
+        );
         assert_eq!(of("coretemp", Some("Core 9"), 0), None);
         assert_eq!(of("k10temp", Some("Tctl"), 0), Some(Role::Control));
         assert_eq!(of("k10temp", Some("Tccd2"), 0), Some(Role::Ccd(1)));

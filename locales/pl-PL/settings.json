@@ -68,7 +68,7 @@
     },
     "trayPage": {
       "title": "Ponowne otwarcie z zasobnika",
-      "desc": "Dotyczy ponownego otwierania przez zasobnik lub skrót.",
+      "desc": "Dotyczy ponownego otwierania ukrytego okna ikoną w zasobniku, monitorem paska zadań lub skrótem klawiszowym. Przywrócenie zminimalizowanego okna zachowuje bieżącą stronę.",
       "current": "Zachowaj bieżącą stronę",
       "default": "Otwórz stronę domyślną"
     },
@@ -940,7 +940,24 @@
     "clear": "Wyczyść próbki",
     "kept": "Surowe próbki w tym raporcie: {groups}. Ramki na próbkę: {frames}.",
     "retryFailed": "Próbkowanie nie powiodło się. Raport nadal zawiera poprzednie surowe dane.",
-    "recopy": "Raport się zmienił. Przejrzyj go i skopiuj ponownie."
+    "recopy": "Raport się zmienił. Przejrzyj go i skopiuj ponownie.",
+    "feedback": "Zgłoś błędne odczyty",
+    "metric": "Odczyt",
+    "life": "Pozostała żywotność",
+    "notProvided": "Urządzenie nie podaje",
+    "primary": "Główny problem",
+    "copyOpen": "Kopiuj i otwórz formularz",
+    "paste": "Sprawdź poniższy raport i wklej go do pola „Hardware support report” w serwisie GitHub. Przytnij zrzuty ekranu do odczytów i zasłoń numery seryjne.",
+    "diskCompare": "Porównaj w tej samej chwili pozostałą żywotność oraz łączną ilość odczytanych i zapisanych danych. Podaj jednostki.",
+    "ec": "Wentylatorami steruje kontroler wbudowany. Podaj w formularzu model komputera, nazwę narzędzia producenta i prędkości wentylatorów.",
+    "x99": "Obecny moduł nie ma dostępu do rejestrów opóźnień X99. Ponowne próbkowanie nie doda danych.",
+    "firmwareMismatch": "Oprogramowanie układowe tego kontrolera wentylatorów nie jest jeszcze obsługiwane.",
+    "noInputs": "Nie wykryto włączonych wejść wentylatorów.",
+    "readFailed": "Odczyt nie powiódł się. Spróbuj ponownie później.",
+    "sizeUnknown": "Rozmiar tabeli jest nieznany. Prześlij raport bez surowej tabeli. Nie trzeba ponawiać próbkowania.",
+    "quality": "Próbki: {groups} · ramki: {frames} · przydatne do porównania mocy: {usable}",
+    "pasteReading": "Wklej raport do pola „Incorrect value” w serwisie GitHub, a następnie dodaj wartość porównawczą i dzienniki diagnostyczne. Przytnij zrzuty ekranu do odczytów i zasłoń numery seryjne.",
+    "busBusy": "Magistrala sprzętowa jest zajęta. Wstrzymaj inne narzędzia monitorujące, odczekaj 10 sekund i ponów próbkowanie."
   },
   "plugins": {
     "title": "Wtyczki językowe",

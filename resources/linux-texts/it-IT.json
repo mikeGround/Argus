@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Chiudendo la finestra Argus resta in background; monitor desktop, cronologia e regole continuano a funzionare.",
         "off": "Chiudendo la finestra si esce da Argus; monitor desktop, cronologia e regole si fermano."
+      },
+      "trayPage": {
+        "desc": "Vale quando si riapre la finestra nascosta tramite l'icona nell'area di notifica o una scorciatoia da tastiera. Una finestra ridotta a icona conserva la pagina corrente."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "La scorciatoia globale e il monitor desktop sono disattivati: chiusa la finestra, si riapre solo avviando di nuovo Argus."
       },
       "moved": {
-        "desc": "L'icona dell'area di notifica, il comportamento alla chiusura della finestra e la frequenza di aggiornamento nell'area di notifica."
+        "desc": "Icona dell'area di notifica, azione alla chiusura, pagina alla riapertura e frequenza di aggiornamento in background."
       }
     },
     "thresholds": {

@@ -479,7 +479,7 @@ impl Desktop {
                     None,
                     Some(summary),
                     false,
-                    self.core_table(cores, cx),
+                    self.core_table(cores, &cpu.core_sockets, cx),
                 ));
             }
             let board = !sensors.board_fans.is_empty() || !sensors.board_metrics.is_empty();
@@ -705,6 +705,16 @@ impl Desktop {
                 }
             }
             if group == "temperature" {
+                for (index, celsius) in sensors.socket_celsius.iter().enumerate() {
+                    readings.push(
+                        self.sensor_reading(
+                            format!("{} {index}", label("common.resource.cpu")),
+                            reading(celsius.map(f64::from), 0),
+                            "°C",
+                        )
+                        .into_any_element(),
+                    );
+                }
                 if sensors.control_celsius.is_some()
                     || self.charts.sensor_layout.has_field("controlCelsius")
                 {
@@ -910,6 +920,7 @@ impl Desktop {
     fn core_table(
         &self,
         cores: &[argus_core::hardware::CpuCoreSensors],
+        sockets: &[u16],
         cx: &Context<Self>,
     ) -> AnyElement {
         let p = self.nav.palette;
@@ -926,6 +937,9 @@ impl Desktop {
                     .has_core_field("thermalThrottling")
         });
         let mut header = vec![self.head_cell(label("performance.cpu.columnCore"), None)];
+        if !sockets.is_empty() {
+            header.push(self.head_cell(label("performance.cpu.sockets"), None));
+        }
         if hybrid {
             header.push(self.head_cell(label("performance.cpu.columnCoreType"), None));
         }
@@ -950,6 +964,13 @@ impl Desktop {
                     "performance.cpu.coreName",
                     index = core.core + 1
                 ))];
+                if !sockets.is_empty() {
+                    row.push(plain(
+                        sockets
+                            .get(core.core as usize)
+                            .map_or_else(missing, u16::to_string),
+                    ));
+                }
                 if hybrid {
                     // The sensors name efficiency cores only; the topology
                     // tells which of them are low-power ones.

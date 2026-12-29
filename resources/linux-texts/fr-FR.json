@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Fermer la fenêtre laisse Argus en arrière-plan ; le moniteur de bureau, l’historique et les règles continuent de fonctionner.",
         "off": "Fermer la fenêtre quitte Argus ; le moniteur de bureau, l’historique et les règles s’arrêtent avec lui."
+      },
+      "trayPage": {
+        "desc": "S’applique à la réouverture de la fenêtre masquée via l’icône de notification ou un raccourci clavier. La restauration de la fenêtre réduite conserve la page actuelle."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "Le raccourci global et le moniteur de bureau sont désactivés : une fois la fenêtre fermée, seul un nouveau lancement d’Argus la rouvre."
       },
       "moved": {
-        "desc": "L’icône, le comportement à la fermeture de la fenêtre et l’actualisation dans la zone de notification."
+        "desc": "Icône de notification, action à la fermeture, page à la réouverture et fréquence d’actualisation en arrière-plan."
       }
     },
     "thresholds": {

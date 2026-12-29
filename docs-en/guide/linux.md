@@ -68,7 +68,7 @@ The following features have no equivalent mechanism or reliable data source on L
 | --- | --- | --- |
 | Replacing Task Manager and opening with Ctrl+Shift+Esc | Relies on Windows' Image File Execution Options | Argus's global shortcut, or a desktop shortcut for `argus` |
 | Restarting File Explorer | Linux has no equivalent shell process; ending the desktop may end the session | None |
-| Taskbar monitor | Desktops offer no common way to place a window in the panel | Tray icon and desktop monitor |
+| Taskbar monitor, with its styles, spacing, groups and editor | Desktops offer no common way to place a window in the panel | Tray icon and desktop monitor, whose editor is available |
 | Tray hover card and quick panel | The desktop draws the tray and doesn't tell where the icon is | Tray menu and tooltip |
 | Always on top, for the main window and the desktop monitor | Left to the desktop; Wayland doesn't let programs do it themselves | The option in the title bar's context menu; the desktop monitor always stays beneath other windows |
 | Mica and the Windows accent color | Window effects of Windows alone | Theme and accent color settings |
@@ -96,8 +96,9 @@ The following features have no equivalent mechanism or reliable data source on L
 | Deleting services, and Automatic (Delayed Start) | Units belong to packages, and systemd has no delayed start type | Start, stop, enable and disable |
 | Opening the Services console | A Windows program | `systemctl` |
 | Closing a TCP connection | The kernel lets only root close another program's connection | End the process |
-| Kernel sensors (PawnIO) | PawnIO is a Windows driver | Temperatures and fan speeds from hwmon, and RAPL power |
-| Core voltage, memory timings and full SMU readings | Not provided by hwmon, or not named reliably | None |
+| Kernel sensors (PawnIO), including reading motherboard fan chips directly | PawnIO is a Windows driver | Temperatures and fan speeds from hwmon, and RAPL power; a fan chip needs a hwmon driver in the kernel |
+| Core voltage, memory timings and full SMU readings, including power and current limits | Not provided by hwmon, or not named reliably | None |
+| Argus's own reading of vendor-specific SATA SSD health attributes | Reading the drive directly needs root | Disk health from UDisks2 |
 | DirectX version and graphics driver date | Linux has no such information | Driver version |
 | Shared GPU memory the driver doesn't report | No data source | Dedicated GPU memory |
 
@@ -124,7 +125,9 @@ These come from the data sources or the desktop:
 - GPU use of other users' processes can't be read on AMD and Intel graphics.
 - Disk health is as UDisks2 interprets it; some vendor attributes aren't shown.
 - Usually only root may read the processor's energy counters. Without the privileged service, power isn't shown.
+- On computers with several processors, temperatures per socket are shown for Intel processors only (the `coretemp` driver).
+- The search for left-behind processes counts only those that lost their parent while Argus was running. Linux gives such a process a new parent at once, so earlier cases can't be told apart.
 - The tray icon needs a desktop supporting StatusNotifierItem. GNOME needs the AppIndicator extension.
 - Scheduled tasks come from systemd timers, which can be enabled and disabled but not deleted.
 
-AMD and Intel graphics, NPUs, batteries and the KDE desktop (including CachyOS) are implemented but not yet verified on real hardware.
+AMD and Intel graphics, NPUs, batteries, computers with several processors and the KDE desktop (including CachyOS) are implemented but not yet verified on real hardware.

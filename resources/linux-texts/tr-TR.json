@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Pencere kapatıldığında Argus arka planda kalır; masaüstü izleyicisi, geçmiş ve kurallar çalışmaya devam eder.",
         "off": "Pencere kapatıldığında Argus'tan çıkılır; masaüstü izleyicisi, geçmiş ve kurallar da durur."
+      },
+      "trayPage": {
+        "desc": "Gizli pencereyi sistem tepsisi simgesi veya klavye kısayoluyla yeniden açtığınızda geçerlidir. Simge durumundaki pencere geri yüklendiğinde geçerli sayfa korunur."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "Genel kısayol ve masaüstü izleyicisi kapalı: pencere kapatıldıktan sonra yalnızca Argus'u yeniden başlatmak onu açar."
       },
       "moved": {
-        "desc": "Sistem tepsisi simgesi, pencereyi kapatmanın ne yaptığı ve sistem tepsisindeki yenileme hızı."
+        "desc": "Sistem tepsisi simgesi, kapatma davranışı, yeniden açılışta gösterilen sayfa ve tepsideki yenileme hızı."
       }
     },
     "thresholds": {

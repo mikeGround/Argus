@@ -173,6 +173,16 @@ fn parse_size(text: &str) -> u64 {
     digits.trim().parse::<u64>().unwrap_or(0) * unit
 }
 
+/// The number of the socket that holds `package`: the kernel's own numbers
+/// can have holes, the model counts from zero in the order of the processors.
+pub(super) fn socket_number<T: PartialEq>(packages: &mut Vec<T>, package: T) -> u16 {
+    let known = packages.iter().position(|known| *known == package);
+    known.unwrap_or_else(|| {
+        packages.push(package);
+        packages.len() - 1
+    }) as u16
+}
+
 pub fn cpu_info() -> CpuInfo {
     let identity = identity(&std::fs::read_to_string("/proc/cpuinfo").unwrap_or_default());
     let cpus = listed(&format!("{CPUS}/online"));
@@ -181,12 +191,14 @@ pub fn cpu_info() -> CpuInfo {
     let efficient = listed("/sys/devices/cpu_atom/cpus");
     let low_power = listed("/sys/devices/cpu_lowpower/cpus");
     let mut cores: HashMap<u32, u32> = HashMap::new();
-    let mut packages = HashSet::new();
+    let mut packages = Vec::new();
+    let mut core_sockets = Vec::new();
     let mut threads = Vec::with_capacity(cpus.len());
     let mut kinds = [0u32; 3];
     for &cpu in &cpus {
         let topology = format!("{CPUS}/cpu{cpu}/topology");
-        packages.insert(read_trimmed(&format!("{topology}/physical_package_id")));
+        let package = read_trimmed(&format!("{topology}/physical_package_id"));
+        let socket = socket_number(&mut packages, package);
         let first = listed(&format!("{topology}/thread_siblings_list"))
             .first()
             .copied()
@@ -196,6 +208,7 @@ pub fn cpu_info() -> CpuInfo {
         let count = cores.len() as u32;
         let core = *cores.entry(first).or_insert_with(|| {
             kinds[usize::from(efficient) + usize::from(low_power)] += 1;
+            core_sockets.push(socket);
             count
         });
         let (group, processor) = processor_place(cpu);
@@ -216,6 +229,9 @@ pub fn cpu_info() -> CpuInfo {
     if !hybrid {
         kinds = [0; 3];
     }
+    if packages.len() < 2 {
+        core_sockets.clear();
+    }
     let [l1, l2, l3] = caches.levels;
     CpuInfo {
         name: identity.name,
@@ -229,6 +245,7 @@ pub fn cpu_info() -> CpuInfo {
             .map_or(0, |khz| (khz / 1000) as u32),
         hybrid,
         sockets: packages.len().max(1) as u32,
+        core_sockets,
         cores: cores.len().max(1) as u32,
         performance_cores: kinds[0],
         efficiency_cores: kinds[1],
@@ -253,7 +270,7 @@ pub fn cpu_info() -> CpuInfo {
 
 #[cfg(test)]
 mod tests {
-    use super::{cpu_info, cpu_list, identity, parse_size, processor_place};
+    use super::{cpu_info, cpu_list, identity, parse_size, processor_place, socket_number};
 
     #[test]
     fn kernel_lists_and_sizes_are_read() {
@@ -281,10 +298,20 @@ mod tests {
     }
 
     #[test]
+    fn sockets_are_counted_in_the_order_of_their_processors() {
+        let mut packages = Vec::new();
+        let sockets = [3, 3, 0, 3, 0].map(|package| socket_number(&mut packages, package));
+        assert_eq!(sockets, [0, 0, 1, 0, 1]);
+        assert_eq!(packages, [3, 0]);
+    }
+
+    #[test]
     fn this_machines_threads_are_sorted_and_counted() {
         let cpu = cpu_info();
         assert_eq!(cpu.threads.len(), cpu.logical as usize);
         assert!(cpu.cores >= 1 && cpu.cores <= cpu.logical);
+        let owned = if cpu.sockets > 1 { cpu.cores } else { 0 };
+        assert_eq!(cpu.core_sockets.len(), owned as usize);
         assert!(
             cpu.threads
                 .is_sorted_by_key(|thread| (thread.group, thread.processor))

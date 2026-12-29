@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Po zamknięciu okna Argus działa w tle; monitor pulpitu, historia i reguły pracują dalej.",
         "off": "Zamknięcie okna kończy pracę Argusa; monitor pulpitu, historia i reguły też się zatrzymują."
+      },
+      "trayPage": {
+        "desc": "Dotyczy ponownego otwierania ukrytego okna ikoną w zasobniku lub skrótem klawiszowym. Przywrócenie zminimalizowanego okna zachowuje bieżącą stronę."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "Skrót globalny i monitor pulpitu są wyłączone: po zamknięciu okno otworzy dopiero ponowne uruchomienie Argusa."
       },
       "moved": {
-        "desc": "Ikona w zasobniku, zachowanie przy zamykaniu okna i częstotliwość odświeżania w zasobniku."
+        "desc": "Ikona w zasobniku, zachowanie przy zamykaniu okna, strona po ponownym otwarciu i częstotliwość odświeżania w zasobniku."
       }
     },
     "thresholds": {

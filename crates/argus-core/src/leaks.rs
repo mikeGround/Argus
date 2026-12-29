@@ -116,6 +116,8 @@ enum FindingKey {
 #[derive(Default)]
 struct Instance {
     created: ProcessBirthMs,
+    /// The parent when the instance was first seen.
+    parent: u32,
     first_cpu: Option<(i64, u64)>,
     handles: Series,
     children: Series,
@@ -196,6 +198,7 @@ impl LeakTracker {
             }
             let state = self.instances.entry(row.pid).or_insert_with(|| Instance {
                 created: row.create_time,
+                parent: row.ppid,
                 ..Default::default()
             });
             if row.counters_pending {
@@ -204,10 +207,15 @@ impl LeakTracker {
             if let Some(finding) = observe_handles(&mut state.handles, now_ms, row) {
                 self.findings.push(finding);
             }
+            // Linux gives a process whose parent ended to init or to the
+            // session's manager: another parent than at first says so. On
+            // Windows it never changes.
+            let left_behind = !parent_alive || row.ppid != state.parent;
             if let Some(span) = state.idle_span(now_ms, row.cpu_time)
-                && !parent_alive
+                && left_behind
                 && !row.app_window
                 && !row.windows_process
+                && !detached_git_monitor(row)
                 && let Some(path) = &row.path
             {
                 orphans
@@ -303,6 +311,35 @@ impl LeakTracker {
         });
         sort_findings(&mut self.findings);
     }
+}
+
+// Git starts one monitor per repository and deliberately leaves it running.
+// Match only the daemon invocation, not other Git commands that mention it.
+fn detached_git_monitor(row: &ProcessRow) -> bool {
+    if !["git.exe", "git"]
+        .iter()
+        .any(|name| row.name.eq_ignore_ascii_case(name))
+    {
+        return false;
+    }
+    let Some(command) = row.facts.command_line.as_deref() else {
+        return false;
+    };
+    let command = command.trim_start();
+    let args = if let Some(quoted) = command.strip_prefix('"') {
+        quoted.split_once('"').map(|(_, rest)| rest)
+    } else {
+        command.split_once([' ', '\t']).map(|(_, rest)| rest)
+    };
+    let Some(args) = args else {
+        return false;
+    };
+    let mut words = args.split_ascii_whitespace();
+    words.next() == Some("fsmonitor--daemon")
+        && words.next() == Some("run")
+        && words
+            .take_while(|word| *word != "--")
+            .any(|word| word == "--detach")
 }
 
 fn observe_handles(series: &mut Series, now: i64, row: &ProcessRow) -> Option<Leak> {
@@ -765,6 +802,59 @@ mod tests {
         rows.truncate(15);
         tracker.observe(START + 2_000, &rows);
         assert!(tracker.findings().is_empty());
+    }
+
+    #[test]
+    fn only_detached_git_monitors_are_excluded_from_idle_groups() {
+        let mut tracker = LeakTracker::new();
+        let mut rows: Vec<_> = (0..10).map(|i| row(60 + i, START - 10)).collect();
+        for p in &mut rows {
+            p.name = "Git.exe".into();
+            p.path = Some(r"C:\Program Files\Git\bin\git.exe".into());
+            p.facts.command_line = Some(
+                r#""C:\Program Files\Git\bin\git.exe" fsmonitor--daemon run --detach --ipc-threads=8"#
+                    .into(),
+            );
+        }
+        rows[0].facts.command_line = None;
+        rows[1].facts.command_line = Some("git checkout --detach".into());
+        rows[2].facts.command_line = Some("git fsmonitor--daemon run".into());
+        rows[3].facts.command_line = Some("git fsmonitor--daemon run --detach-extra".into());
+        tracker.observe(time(0), &rows);
+        tracker.observe(time(20), &rows);
+        assert!(tracker.findings().is_empty());
+
+        rows[4].facts.command_line = Some("git fsmonitor--daemon run -- --detach".into());
+        tracker.observe(time(21), &rows);
+        let [f] = tracker.findings() else { panic!() };
+        assert_eq!((f.kind, f.count), (LeakKind::Orphans, 5));
+        assert!(f.members.iter().all(|member| member.pid < 65));
+    }
+
+    #[test]
+    fn instances_given_to_another_parent_are_left_behind() {
+        let mut tracker = LeakTracker::new();
+        let mut rows: Vec<_> = (0..10).map(|i| row(60 + i, START - 10)).collect();
+        for p in &mut rows {
+            p.ppid = 90;
+        }
+        // As systemd starts them: these never had another parent.
+        for p in &mut rows[..5] {
+            p.ppid = 1;
+        }
+        rows.extend([row(90, START - 100), row(1, START - 200)]);
+        for parent in &mut rows[10..] {
+            parent.path = None;
+        }
+        tracker.observe(time(0), &rows);
+        rows.remove(10);
+        for p in &mut rows[5..10] {
+            p.ppid = 1;
+        }
+        tracker.observe(time(20), &rows);
+        let [f] = tracker.findings() else { panic!() };
+        assert_eq!((f.kind, f.count), (LeakKind::Orphans, 5));
+        assert!(f.members.iter().all(|member| member.pid >= 65));
     }
 
     #[test]

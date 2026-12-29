@@ -92,7 +92,7 @@ Times are medians on an idle PC, from the mouse click (for a cold start, from la
 <table>
 <tr>
 <td width="50%" valign="top"><b>Services and startup apps</b><br>Start, stop and delete services, change their startup type, and enable, disable or delete startup apps. Startup includes non-system scheduled tasks and supports filtering by the “Location” column.</td>
-<td width="50%" valign="top"><b>Tray and monitors</b><br>Choose CPU, memory, GPU, GPU memory, disk active time or NPU for the tray icon. Desktop monitors offer tiles and a matrix. The taskbar monitor has a compact layout. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> shows or hides the window at any time</td>
+<td width="50%" valign="top"><b>Tray and monitors</b><br>Choose CPU, memory, GPU, GPU memory, disk active time or NPU for the tray icon. For the desktop and taskbar monitors, drag readings into groups in the preview and change the style, graphs, colors and spacing. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> shows or hides the window at any time</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Task Manager replacement</b><br>Can <a href="../docs-en/architecture/task-manager.md">replace Windows Task Manager</a> and open on <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>; runs new tasks and restarts Windows Explorer. Run new task offers five choices under Run as.</td>
@@ -146,7 +146,7 @@ The following features can't be implemented on Linux and were removed from the L
 | Removed feature | Reason | Alternative |
 | --- | --- | --- |
 | Replacing Task Manager, Ctrl+Shift+Esc, restarting File Explorer | Windows mechanisms | Global shortcut |
-| Taskbar monitor, tray hover card and quick panel | Desktops offer no common interface | Tray icon and desktop monitor |
+| Taskbar monitor (with its styles, groups and editor), tray hover card and quick panel | Desktops offer no common interface | Tray icon and desktop monitor |
 | Always on top (main window and desktop monitor) | Left to the desktop | The option in the title bar's context menu |
 | Mica, the Windows accent color, window fades | Specific to Windows, or left to the window manager | Theme settings |
 | Running the interface as administrator; SYSTEM, TrustedInstaller and other identities | No equivalent accounts and permission model | Optional privileged service, or running a task as root through `pkexec` |
@@ -157,7 +157,8 @@ The following features can't be implemented on Linux and were removed from the L
 | Window titles, "not responding", picking a process by its window | Wayland doesn't show other programs' windows | Search by name, PID or path |
 | Deleting services, delayed start, Services console | No systemd equivalent, or units belong to packages | Start, stop, enable and disable |
 | Closing TCP connections | The kernel allows it to root alone | End the process |
-| PawnIO kernel sensors, core voltage, memory timings | PawnIO is a Windows driver | hwmon temperatures and fans, RAPL power |
+| PawnIO kernel sensors (including motherboard fan chips, SMU power and current limits), core voltage, memory timings | PawnIO is a Windows driver | hwmon temperatures and fans, RAPL power |
+| Argus's own reading of vendor-specific SATA SSD health attributes | Reading the drive directly needs root | Disk health from UDisks2 |
 | DirectX version, driver date, unreported shared GPU memory | No data source | Driver version and dedicated GPU memory |
 | In-app updates, installer, portable cleanup | Upstream publishes no Linux files | Build again and reinstall |
 

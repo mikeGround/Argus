@@ -68,7 +68,7 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 | --- | --- | --- |
 | 替换系统任务管理器，用 Ctrl+Shift+Esc 打开 | 依赖 Windows 的映像劫持机制 | 使用 Argus 的全局快捷键，或在桌面设置中为 `argus` 指定快捷键 |
 | 重启资源管理器 | Linux 没有对应的外壳进程，结束桌面进程可能会注销会话 | 无 |
-| 任务栏监控 | 桌面环境不提供向面板嵌入窗口的通用接口 | 托盘图标与桌面监控 |
+| 任务栏监控，包括其样式、间距、分组与编辑窗口 | 桌面环境不提供向面板嵌入窗口的通用接口 | 托盘图标与桌面监控；桌面监控的编辑窗口可用 |
 | 托盘悬停卡片与快捷面板 | 托盘由桌面绘制，不告知图标的位置 | 托盘菜单与提示文字 |
 | 窗口置顶，包括主窗口与桌面监控 | 由桌面负责，Wayland 不允许程序自行置顶 | 标题栏右键菜单中的置顶选项；桌面监控始终位于其他窗口下方 |
 | 云母材质与 Windows 强调色 | Windows 专有的窗口效果 | 主题与强调色设置 |
@@ -96,8 +96,9 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 | 删除服务与“自动（延迟启动）” | 服务单元属于软件包，systemd 没有延迟启动类型 | 启动、停止、启用与停用 |
 | 打开服务控制台 | Windows 专有的程序 | `systemctl` |
 | 断开 TCP 连接 | 内核只允许 root 关闭其他程序的连接 | 结束对应的进程 |
-| 内核传感器（PawnIO） | PawnIO 是 Windows 驱动 | hwmon 提供的温度与风扇转速，以及 RAPL 功耗 |
-| 核心电压、内存时序与完整的 SMU 读数 | hwmon 不提供或名称不可靠 | 无 |
+| 内核传感器（PawnIO），包括直接读取主板风扇芯片 | PawnIO 是 Windows 驱动 | hwmon 提供的温度与风扇转速，以及 RAPL 功耗；风扇芯片需要内核带有对应的 hwmon 驱动 |
+| 核心电压、内存时序与完整的 SMU 读数，包括功耗与电流限制 | hwmon 不提供或名称不可靠 | 无 |
+| 由 Argus 解读各厂商的 SATA 固态硬盘健康属性 | 直接读取硬盘需要 root | UDisks2 提供的磁盘健康 |
 | DirectX 版本与显卡驱动日期 | Linux 没有对应的信息 | 驱动版本 |
 | 驱动未报告的共享 GPU 内存 | 没有数据来源 | 专用 GPU 内存 |
 
@@ -124,7 +125,9 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 - 其他用户进程的 GPU 占用在 AMD 与 Intel 显卡上无法读取。
 - 磁盘健康以 UDisks2 的解释为准，部分厂商属性不显示。
 - 处理器能耗计数通常只有 root 能读取。没有特权服务时不显示功耗。
+- 多处理器电脑按插槽显示温度，仅限 Intel 处理器（`coretemp` 驱动）。
+- 查找残留进程时，只有在 Argus 运行期间失去父进程的进程才会计入。Linux 会立即为这些进程指定新的父进程，此前的情况无从得知。
 - 托盘图标需要桌面支持 StatusNotifierItem。GNOME 需要 AppIndicator 扩展。
 - 计划任务来自 systemd 定时器，可以启用与停用，不能删除。
 
-AMD 与 Intel 显卡、NPU、电池以及 KDE 桌面（包括 CachyOS）已有实现，但尚未在实机上验证。
+AMD 与 Intel 显卡、NPU、电池、多处理器电脑以及 KDE 桌面（包括 CachyOS）已有实现，但尚未在实机上验证。

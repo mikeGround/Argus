@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Al cerrar la ventana, Argus sigue en segundo plano; el monitor de escritorio, el historial y las reglas siguen funcionando.",
         "off": "Al cerrar la ventana se sale de Argus; el monitor de escritorio, el historial y las reglas se detienen."
+      },
+      "trayPage": {
+        "desc": "Se aplica al reabrir la ventana oculta mediante el icono de la bandeja o un atajo de teclado. Al restaurar la ventana minimizada se conserva la página actual."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "El atajo global y el monitor de escritorio están desactivados: tras cerrar la ventana, solo se abre iniciando Argus de nuevo."
       },
       "moved": {
-        "desc": "El icono de la bandeja, lo que ocurre al cerrar la ventana y la actualización en la bandeja."
+        "desc": "Icono de la bandeja, acción al cerrar, página al reabrir y frecuencia de actualización en la bandeja."
       }
     },
     "thresholds": {

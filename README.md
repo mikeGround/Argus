@@ -92,7 +92,7 @@ Argus 采用 Rust 直接调用 Windows 原生接口，基于 GPUI Kit 原生组�
 <table>
 <tr>
 <td width="50%" valign="top"><b>服务与启动项</b><br>启停、删除服务，修改启动类型；启用、禁用或删除启动项。启动页包含非系统计划任务，可按位置筛选。</td>
-<td width="50%" valign="top"><b>托盘与监控</b><br>托盘图标可显示 CPU、内存、GPU、显存、磁盘活动时间或 NPU。桌面监控支持磁贴与矩阵，任务栏监控支持紧凑布局。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> 随时显示或隐藏窗口</td>
+<td width="50%" valign="top"><b>托盘与监控</b><br>托盘图标可显示 CPU、内存、GPU、显存、磁盘活动时间或 NPU。桌面监控与任务栏监控可在预览上拖动读数分组，并更换样式、图形、颜色与间距。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> 随时显示或隐藏窗口</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>替换任务管理器</b><br>可<a href="docs/architecture/task-manager.md">替换系统任务管理器</a>并响应 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>；可运行新任务、重新启动资源管理器。运行新任务时可选择五种运行身份。</td>
@@ -146,7 +146,7 @@ scripts/install-linux.sh           # 安装到当前用户，无需 root；--uni
 | 去除的功能 | 原因 | 替代做法 |
 | --- | --- | --- |
 | 替换任务管理器、Ctrl+Shift+Esc、重启资源管理器 | Windows 专有机制 | 全局快捷键 |
-| 任务栏监控、托盘悬停卡片与快捷面板 | 桌面环境没有通用接口 | 托盘图标与桌面监控 |
+| 任务栏监控（包括其样式、分组与编辑）、托盘悬停卡片与快捷面板 | 桌面环境没有通用接口 | 托盘图标与桌面监控 |
 | 窗口置顶（主窗口与桌面监控） | 由桌面负责 | 标题栏右键菜单中的置顶选项 |
 | 云母材质、Windows 强调色、窗口淡入淡出 | Windows 专有，或由窗口管理器负责 | 主题设置 |
 | 以管理员身份运行界面，以及 SYSTEM、TrustedInstaller 等身份 | 没有对应的账户与权限模型 | 可选的特权服务，或经 `pkexec` 以 root 运行任务 |
@@ -157,7 +157,8 @@ scripts/install-linux.sh           # 安装到当前用户，无需 root；--uni
 | 窗口标题、“未响应”状态、按窗口选取进程 | Wayland 不提供其他程序的窗口 | 按名称、PID 或路径搜索 |
 | 删除服务、延迟启动、服务控制台 | systemd 没有对应功能，或单元属于软件包 | 启动、停止、启用与停用 |
 | 断开 TCP 连接 | 内核只允许 root 操作 | 结束对应的进程 |
-| PawnIO 内核传感器、核心电压、内存时序 | PawnIO 是 Windows 驱动 | hwmon 温度与风扇，RAPL 功耗 |
+| PawnIO 内核传感器（包括主板风扇芯片、SMU 功耗与电流限制）、核心电压、内存时序 | PawnIO 是 Windows 驱动 | hwmon 温度与风扇，RAPL 功耗 |
+| 由 Argus 解读各厂商的 SATA 固态硬盘健康属性 | 直接读取硬盘需要 root | UDisks2 提供的磁盘健康 |
 | DirectX 版本、驱动日期、未报告的共享 GPU 内存 | 没有数据来源 | 驱动版本与专用 GPU 内存 |
 | 应用内更新、安装程序、便携版清理 | 上游不发布 Linux 文件 | 重新构建后再次安装 |
 

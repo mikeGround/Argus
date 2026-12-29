@@ -345,6 +345,7 @@
     "title": "Dysk {index}",
     "titleVolumes": "Dysk {index} ({volumes})",
     "removableMedia": "Wymienny",
+    "ramDisk": "Dysk RAM",
     "activeTime": "Czas aktywności",
     "transferRate": "Szybkość transferu dysku",
     "read": "Odczyt",

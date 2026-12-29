@@ -118,6 +118,9 @@
       "closeToTray": {
         "desc": "Closing the window leaves Argus in the background; the desktop monitor, history and rules keep working.",
         "off": "Closing the window exits Argus; the desktop monitor, history and rules stop with it."
+      },
+      "trayPage": {
+        "desc": "Applies when the tray icon or keyboard shortcut reopens a hidden window. Restoring a minimized window keeps the current page."
       }
     },
     "rules": {
@@ -199,7 +202,7 @@
         "onlyRelaunch": "The global shortcut and the desktop monitor are both off: once the window is closed, only starting Argus again opens it."
       },
       "moved": {
-        "desc": "The tray icon, what closing the window does and the refresh rate in the tray."
+        "desc": "Tray icon, what happens on close, which page reopens and the refresh rate in the tray."
       }
     },
     "thresholds": {
