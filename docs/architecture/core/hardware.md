@@ -108,6 +108,7 @@ CPU 基准速度经 `NtPowerInformation` 读取各活跃处理器组的 `MaxMhz`
 | --- | --- |
 | Intel Sandy Bridge、Ivy Bridge、Haswell、Broadwell 客户端 DDR3 | 先检查通道的 DIMM 容量，再按代际解析行、列和刷新时序。布局参照 coreboot 的 [Sandy Bridge](https://github.com/coreboot/coreboot/blob/7127e87c0c2dddbf3359dfeedca52c0f22137564/src/northbridge/intel/sandybridge/raminit_common.h) 与 [Haswell](https://github.com/coreboot/coreboot/blob/7127e87c0c2dddbf3359dfeedca52c0f22137564/src/northbridge/intel/haswell/native_raminit/reg_structs.h) 定义。 |
 | Intel Skylake 至 Comet Lake 的部分型号、Rocket Lake、Tiger Lake | 区分 32 位与 64 位预充电寄存器，按布局处理共用的 tRP 与 tRCD。参照 [Intel 第 10 代数据手册卷二](https://cdrdv2-public.intel.com/615212/615212-003.pdf#page=147)。 |
+| Intel Ice Lake U／Y | 字段与 Rocket Lake 相同，并核对 `0x5000` 的低 3 位：DDR4 为 0，LPDDR4 为 3。参照 [Intel 341078 卷二](https://cdrdv2-public.intel.com/341078/341078_004.pdf#page=101)。 |
 | Intel Alder Lake、Raptor Lake 与部分 Core Ultra | 分别读取两个控制器，按代际区分激活、预充电和刷新字段。参照 [Intel 第 12 代数据手册卷二](https://cdrdv2-public.intel.com/742459/742459-001.pdf#page=81)及 [CoreFreq 的控制器布局](https://github.com/cyring/CoreFreq/blob/94e1fb699b44a31a44a1cb480eaa5982c0e20d0a/x86_64/intel_reg.h)。 |
 | AMD Family 17h、19h、1Ah 的部分 Ryzen 客户端型号 | 在节点 0 检查两个 UMC 的禁用位和片选。参照 [CoreFreq 的 UMC 定义](https://github.com/cyring/CoreFreq/blob/94e1fb699b44a31a44a1cb480eaa5982c0e20d0a/x86_64/amd_reg.h)、[ZenStates 的 DDR4 定义](https://github.com/irusanov/ZenStates-Core/blob/aeeabc00b48456e0bf4013667a542c2352ffec58/Dictionaries/DDR4Dictionary.cs)和 [DDR5 状态选择](https://github.com/irusanov/ZenStates-Core/blob/aeeabc00b48456e0bf4013667a542c2352ffec58/Hardware/DRAM/Ddr5Timings.cs)。 |
 
@@ -200,6 +201,8 @@ DDR5 CUDIMM、CSODIMM 和 CAMM 沿用 DIMM 与 SODIMM 的 SPD5118 探测，模�
 
 `VolumeMapper` 通过 `GetLogicalDrives` 与零 I/O 的 `QueryDosDeviceW` 跟踪盘符的内核目标变化，仅为新增、变更或重试到期的盘符启动独立短生命周期探测线程，并将结果异步合并到各磁盘。按需的磁盘详情接口（`disk_details/io.rs`）通过 `volume_map_bounded` 在 500 ms 预算内并发收集健康盘符，避免无关故障卷阻塞查询。
 
+没有盘符、只挂载到文件夹的卷由 `disk/folder_mounts.rs` 列出：从挂载管理器取得全部卷及其挂载路径，仅打开没有盘符的卷查询所在磁盘，每个卷取一个文件夹。读取在单独的短生命周期线程上进行，同一时刻至多一次；启动时、磁盘接入或移除约 10 秒后各读取一次，此外每 5 分钟一次（挂载到文件夹不产生设备通知）。结果写入 `DiskInfo::folders`，不参与卷层计数器回退，也不写入日志。
+
 显示为本地磁盘的虚拟驱动器也应答这一查询。Dokan（Google Drive 的盘符）只报告一个区段，其余字段不填，读出来是磁盘 0 上长度为零的区段。
 
 ## 显卡
@@ -255,6 +258,10 @@ IGCL 的温度、频率、电压及芯片能量不依赖电源域枚举。各项
 
 [Intel 显卡风扇](https://github.com/Ray-lea/Argus/issues/1180)沿用同一份 [IGCL 遥测](https://github.com/intel/drivers.gpu.control-library/blob/master/include/igcl_api.h#L6785)。当 D3DKMT 转速缺失或为零时，在最多 5 路 `fanSpeed` 中取最高有效值。每路须标为支持、单位为 RPM 且在 0–20,000 范围内。首次检测到转动后才显示零转速。
 
+### NVIDIA 显卡的温度
+
+NVIDIA 显卡的温度依次取自 D3DKMT、NVML 和 NVAPI。[GeForce 940M](https://github.com/Ray-lea/Argus/issues/1338) 的驱动不向 Windows 报告温度。[Quadro K600](https://github.com/Ray-lea/Argus/issues/787) 的 NVML 返回 0 °C，同一驱动的 NVAPI 提供实际温度。同一显卡连续两次读取均缺少温度后，厂商库线程才从 System32 加载 `nvapi64.dll`，按 PCI 位置匹配显卡，读取 GPU 核心传感器，有效范围为 1–150 °C。显卡休眠或 NVML 已停用时不查询 NVAPI。
+
 ### NVIDIA 与按需采集
 
 `nvml.rs` 读取 NVIDIA 板卡功耗、功耗上限及可选的 GPU 核心利用率。它只从 System32 加载驱动附带的 `nvml.dll`，按 PCI 位置匹配，不支持或无效的读数不参与补充。
@@ -268,6 +275,8 @@ PCIe 收发查询会等待驱动的观测窗口。每块显卡按需建立独立
 NVML 的初始化会唤醒全部 NVIDIA 适配器，因此推迟到首个 NVIDIA 适配器允许查询时加载。核心利用率用于覆盖部分驱动原生节点计时遗漏的 CUDA 等负载，不替代单独的 Windows 引擎曲线。
 
 为避开唤醒时的访问冲突，枚举和重新枚举适配器时检查 NVIDIA 驱动版本 32.0.15.6624，首次加载前另查 System32 中 NVML 的文件版本 8.17.15.6624。任一命中时保留 Windows 原生读数，跳过 NVML 初始化和后续查询。驱动版本检查也包括缺少 PCI 地址的适配器。采集器一旦识别到该驱动，就保持停用 NVML，以免设备暂时消失时重新初始化。
+
+运行期间列出此前没有的 NVIDIA 适配器时（接入外置显卡，或驱动重新启动后 LUID 改变），采集器同样停用 NVML，直到 Argus 重新启动。接入后的数秒至数十秒内，NVML 可能在自身代码中发生访问冲突，与此前是否已加载无关；该错误没有返回码，进程内无法恢复。
 
 驱动存储中的 `nvml.dll` 有一个 20 MiB 的数据节，初始化时被整体写入，其中只有约 0.3 MiB 不是零；此后的功耗与利用率查询只用到其中几十 KiB。初始化完成后，`nvml.rs` 把 NVML 映像的可写页移出工作集，进程的私有工作集因此少约 20 MiB。再次访问的页由 Windows 换回。
 

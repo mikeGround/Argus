@@ -547,6 +547,7 @@
       "minBadPerDie": "Min. uszkodzonych bloków na układ",
       "maxErase": "Maksymalna liczba kasowań",
       "badBlocks": "Łącznie uszkodzonych bloków",
+      "grownBadBlocks": "Nowe uszkodzone bloki",
       "programFails": "Błędy programowania",
       "eraseFails": "Błędy kasowania",
       "avgErase": "Średnia liczba kasowań",
@@ -596,7 +597,9 @@
       "ipv4": "adres IPv4",
       "ipv6": "adres IPv6",
       "mac": "adres fizyczny"
-    }
+    },
+    "revealPublic": "Pokaż publiczne adresy IPv6",
+    "maskPublic": "Ukryj publiczne adresy IPv6"
   },
   "gpu": {
     "utilizationHint": "Używa najbardziej obciążonego silnika oraz odczytów procesów i sterownika.",

@@ -73,6 +73,8 @@ The following features have no equivalent mechanism or reliable data source on L
 | Always on top, for the main window and the desktop monitor | Left to the desktop; Wayland doesn't let programs do it themselves | The option in the title bar's context menu; the desktop monitor always stays beneath other windows |
 | Mica and the Windows accent color | Window effects of Windows alone | Theme and accent color settings |
 | Fading windows in and out | Left to the window manager | The desktop's animation settings |
+| Experimental text smoothing modes | They rely on DirectWrite in Windows | The desktop's font rendering settings |
+| **Keep recording with the display off on AC power** | The option is for Modern Standby in Windows | None needed: recording goes on with the display off until the system sleeps |
 | Running the whole interface as administrator | Graphical programs shouldn't run as root | [Privileged service](#privileged-service) |
 | In-app updates, installer and portable cleanup | Upstream publishes no Linux files | Build again and rerun the install script |
 
@@ -114,6 +116,17 @@ The motherboard's fans, temperatures and voltages come from the kernel's hwmon d
 ### NPU readings
 
 The shared memory in use needs `npu_memory_utilization` from Intel's NPU driver (`intel_vpu`), and isn't shown without it. Drivers that are part of the kernel have no version of their own, so **Driver version** shows "—".
+
+### AI access
+
+[AI access](settings/ai-access.md) has the same tools as on Windows, with these differences:
+
+- `get_process` has no signature, publisher, integrity level, window titles, efficiency mode or memory priority. `elevated` means that the process runs as root.
+- `handles` of `inspect_process` lists file descriptors with their number, type and how they were opened, and `modules` lists programs and libraries. Threads have a state, but no wait reason or start address.
+- `find_file_users` takes absolute paths on this computer, such as `/home/user/report.odt`, without `..`. Folders that autofs mounts by name, such as `/net`, are refused too, so that a query contacts no other computer.
+- `inspect_process` reads only processes of the current user, even with the privileged service. `find_file_users` and `list_connections` cover other users' processes once the service is installed.
+
+Argus and its clients talk over a Unix socket of the current user, which other ordinary users can't connect to.
 
 ## Privileged service
 

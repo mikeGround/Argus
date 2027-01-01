@@ -354,8 +354,6 @@ pub use native::*;
 
 #[cfg(target_os = "linux")]
 mod native_linux {
-    use std::ffi::CStr;
-
     use super::{PriorityClass, ProcessDetails};
 
     pub fn query(pid: u32, _path: Option<&str>) -> ProcessDetails {
@@ -377,7 +375,9 @@ mod native_linux {
         }
         d.accessible = true;
         d.command_line = command_line(pid);
-        d.user = uid.and_then(user_name);
+        d.user = uid
+            .and_then(crate::procfs::account_name)
+            .map(|name| name.to_string());
         d.priority_class = nice_of(pid).map(priority_class);
         d
     }
@@ -403,17 +403,6 @@ mod native_linux {
             .map(|part| String::from_utf8_lossy(part).into_owned())
             .collect();
         (!args.is_empty()).then(|| args.join(" "))
-    }
-
-    fn user_name(uid: libc::uid_t) -> Option<String> {
-        let pw = unsafe { libc::getpwuid(uid) };
-        if pw.is_null() {
-            return None;
-        }
-        let name = unsafe { CStr::from_ptr((*pw).pw_name) }
-            .to_string_lossy()
-            .into_owned();
-        (!name.is_empty()).then_some(name)
     }
 
     fn nice_of(pid: u32) -> Option<libc::c_int> {

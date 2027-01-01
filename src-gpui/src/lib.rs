@@ -74,6 +74,11 @@ mod portable_cleanup;
 #[path = "portable_cleanup_linux.rs"]
 mod portable_cleanup;
 #[cfg(not(windows))]
+#[path = "privilege_router_linux.rs"]
+mod privilege_router;
+#[cfg(windows)]
+mod privilege_router;
+#[cfg(not(windows))]
 mod program_linux;
 mod regional;
 mod restart;

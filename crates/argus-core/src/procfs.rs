@@ -12,6 +12,39 @@ pub(crate) fn clock_hz() -> u64 {
     })
 }
 
+/// The account's name, asked for once: names do not change under a running
+/// program.
+pub(crate) fn account_name(uid: u32) -> Option<std::sync::Arc<str>> {
+    static NAMES: std::sync::Mutex<
+        Option<std::collections::HashMap<u32, Option<std::sync::Arc<str>>>>,
+    > = std::sync::Mutex::new(None);
+    let mut names = NAMES.lock().unwrap_or_else(|e| e.into_inner());
+    names
+        .get_or_insert_default()
+        .entry(uid)
+        .or_insert_with(|| {
+            let mut entry = std::mem::MaybeUninit::<libc::passwd>::uninit();
+            let mut text = vec![0 as libc::c_char; 16 * 1024];
+            let mut found = std::ptr::null_mut();
+            // SAFETY: the entry's strings live in `text`, which outlives them.
+            unsafe {
+                libc::getpwuid_r(
+                    uid,
+                    entry.as_mut_ptr(),
+                    text.as_mut_ptr(),
+                    text.len(),
+                    &mut found,
+                );
+                if found.is_null() {
+                    return None;
+                }
+                let name = std::ffi::CStr::from_ptr((*found).pw_name).to_string_lossy();
+                (!name.is_empty()).then(|| std::sync::Arc::from(name.as_ref()))
+            }
+        })
+        .clone()
+}
+
 /// Boot time (Unix seconds) from the `btime` line of `/proc/stat`.
 pub(crate) fn boot_time_secs() -> u64 {
     std::fs::read_to_string("/proc/stat")

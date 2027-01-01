@@ -80,7 +80,7 @@ serde_json = "1"
 # already in Cargo.lock through GPUI's `accesskit_unix`; pin it exact
 # so resolution cannot drift to the other locked zbus.
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = "=5.19.0"
+zbus = "=5.19.3"
 # X11 for what GPUI windows do not offer (`platform/linux/x11.rs`); the same
 # version and features as `gpui_platform_linux`.
 libc = "0.2"

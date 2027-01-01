@@ -265,6 +265,34 @@ impl Desktop {
     /// waited their turn, each sent as the one before answered. Asked again
     /// until then (`notifications` and the tick), for `QUIT_WAIT` at most.
     pub(in crate::frontend) fn quit_when_settled(&mut self, cx: &mut Context<Self>) {
+        // The host only sets an exit code after accepting a real quit.
+        // Hide synchronously before waiting for writes; a fade would need
+        // more presentation frames while the UI thread is shutting down.
+        #[cfg(windows)]
+        if self.quit_asked.is_none()
+            && let Some(main) = self.host.get_window("main")
+            && let Ok(hwnd) = main.hwnd()
+            && main.is_visible().unwrap_or(false)
+        {
+            use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, ShowWindow};
+            unsafe {
+                let _ = ShowWindow(hwnd, SW_HIDE);
+            }
+        }
+        #[cfg(not(windows))]
+        if self.quit_asked.is_none() {
+            self.quit_asked = Some(Instant::now());
+            crate::shell::hide_to_quit(&self.host);
+            // The window is taken away once the interface is done with it.
+            cx.spawn(async move |this, cx| {
+                cx.background_executor()
+                    .timer(Duration::from_millis(30))
+                    .await;
+                let _ = this.update(cx, |this, cx| this.quit_when_settled(cx));
+            })
+            .detach();
+            return;
+        }
         let asked = *self.quit_asked.get_or_insert_with(Instant::now);
         let in_flight = self.awaits(&Answer::Settings);
         // Cores just chosen for a rule are on their way there.
@@ -894,9 +922,15 @@ impl Desktop {
                 (id, first)
             })
             .collect();
-        self.process
-            .tree_expanded
-            .retain(|key| self.process.first_seen.contains_key(key.as_str()));
+        if start_up && self.prefs.get("expandTreeOnStart", false) {
+            if let Some(snapshot) = self.snapshot.as_deref() {
+                self.process.tree_expanded = model::tree_parents(&snapshot.processes);
+            }
+        } else {
+            self.process
+                .tree_expanded
+                .retain(|key| self.process.first_seen.contains_key(key.as_str()));
+        }
         // An app of one process unfolds by its process's key (to its
         // windows), in its user's group when the list has them: forget it
         // once the process is gone. App keys stay.

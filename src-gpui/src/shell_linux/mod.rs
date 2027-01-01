@@ -196,6 +196,23 @@ pub fn hide_main(window: &NativeWindow) {
     hotkey::resume_if_suspended(host);
 }
 
+/// Takes the main window off the screen before the last writes of a quit.
+pub(crate) fn hide_to_quit(host: &Host) {
+    if VIEW.load(Ordering::Relaxed) != WindowState::Shown as u8 {
+        return;
+    }
+    // Its place is not to be told any more once it is hidden.
+    crate::window_state::flush();
+    if wayland::attached() {
+        wayland::hide(host, false);
+    } else {
+        x11::hide(main_window());
+    }
+}
+
+/// Sampling goes on while the display is off: there is nothing to keep up.
+pub(crate) fn sync_history_power() {}
+
 fn hide(window: u32) {
     if tray_available() {
         x11::hide(window);

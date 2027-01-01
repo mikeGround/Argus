@@ -8,15 +8,23 @@
 //! therefore made with a marker on disk; a marker found at start means the
 //! last session ended while a read was pending, and the page then waits to be
 //! asked (`held`) instead of reading by itself.
+#[cfg(not(windows))]
+use crate::service as argus_service;
+use argus_app::automation::answers::NotRead;
 use argus_app::read_marker::{Leftover, ReadMarker};
+use argus_core::hardware::disk_details::DiskDetails;
 use std::{
     path::Path,
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock, mpsc},
+    time::Duration,
 };
 
 /// In the application's local data folder: apart for each identifier, and
 /// for each account Argus runs as.
 const FILE: &str = "disk-details-read.pending";
+/// How long a client waits for a disk's driver; a sound one takes
+/// milliseconds, or seconds where a drive has to spin up.
+const DISK_TIMEOUT: Duration = Duration::from_secs(30);
 static MARKER: OnceLock<Arc<ReadMarker>> = OnceLock::new();
 
 /// Looks for the marker of the last session, once, before the interface
@@ -42,6 +50,40 @@ pub fn read<T>(disk: u32, call: impl FnOnce() -> T) -> T {
         Some(marker) => marker.read(disk, call),
         None => call(),
     }
+}
+
+/// Reads a disk's details on a thread of its own, which a driver that never
+/// answers keeps: the client is told so in time, and asking again waits for
+/// no second one.
+pub fn read_for_client(index: u32) -> Result<DiskDetails, NotRead> {
+    static READING: Mutex<Vec<u32>> = Mutex::new(Vec::new());
+    let reading = || READING.lock().unwrap_or_else(|e| e.into_inner());
+    if held() {
+        return Err(NotRead::Held);
+    }
+    {
+        let mut reading = reading();
+        if reading.contains(&index) {
+            return Err(NotRead::Unanswered);
+        }
+        reading.push(index);
+    }
+    let (tell, told) = mpsc::channel();
+    let work = move || {
+        let details = read(index, || argus_service::disk_details(index));
+        reading().retain(|disk| *disk != index);
+        let _ = tell.send(details);
+    };
+    if std::thread::Builder::new()
+        .name("argus-ai-disk".into())
+        .spawn(work)
+        .is_err()
+    {
+        reading().retain(|disk| *disk != index);
+        return Err(NotRead::Unanswered);
+    }
+    told.recv_timeout(DISK_TIMEOUT)
+        .map_err(|_| NotRead::Unanswered)
 }
 
 /// A normal exit of the application.

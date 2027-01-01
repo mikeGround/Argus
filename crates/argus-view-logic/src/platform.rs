@@ -60,6 +60,9 @@ pub const GPU_MEMORY_ALWAYS: bool = WINDOWS;
 pub const NPU_MEMORY_ALWAYS: bool = WINDOWS;
 /// Handles of the system's event tracing among those of a process.
 pub const ETW_HANDLES: bool = WINDOWS;
+/// Sampling that pauses while the display is off, as on PCs with Modern
+/// Standby: elsewhere it goes on until the system sleeps.
+pub const SCREEN_OFF_PAUSE: bool = WINDOWS;
 /// Updates installed by Argus itself.
 pub const UPDATES: bool = WINDOWS;
 

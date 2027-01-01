@@ -73,6 +73,8 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 | 窗口置顶，包括主窗口与桌面监控 | 由桌面负责，Wayland 不允许程序自行置顶 | 标题栏右键菜单中的置顶选项；桌面监控始终位于其他窗口下方 |
 | 云母材质与 Windows 强调色 | Windows 专有的窗口效果 | 主题与强调色设置 |
 | 窗口淡入淡出 | 由窗口管理器负责 | 桌面的动画设置 |
+| 实验性文字平滑模式 | 依赖 Windows 的 DirectWrite | 桌面的字体渲染设置 |
+| **接通电源时，熄屏后继续记录** | 该选项针对 Windows 的现代待机 | 无需设置：熄屏后照常记录，直到系统睡眠 |
 | 以管理员身份运行整个界面 | 图形程序不应以 root 运行 | [特权服务](#特权服务) |
 | 应用内更新、安装程序与便携版清理 | 上游不发布 Linux 文件 | 重新构建后再次运行安装脚本 |
 
@@ -114,6 +116,17 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 ### NPU 读数
 
 已用的共享内存需要 Intel NPU 驱动（`intel_vpu`）提供 `npu_memory_utilization`，没有时不显示该项。随内核提供的驱动没有单独的版本号，**驱动版本**显示“—”。
+
+### AI 访问
+
+[AI 访问](settings/ai-access.md)的工具与 Windows 版相同，以下内容有所不同：
+
+- `get_process` 不含签名、发布者、完整性级别、窗口标题、效率模式与内存优先级。`elevated` 表示进程以 root 运行。
+- `inspect_process` 的 `handles` 列出文件描述符的编号、类型与打开方式，`modules` 列出程序与动态库。线程只有状态，没有等待原因与起始地址。
+- `find_file_users` 接受本机上的绝对路径，例如 `/home/user/report.odt`，不接受含 `..` 的路径。`/net` 等由 autofs 按名称挂载的文件夹也不接受，以免查询时连接其他计算机。
+- `inspect_process` 只能读取当前用户的进程，安装特权服务后也是如此。`find_file_users` 与 `list_connections` 在安装特权服务后包含其他用户的进程。
+
+Argus 与客户端经当前用户的 Unix 套接字通信，其他普通用户无法连接。
 
 ## 特权服务
 

@@ -134,37 +134,6 @@ fn accounts(entries: &[Entry]) -> Vec<u32> {
     accounts
 }
 
-/// The account's name, asked for once: names do not change under a running
-/// program.
-fn account_name(uid: u32) -> Option<Arc<str>> {
-    static NAMES: Mutex<Option<HashMap<u32, Option<Arc<str>>>>> = Mutex::new(None);
-    let mut names = NAMES.lock().unwrap_or_else(|e| e.into_inner());
-    names
-        .get_or_insert_default()
-        .entry(uid)
-        .or_insert_with(|| {
-            let mut entry = std::mem::MaybeUninit::<libc::passwd>::uninit();
-            let mut text = vec![0 as libc::c_char; 16 * 1024];
-            let mut found = std::ptr::null_mut();
-            // SAFETY: the entry's strings live in `text`, which outlives them.
-            unsafe {
-                libc::getpwuid_r(
-                    uid,
-                    entry.as_mut_ptr(),
-                    text.as_mut_ptr(),
-                    text.len(),
-                    &mut found,
-                );
-                if found.is_null() {
-                    return None;
-                }
-                let name = std::ffi::CStr::from_ptr((*found).pw_name).to_string_lossy();
-                (!name.is_empty()).then(|| Arc::from(name.as_ref()))
-            }
-        })
-        .clone()
-}
-
 /// `/proc/<pid>/io`: what went through read and write calls, and what of it
 /// reached a disk.
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
@@ -447,7 +416,7 @@ impl ProcessSource for LinuxProcessSource {
             .enumerate()
             .map(|(index, &uid)| LogonSession {
                 id: index as u32 + 1,
-                user: account_name(uid).unwrap_or_default(),
+                user: crate::procfs::account_name(uid).unwrap_or_default(),
                 domain: Arc::from(""),
                 current: uid == unsafe { libc::geteuid() },
                 disconnected: false,
@@ -523,7 +492,7 @@ impl ProcessSource for LinuxProcessSource {
                 create_time: ProcessBirthMs(entry.birth),
                 // The kernel cuts its own name for a process to 15 bytes.
                 name: program.unwrap_or(&stat.comm).into(),
-                user_name: status.and_then(|status| account_name(status.uid)),
+                user_name: status.and_then(|status| crate::procfs::account_name(status.uid)),
                 counters_pending: status.is_none(),
                 cpu: (cpu_user + cpu_kernel).min(100.),
                 cpu_time: (user_ns + kernel_ns) / 1_000_000,

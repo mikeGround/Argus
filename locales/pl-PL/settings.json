@@ -26,7 +26,11 @@
   },
   "visibility": {
     "title": "Reguły ukrywania procesów systemowych",
-    "desc": "Dostosuj programy, które mają być zawsze pokazywane lub dodatkowo ukrywane. Strony Procesy i Połączenia współdzielą te reguły; ukrywanie włącza się ikoną na pasku narzędzi."
+    "desc": "Dostosuj programy, które mają być zawsze pokazywane lub dodatkowo ukrywane. Strony Procesy i Połączenia współdzielą te reguły; ukrywanie włącza się ikoną na pasku narzędzi.",
+    "hideExe": "Ukryj nazwy plików wykonywalnych obok nazw procesów",
+    "hideExeDesc": "Nazwa pliku pozostaje, gdy jest jedyną dostępną nazwą.",
+    "expandTree": "Rozwiń drzewo procesów przy uruchomieniu",
+    "expandTreeDesc": "Działa od następnego uruchomienia. Grupy zwinięte ręcznie pozostają zwinięte."
   },
   "userGroups": {
     "title": "Grupuj procesy według użytkownika",
@@ -400,7 +404,9 @@
         "processes20": "Około 20 (domyślnie)",
         "processes40": "Około 40",
         "processes0": "Wszystkie aktywne procesy",
-        "estimate": "Przy tym wyborze pełny dzień zapisu zajmuje około {size}."
+        "estimate": "Przy tym wyborze pełny dzień zapisu zajmuje około {size}.",
+        "screenOffOnAc": "Zapisuj dalej przy wyłączonym ekranie i zasilaniu sieciowym",
+        "screenOffOnAcDesc": "Na komputerach z nowoczesnym trybem wstrzymania próbkowanie trwa, dopóki system nie śpi. Zatrzymuje się przy zasilaniu z baterii i po wstrzymaniu systemu. Może zwiększyć zużycie energii."
       },
       "limit": {
         "title": "Limity przechowywania",
@@ -764,7 +770,14 @@
     "fontMissing": "Czcionka {name} nie jest zainstalowana. Używana jest czcionka domyślna.",
     "fontUnsuitable": "Czcionka {name} nie może wyświetlić tekstu interfejsu. Używana jest czcionka domyślna.",
     "reset": "Resetuj",
-    "saveFailed": "Nie udało się zapisać preferencji interfejsu. Sprawdź, czy folder konfiguracji ma prawo zapisu."
+    "saveFailed": "Nie udało się zapisać preferencji interfejsu. Sprawdź, czy folder konfiguracji ma prawo zapisu.",
+    "aaTitle": "Wygładzanie tekstu (eksperymentalne)",
+    "aaDesc": "Zmienia rysowanie od razu, tylko w tej sesji.",
+    "aaSystem": "Systemowe (ClearType)",
+    "aaSystemGray": "Systemowe (skala szarości)",
+    "aaClear": "Ostra skala szarości (domyślna DirectWrite)",
+    "aaSoft": "Miękka skala szarości (DirectWrite bez hintingu)",
+    "aaHybrid": "Hybrydowe pokrycie obszaru (DirectWrite + Vello CPU)"
   },
   "leaks": {
     "title": "Alerty o wyciekach zasobów",
@@ -779,18 +792,20 @@
   "ai": {
     "title": "Zezwalaj klientom AI",
     "desc": "Klienci AI na tym komputerze mogą odczytywać przez MCP procesy, wydajność, historię, usługi i elementy autostartu. Nie mogą kończyć procesów ani zmieniać ustawień.",
-    "scope": "Wiersze poleceń, nazwy kont, połączenia sieciowe i adresy są pomijane; foldery użytkownika w ścieżkach są widoczne jako zmienne środowiskowe.",
+    "scope": "Odpowiedzi zawierają także wiersze poleceń i konta procesów, otwarte pliki, połączenia sieciowe i adresy oraz numery seryjne sprzętu. Wiersze poleceń mogą zawierać hasła lub tokeny, a klient może wysłać je do swojej usługi modelu.",
     "guide": "Przewodnik",
     "error": "Nie udało się zapisać ustawienia: {error}",
     "state": {
       "on": "Wł.",
       "off": "Wył.",
+      "unconfirmed": "Do potwierdzenia",
       "failed": "Błąd",
       "checking": "Sprawdzanie"
     },
     "status": {
       "title": "Stan dostępu",
       "off": "Wyłączony; klienci AI nie mogą się połączyć.",
+      "unconfirmed": "Klienci mogą teraz odczytywać więcej danych. Do czasu potwierdzenia nie dostają odpowiedzi.",
       "waiting": "Oczekiwanie na połączenie klienta AI.",
       "last": "Ostatni dostęp: {client}, {time}",
       "unknownClient": "Klient AI",
@@ -810,6 +825,13 @@
       "copy": "Kopiuj instrukcję",
       "what": "instrukcja",
       "text": "Dodaj Argusa jako lokalny serwer MCP (nazwa argus, transport stdio, polecenie `{program}`, argumenty `{args}`) do konfiguracji MCP tego klienta AI i wyjaśnij, jak ją przeładować, aby zmiana zaczęła działać."
+    },
+    "confirm": {
+      "title": "Potwierdź, co mogą odczytywać klienci AI",
+      "body": "Dostęp klientom AI został przyznany wcześniej. Teraz mogą oni odczytywać także wiersze poleceń i konta procesów, otwarte pliki, połączenia sieciowe i adresy oraz numery seryjne sprzętu. Dostęp nadal pozwala tylko na odczyt. Wiersze poleceń mogą zawierać hasła lub tokeny, a klient może wysłać je do swojej usługi modelu. Do czasu potwierdzenia Argus nie odpowiada klientom AI.",
+      "continue": "Zezwalaj nadal",
+      "turnOff": "Wyłącz",
+      "open": "Sprawdź"
     }
   },
   "fonts": {
@@ -961,7 +983,7 @@
   },
   "plugins": {
     "title": "Wtyczki językowe",
-    "desc": "Tłumaczenia interfejsu przygotowane przez osoby trzecie, niesprawdzone przez Argusa. Wtyczka zastępuje tylko teksty interfejsu i nie może niczego uruchomić. Ważne komunikaty, np. o przyznaniu dostępu lub usuwaniu, zawsze pokazują własny tekst Argusa.",
+    "desc": "Tłumaczenia interfejsu przygotowane przez osoby trzecie, niesprawdzone przez Argusa. Wtyczka może zastąpić wszystkie teksty interfejsu, także komunikaty o przyznaniu dostępu lub usuwaniu, ale nie może niczego uruchomić.",
     "browse": "Przeglądaj wtyczki społeczności",
     "browseHint": "Znajdź i udostępniaj wtyczki językowe w kategorii Language Plugins w serwisie GitHub.",
     "guide": "Przewodnik po wtyczkach",
@@ -986,10 +1008,10 @@
     "unfollow": "Zakończ podgląd",
     "filter": "Wtyczka językowa Argusa",
     "askTitle": "Użyć „{name}”?",
-    "askBody": "Tę wtyczkę napisała osoba trzecia, a Argus jej nie sprawdził, więc tłumaczenia mogą być błędne. Wtyczka zastępuje tylko teksty interfejsu i nie może niczego uruchomić.",
-    "keepTitle": "Zachować ten język?",
-    "keepBody": "Jeśli go nie zachowasz, poprzedni język wróci za {seconds} s.",
-    "keep": "Zachowaj",
+    "askBody": "Upewnij się, że ufasz źródłu tej wtyczki. Napisała ją osoba trzecia, a Argus jej nie sprawdził. Może zastąpić wszystkie teksty interfejsu, także komunikaty o przyznaniu dostępu, usuwaniu lub kończeniu procesów. Nie może niczego uruchomić.",
+    "trust": "Ufam, użyj",
+    "used": "Używany język: „{name}”.",
+    "restore": "Przywróć poprzedni język",
     "removeTitle": "Usunąć „{name}”?",
     "removeBody": "Wtyczka zostanie usunięta z Argusa. Oryginalny plik pozostanie bez zmian.",
     "templateName": "Nazwij plik znacznikiem języka, np. nl-NL.argusplugin.",

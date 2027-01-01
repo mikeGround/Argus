@@ -54,6 +54,7 @@
   "column": {
     "display": "Usługa",
     "startType": "Typ uruchomienia",
+    "account": "Logowanie jako",
     "description": "Opis"
   },
   "loading": "Odczytywanie usług…",

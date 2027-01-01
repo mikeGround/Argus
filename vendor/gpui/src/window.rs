@@ -5953,6 +5953,11 @@ impl Window {
             scale_factor,
             is_emoji: false,
             subpixel_rendering,
+            grayscale_profile: match self.text_rendering_mode.get() {
+                TextRenderingMode::GrayscaleSoft => crate::GrayscaleProfile::Soft,
+                TextRenderingMode::GrayscaleHybrid => crate::GrayscaleProfile::Hybrid,
+                _ => crate::GrayscaleProfile::Native,
+            },
             dilation,
         };
 
@@ -6044,6 +6049,7 @@ impl Window {
             scale_factor,
             is_emoji: true,
             subpixel_rendering: false,
+            grayscale_profile: Default::default(),
             dilation: 0,
         };
 
@@ -7109,8 +7115,9 @@ impl Window {
         // keyboard visibility there, inside the user gesture). Input handlers
         // are registered during draw, so draw now to make them reflect any
         // focus change the tap just caused.
-        if tapped && self.invalidator.is_dirty() {
-            self.draw(cx).clear(cx);
+        // Argus patch: once the events the tap emitted have arrived.
+        if tapped {
+            self.draw_after_tap(cx);
         }
         if self.touch_gestures.has_momentum() {
             self.schedule_touch_momentum_tick();
@@ -10092,6 +10099,7 @@ mod tests {
             scale_factor: 2.0,
             is_emoji: false,
             subpixel_rendering: false,
+            grayscale_profile: Default::default(),
             dilation: 0,
         };
         let empty_glyph = RenderGlyphParams {
@@ -12352,6 +12360,7 @@ mod tests {
             scale_factor: initial_scale,
             is_emoji: false,
             subpixel_rendering: false,
+            grayscale_profile: Default::default(),
             dilation: 0,
         });
         let stale_svg = AtlasKey::Svg(RenderSvgParams {
