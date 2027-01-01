@@ -45,13 +45,22 @@ struct Thermometer {
 struct Fan {
     folder: PathBuf,
     input: String,
+    header: Option<String>,
+}
+
+/// A supply of the mainboard's.
+struct Supply {
+    folder: PathBuf,
+    input: String,
+    kind: BoardMetricKind,
 }
 
 #[derive(Default)]
 pub(super) struct Sensors {
     thermometers: Vec<Thermometer>,
     fans: Vec<Fan>,
-    /// The chip on the mainboard that has the fans.
+    supplies: Vec<Supply>,
+    /// The chip on the mainboard that has the fans or the supplies.
     board: Option<String>,
     /// The kernel's numbers of the packages, in the order of their sockets.
     packages: Vec<u32>,
@@ -133,9 +142,46 @@ fn role(
             "chipset" | "pch" | "pch_chip_temp" | "chipset temperature" => {
                 Some(Role::Board(BoardMetricKind::ChipsetCelsius))
             }
+            "cpu socket" => Some(Role::Board(BoardMetricKind::CpuSocketCelsius)),
+            // The header for a thermometer of one's own on ASUS boards.
+            "t_sensor" | "t_sensor 1" => Some(Role::Board(BoardMetricKind::Probe1Celsius)),
+            "t_sensor 2" => Some(Role::Board(BoardMetricKind::Probe2Celsius)),
             _ => None,
         },
     }
+}
+
+/// The supply a driver's label names. An input without a label is left out:
+/// which supply it is, and by what divider, only the board's maker knows.
+fn supply(label: &str) -> Option<BoardMetricKind> {
+    use BoardMetricKind as Kind;
+    Some(match label.to_ascii_lowercase().as_str() {
+        "+12v" => Kind::Plus12Volts,
+        "+5v" => Kind::Plus5Volts,
+        "+3.3v" => Kind::Plus3v3Volts,
+        "avcc" => Kind::AvccVolts,
+        "3vsb" | "+3.3v standby" => Kind::Standby3v3Volts,
+        "vbat" => Kind::BatteryVolts,
+        "avsb" => Kind::AvsbVolts,
+        "vcore" | "cpu vcore" | "cpu core" => Kind::VcoreVolts,
+        "cpu soc" => Kind::SocVolts,
+        "dram" => Kind::DramVolts,
+        _ => return None,
+    })
+}
+
+/// The name of a fan's connector as boards print it, "CPU_FAN", from a
+/// driver's label such as "CPU Fan" or "cpu_fan".
+fn header(label: &str) -> String {
+    let words = label.split(|c: char| !c.is_ascii_alphanumeric());
+    let words: Vec<_> = words.filter(|word| !word.is_empty()).collect();
+    words.join("_").to_ascii_uppercase()
+}
+
+/// A hwmon voltage. An input nothing is connected to reads about zero.
+fn volts(folder: &Path, name: &str) -> Option<f32> {
+    let millivolts: f32 = read(folder, name)?.parse().ok()?;
+    Some(millivolts / 1000.).filter(|volts| *volts > 0.1 && *volts < 20.)
 }
 
 /// The numbers `N` of the files `prefixN_input`, in order.
@@ -207,7 +253,19 @@ impl Sensors {
                 self.fans.push(Fan {
                     folder: folder.clone(),
                     input: format!("fan{number}_input"),
+                    header: read(&folder, &format!("fan{number}_label")).map(|l| header(&l)),
                 });
+            }
+            for number in inputs(&folder, "in") {
+                let label = read(&folder, &format!("in{number}_label"));
+                if let Some(kind) = label.as_deref().and_then(supply) {
+                    self.board.get_or_insert_with(|| chip.clone());
+                    self.supplies.push(Supply {
+                        folder: folder.clone(),
+                        input: format!("in{number}_input"),
+                        kind,
+                    });
+                }
             }
         }
     }
@@ -269,7 +327,7 @@ impl Sensors {
                     });
                 }
                 Role::Ccd(index) => cpu.ccd_temperatures.push(CcdTemperature { index, celsius }),
-                Role::Board(kind) => cpu.board_metrics.push(BoardMetric {
+                Role::Board(kind) => cpu.add_board_reading(BoardMetric {
                     kind,
                     value: celsius,
                 }),
@@ -288,6 +346,17 @@ impl Sensors {
             cpu.board_fans.push(CpuFanReading {
                 channel: channel as u8,
                 rpm,
+                header: fan.header.clone(),
+            });
+        }
+        for supply in &self.supplies {
+            let Some(value) = volts(&supply.folder, &supply.input) else {
+                continue;
+            };
+            found = true;
+            cpu.add_board_reading(BoardMetric {
+                kind: supply.kind,
+                value,
             });
         }
         let memory = (!memory.temperatures.is_empty()).then_some(memory);
@@ -336,6 +405,29 @@ mod tests {
     }
 
     #[test]
+    fn only_a_labelled_supply_is_read() {
+        assert_eq!(supply("+12V"), Some(BoardMetricKind::Plus12Volts));
+        assert_eq!(supply("CPU Vcore"), Some(BoardMetricKind::VcoreVolts));
+        assert_eq!(supply("3VSB"), Some(BoardMetricKind::Standby3v3Volts));
+        assert_eq!(supply("VIN3"), None);
+    }
+
+    #[test]
+    fn a_fans_label_becomes_its_connector() {
+        for (label, shown) in [
+            ("cpu_fan", Some("CPU_FAN")),
+            ("System Fan #1", Some("SYSTEM_FAN_1")),
+            ("Chipset", None),
+        ] {
+            let fan = CpuFanReading {
+                header: Some(header(label)),
+                ..Default::default()
+            };
+            assert_eq!(fan.header_name(), shown);
+        }
+    }
+
+    #[test]
     fn a_label_tells_what_is_measured() {
         let core = |processor, number| Core { processor, number };
         let cores = HashMap::from([((0, 8), core(4, 2)), ((1, 8), core(20, 10))]);
@@ -358,6 +450,14 @@ mod tests {
             Some(Role::Board(BoardMetricKind::MotherboardCelsius))
         );
         assert_eq!(of("nct6798", Some("AUXTIN1"), 0), None);
+        assert_eq!(
+            of("nct6687", Some("CPU Socket"), 0),
+            Some(Role::Board(BoardMetricKind::CpuSocketCelsius))
+        );
+        assert_eq!(
+            of("asusec", Some("T_Sensor"), 0),
+            Some(Role::Board(BoardMetricKind::Probe1Celsius))
+        );
         assert_eq!(of("acpitz", None, 0), None);
     }
 }

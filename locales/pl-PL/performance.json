@@ -2,15 +2,15 @@
   "span": {
     "seconds": {
       "one": "{count} sekunda",
+      "other": "{count} sekundy",
       "few": "{count} sekundy",
-      "many": "{count} sekund",
-      "other": "{count} sekundy"
+      "many": "{count} sekund"
     },
     "minutes": {
       "one": "{count} minuta",
+      "other": "{count} minuty",
       "few": "{count} minuty",
-      "many": "{count} minut",
-      "other": "{count} minuty"
+      "many": "{count} minut"
     }
   },
   "withAlt": "{value} ({alt})",
@@ -133,18 +133,20 @@
     "perCore": "Odczyty poszczególnych rdzeni",
     "coreCount": {
       "one": "{count} rdzeń",
+      "other": "{count} rdzenia",
       "few": "{count} rdzenie",
-      "many": "{count} rdzeni",
-      "other": "{count} rdzenia"
+      "many": "{count} rdzeni"
     },
     "coreName": "Rdzeń {index}",
     "fan": "Wentylator płyty głównej {index}",
     "boardSensor": "Czujnik płyty głównej",
+    "boardSkipped": "Czujniki płyty głównej są pomijane: usługa uprzywilejowana nieoczekiwanie zatrzymała się podczas ostatniego sprawdzania lub krótko po nim. Argus spróbuje ponownie po aktualizacji.",
+    "chipsetSkipped": "Czujnik temperatury chipsetu jest pomijany: usługa uprzywilejowana nieoczekiwanie zatrzymała się podczas ostatniego sprawdzania lub krótko po nim. Argus spróbuje ponownie po aktualizacji.",
     "fanCount": {
       "one": "{count} wentylator",
+      "other": "{count} wentylatora",
       "few": "{count} wentylatory",
-      "many": "{count} wentylatorów",
-      "other": "{count} wentylatora"
+      "many": "{count} wentylatorów"
     },
     "thermalThrottle": "Dławienie termiczne",
     "throttleActive": "Aktywne",
@@ -283,7 +285,17 @@
       "batteryVolts": "Bateria CMOS",
       "vrmCelsius": "Temperatura VRM",
       "motherboardCelsius": "Temperatura płyty głównej",
-      "chipsetCelsius": "Temperatura chipsetu"
+      "chipsetCelsius": "Temperatura chipsetu",
+      "avsbVolts": "AVSB",
+      "vcoreVolts": "Vcore",
+      "socVolts": "CPU SoC",
+      "vddioVolts": "CPU VDDIO",
+      "dramVolts": "DRAM",
+      "cpuSocketCelsius": "Temperatura gniazda CPU",
+      "probe1Celsius": "Sonda temperatury 1",
+      "probe2Celsius": "Sonda temperatury 2",
+      "probe3Celsius": "Sonda temperatury 3",
+      "chipsetBCelsius": "Temperatura chipsetu B"
     }
   },
   "memory": {
@@ -339,7 +351,8 @@
     "enableSensors": "Włącz czujniki jądra, aby odczytywać obsługiwane timingi i temperatury pamięci.",
     "updateService": "Zaktualizuj usługę uprzywilejowaną, aby odczytywać czujniki pamięci.",
     "noTiming": "Brak prawidłowych timingów pamięci.",
-    "noTemperature": "Nie znaleziono czytelnych czujników temperatury pamięci."
+    "noTemperature": "Nie znaleziono czytelnych czujników temperatury pamięci.",
+    "temperatureSkipped": "Czujniki temperatury pamięci są pomijane: usługa uprzywilejowana nieoczekiwanie zatrzymała się podczas ostatniego sprawdzania lub krótko po nim. Argus spróbuje ponownie po aktualizacji."
   },
   "disk": {
     "title": "Dysk {index}",
@@ -528,7 +541,19 @@
       "offlineUncorrectable": "Nienaprawialne sektory offline",
       "crc": "Błędy CRC interfejsu",
       "vendor": "Atrybut producenta",
-      "lifeIndicator": "Wskaźnik żywotności"
+      "lifeIndicator": "Wskaźnik żywotności",
+      "totalErase": "Łączna liczba cykli zapisu/kasowania",
+      "minErase": "Minimalna liczba kasowań",
+      "minBadPerDie": "Min. uszkodzonych bloków na układ",
+      "maxErase": "Maksymalna liczba kasowań",
+      "badBlocks": "Łącznie uszkodzonych bloków",
+      "programFails": "Błędy programowania",
+      "eraseFails": "Błędy kasowania",
+      "avgErase": "Średnia liczba kasowań",
+      "phyErrors": "Błędy warstwy fizycznej SATA",
+      "nandWrites": "Zapisy NAND",
+      "wearBc": "Stosunek zapisu do kasowania (BC)",
+      "throttling": "Ograniczanie termiczne"
     },
     "scsi": {
       "sense": "Alert kondycji urządzenia: ASC {asc}, ASCQ {ascq}",
@@ -631,9 +656,9 @@
     "engineCount": "Wyświetlane silniki",
     "engineCountOption": {
       "one": "{count} silnik",
+      "other": "{count} silnika",
       "few": "{count} silniki",
-      "many": "{count} silników",
-      "other": "{count} silnika"
+      "many": "{count} silników"
     },
     "engineCountAll": "Wszystkie silniki ({count})",
     "engineType": "Silnik na tym wykresie",
@@ -701,7 +726,10 @@
   },
   "npu": {
     "utilizationChart": "% wykorzystania",
-    "utilization": "Wykorzystanie"
+    "utilization": "Wykorzystanie",
+    "sharedMemory": "Pamięć współdzielona",
+    "totalMemory": "Pamięć łącznie",
+    "physicalLocation": "Lokalizacja fizyczna"
   },
   "battery": {
     "title": "Bateria",

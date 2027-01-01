@@ -146,7 +146,7 @@ The following features can't be implemented on Linux and were removed from the L
 | Removed feature | Reason | Alternative |
 | --- | --- | --- |
 | Replacing Task Manager, Ctrl+Shift+Esc, restarting File Explorer | Windows mechanisms | Global shortcut |
-| Taskbar monitor (with its styles, groups and editor), tray hover card and quick panel | Desktops offer no common interface | Tray icon and desktop monitor |
+| Taskbar monitor (with its styles, groups and editor), tray hover card (with its hints) and quick panel | Desktops offer no common interface | Tray icon and desktop monitor |
 | Always on top (main window and desktop monitor) | Left to the desktop | The option in the title bar's context menu |
 | Mica, the Windows accent color, window fades | Specific to Windows, or left to the window manager | Theme settings |
 | Running the interface as administrator; SYSTEM, TrustedInstaller and other identities | No equivalent accounts and permission model | Optional privileged service, or running a task as root through `pkexec` |
@@ -157,9 +157,11 @@ The following features can't be implemented on Linux and were removed from the L
 | Window titles, "not responding", picking a process by its window | Wayland doesn't show other programs' windows | Search by name, PID or path |
 | Deleting services, delayed start, Services console | No systemd equivalent, or units belong to packages | Start, stop, enable and disable |
 | Closing TCP connections | The kernel allows it to root alone | End the process |
-| PawnIO kernel sensors (including motherboard fan chips, SMU power and current limits), core voltage, memory timings | PawnIO is a Windows driver | hwmon temperatures and fans, RAPL power |
-| Argus's own reading of vendor-specific SATA SSD health attributes | Reading the drive directly needs root | Disk health from UDisks2 |
+| PawnIO kernel sensors (including direct reading of motherboard monitoring chips, SMU power and current limits), memory timings, notes on probes skipped after a crash | PawnIO is a Windows driver | hwmon temperatures, fans and the motherboard voltages drivers name, RAPL power |
+| Argus's own reading of vendor-specific SATA drive health attributes and ATA device statistics | Reading the drive directly needs root | Disk health from UDisks2 |
 | DirectX version, driver date, unreported shared GPU memory | No data source | Driver version and dedicated GPU memory |
+| NPU memory capacity and driver date | Not reported by the drivers | Utilization, physical location and shared memory in use (with the Intel driver) |
+| Filter that hides ETW handles | ETW is the event tracing of Windows | Filtering by type and hiding unnamed handles |
 | In-app updates, installer, portable cleanup | Upstream publishes no Linux files | Build again and reinstall |
 
 For the AppImage, the privileged service and known limitations, see [Argus on Linux](../docs-en/guide/linux.md).
@@ -172,12 +174,12 @@ For the AppImage, the privileged service and known limitations, see [Argus on Li
 | Next / previous page | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> |
 | Search | <kbd>Ctrl</kbd>+<kbd>F</kbd> or <kbd>/</kbd> |
 | Run new task | <kbd>Ctrl</kbd>+<kbd>N</kbd> (when not typing) |
-| Temporarily pause updates | Hold <kbd>Ctrl</kbd>; release to resume (Processes and Performance) |
+| Temporarily pause updates | Hold <kbd>Ctrl</kbd> on Processes or Performance. Releasing it resumes updates unless you paused them manually. |
 | Open details | <kbd>Enter</kbd> |
-| End task | <kbd>Alt</kbd>+<kbd>E</kbd> or <kbd>Delete</kbd> (<kbd>Shift</kbd>+<kbd>Delete</kbd> skips the confirmation) |
-| Show or hide the window (global) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
+| End task | Press <kbd>Alt</kbd>+<kbd>E</kbd> on Processes or <kbd>Delete</kbd> when the process list has focus. <kbd>Shift</kbd>+<kbd>Delete</kbd> skips confirmation. |
+| Show or hide the window (global) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> by default. You can [change or disable it](../docs-en/guide/settings/shortcuts.md#global-shortcut) in Settings. |
 
-The full shortcut list is available in Settings → Keyboard shortcuts → View shortcuts, and further usage details are covered in the [user guide](../docs-en/guide/README.md).
+The full shortcut list is available in Settings → Keyboard shortcuts → View shortcuts, and further usage details are covered in the [user guide](../docs-en/guide/README.md#keyboard-controls).
 
 ## 📚 Documentation
 

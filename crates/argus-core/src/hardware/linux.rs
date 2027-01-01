@@ -38,6 +38,14 @@ fn read(folder: &Path, name: &str) -> Option<String> {
     read_trimmed(folder.join(name).to_str()?)
 }
 
+/// The version of the driver in charge of `device`. Drivers that are part of
+/// the kernel have none of their own.
+fn driver_version(device: &Path) -> Option<String> {
+    let driver = std::fs::read_link(device.join("driver")).ok()?;
+    let module = driver.file_name()?.to_str()?.replace('-', "_");
+    read_trimmed(&format!("/sys/module/{module}/version"))
+}
+
 /// The PCIe generation of a link speed as sysfs writes it, "16.0 GT/s PCIe".
 fn pcie_generation(speed: &str) -> Option<u32> {
     match speed.split_whitespace().next()? {

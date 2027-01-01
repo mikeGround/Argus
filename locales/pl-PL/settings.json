@@ -410,16 +410,16 @@
         "year": "1 rok",
         "days": {
           "one": "{count} dzień",
+          "other": "{count} dnia",
           "few": "{count} dni",
-          "many": "{count} dni",
-          "other": "{count} dnia"
+          "many": "{count} dni"
         },
         "desc": "Gdy ustawiono oba, obowiązuje ten, który zostanie osiągnięty jako pierwszy; najpierw usuwane są najstarsze dni.",
         "estimate": {
           "one": "Przy bieżącym zapisie przechowywany jest około {count} dzień ({by}, około {size}).",
+          "other": "Przy bieżącym zapisie przechowywane jest około {count} dnia ({by}, około {size}).",
           "few": "Przy bieżącym zapisie przechowywane są około {count} dni ({by}, około {size}).",
-          "many": "Przy bieżącym zapisie przechowywanych jest około {count} dni ({by}, około {size}).",
-          "other": "Przy bieżącym zapisie przechowywane jest około {count} dnia ({by}, około {size})."
+          "many": "Przy bieżącym zapisie przechowywanych jest około {count} dni ({by}, około {size})."
         },
         "byTime": "ograniczenie czasowe",
         "bySpace": "ograniczenie miejsca",
@@ -437,9 +437,9 @@
         "confirmTitle": "Scalić starsze zapisy?",
         "confirmBody": {
           "one": "Zapisy starsze niż {count} dzień zostaną scalone do jednej klatki na minutę, z zachowaniem tylko średnich, wartości szczytowych i najbardziej obciążających procesów. Tej operacji nie można cofnąć.",
+          "other": "Zapisy starsze niż {count} dnia zostaną scalone do jednej klatki na minutę, z zachowaniem tylko średnich, wartości szczytowych i najbardziej obciążających procesów. Tej operacji nie można cofnąć.",
           "few": "Zapisy starsze niż {count} dni zostaną scalone do jednej klatki na minutę, z zachowaniem tylko średnich, wartości szczytowych i najbardziej obciążających procesów. Tej operacji nie można cofnąć.",
-          "many": "Zapisy starsze niż {count} dni zostaną scalone do jednej klatki na minutę, z zachowaniem tylko średnich, wartości szczytowych i najbardziej obciążających procesów. Tej operacji nie można cofnąć.",
-          "other": "Zapisy starsze niż {count} dnia zostaną scalone do jednej klatki na minutę, z zachowaniem tylko średnich, wartości szczytowych i najbardziej obciążających procesów. Tej operacji nie można cofnąć."
+          "many": "Zapisy starsze niż {count} dni zostaną scalone do jednej klatki na minutę, z zachowaniem tylko średnich, wartości szczytowych i najbardziej obciążających procesów. Tej operacji nie można cofnąć."
         },
         "merge": "Scal"
       },
@@ -458,9 +458,9 @@
         "moved": "Lokalizacja historii została zmieniona.",
         "leftBehind": {
           "one": "Lokalizacja historii została zmieniona. Nie udało się usunąć {count} pliku z poprzedniej lokalizacji; można go usunąć ręcznie: {dir}",
+          "other": "Lokalizacja historii została zmieniona. Nie udało się usunąć {count} pliku z poprzedniej lokalizacji; można je usunąć ręcznie: {dir}",
           "few": "Lokalizacja historii została zmieniona. Nie udało się usunąć {count} plików z poprzedniej lokalizacji; można je usunąć ręcznie: {dir}",
-          "many": "Lokalizacja historii została zmieniona. Nie udało się usunąć {count} plików z poprzedniej lokalizacji; można je usunąć ręcznie: {dir}",
-          "other": "Lokalizacja historii została zmieniona. Nie udało się usunąć {count} pliku z poprzedniej lokalizacji; można je usunąć ręcznie: {dir}"
+          "many": "Lokalizacja historii została zmieniona. Nie udało się usunąć {count} plików z poprzedniej lokalizacji; można je usunąć ręcznie: {dir}"
         }
       },
       "part": "{name} {size}",
@@ -490,29 +490,29 @@
       "notSeen": "Program nie został jeszcze wykryty.",
       "applied": {
         "one": "Zastosowano do {count} procesu",
+        "other": "Zastosowano do {count} procesu",
         "few": "Zastosowano do {count} procesów",
-        "many": "Zastosowano do {count} procesów",
-        "other": "Zastosowano do {count} procesu"
+        "many": "Zastosowano do {count} procesów"
       },
       "denied": {
         "one": "{count} proces odmówił dostępu; włącz usługę uprzywilejowaną",
+        "other": "{count} procesu odmówiło dostępu; włącz usługę uprzywilejowaną",
         "few": "{count} procesy odmówiły dostępu; włącz usługę uprzywilejowaną",
-        "many": "{count} procesów odmówiło dostępu; włącz usługę uprzywilejowaną",
-        "other": "{count} procesu odmówiło dostępu; włącz usługę uprzywilejowaną"
+        "many": "{count} procesów odmówiło dostępu; włącz usługę uprzywilejowaną"
       },
       "failed": {
         "one": "Nie udało się zastosować do {count} procesu; sprawdź stan usługi uprzywilejowanej, a następnie zapisz reguły ponownie",
+        "other": "Nie udało się zastosować do {count} procesu; sprawdź stan usługi uprzywilejowanej, a następnie zapisz reguły ponownie",
         "few": "Nie udało się zastosować do {count} procesów; sprawdź stan usługi uprzywilejowanej, a następnie zapisz reguły ponownie",
-        "many": "Nie udało się zastosować do {count} procesów; sprawdź stan usługi uprzywilejowanej, a następnie zapisz reguły ponownie",
-        "other": "Nie udało się zastosować do {count} procesu; sprawdź stan usługi uprzywilejowanej, a następnie zapisz reguły ponownie"
+        "many": "Nie udało się zastosować do {count} procesów; sprawdź stan usługi uprzywilejowanej, a następnie zapisz reguły ponownie"
       },
       "separator": ". ",
       "sentence": "{parts}.",
       "limited": {
         "one": "{count} proces ograniczony do innych rdzeni przez coś innego",
+        "other": "{count} procesu ograniczonego do innych rdzeni przez coś innego",
         "few": "{count} procesy ograniczone do innych rdzeni przez coś innego",
-        "many": "{count} procesów ograniczonych do innych rdzeni przez coś innego",
-        "other": "{count} procesu ograniczonego do innych rdzeni przez coś innego"
+        "many": "{count} procesów ograniczonych do innych rdzeni przez coś innego"
       },
       "noAction": "Wybierz poniżej, co ma być stosowane."
     },
@@ -521,9 +521,9 @@
     "none": "Nie ma jeszcze reguł.",
     "count": {
       "one": "{count} reguła, włączone: {enabled}.",
+      "other": "{count} reguły, włączone: {enabled}.",
       "few": "{count} reguły, włączone: {enabled}.",
-      "many": "{count} reguł, włączone: {enabled}.",
-      "other": "{count} reguły, włączone: {enabled}."
+      "many": "{count} reguł, włączone: {enabled}."
     },
     "manage": "Zarządzaj regułami…",
     "filter": "Filtruj reguły",
@@ -771,9 +771,9 @@
     "desc": "Oznacza na stronie Procesy programy, które wydają się mieć wycieki dojść lub procesów.",
     "restore": {
       "one": "Przywróć {count} ignorowany program",
+      "other": "Przywróć {count} ignorowanego programu",
       "few": "Przywróć {count} ignorowane programy",
-      "many": "Przywróć {count} ignorowanych programów",
-      "other": "Przywróć {count} ignorowanego programu"
+      "many": "Przywróć {count} ignorowanych programów"
     }
   },
   "ai": {
@@ -1017,5 +1017,9 @@
     "auto": "Automatycznie",
     "on": "Zawsze grupuj",
     "off": "Nigdy nie grupuj"
+  },
+  "deviceApps": {
+    "title": "Najbardziej obciążające aplikacje po najechaniu",
+    "desc": "Najedź na urządzenie na stronie Wydajność, aby zobaczyć pięć aplikacji, które najbardziej obciążają ten zasób."
   }
 }

@@ -18,7 +18,11 @@
     },
     "card": {
       "title": "Karta po najechaniu",
-      "desc": "Pokazuje na żywo odczyty CPU, pamięci, GPU, NPU i sieci, gdy wskaźnik spoczywa na ikonie w zasobniku. Po wyłączeniu wyświetlana jest systemowa podpowiedź."
+      "desc": "Pokazuje na żywo odczyty CPU, pamięci, GPU, NPU i sieci, gdy wskaźnik spoczywa na ikonie w zasobniku. Po wyłączeniu wyświetlana jest systemowa podpowiedź.",
+      "hints": {
+        "title": "Podpowiedzi na karcie po najechaniu",
+        "desc": "Pokazuje na dole karty, co robi kliknięcie lewym i prawym przyciskiem."
+      }
     },
     "menu": {
       "title": "Kliknięcie ikony w zasobniku prawym przyciskiem",
@@ -231,6 +235,8 @@
       "title": "Kolor wartości",
       "desc": "Kolor wartości w stanie normalnym; po przekroczeniu progów zmienia się zgodnie z nimi.",
       "default": "Jednokolorowy",
+      "device": "Według urządzenia",
+      "level": "Według poziomu",
       "custom": "Własny",
       "pick": "Kolor"
     },
@@ -441,16 +447,16 @@
     "cut": {
       "title": {
         "one": "Na pasku zadań brak miejsca na {count} kolejny odczyt",
+        "other": "Na pasku zadań brak miejsca na {count} kolejnego odczytu",
         "few": "Na pasku zadań brak miejsca na {count} kolejne odczyty",
-        "many": "Na pasku zadań brak miejsca na {count} kolejnych odczytów",
-        "other": "Na pasku zadań brak miejsca na {count} kolejnego odczytu"
+        "many": "Na pasku zadań brak miejsca na {count} kolejnych odczytów"
       },
       "hint": "Kliknij prawym przyciskiem, aby zmienić kolejność lub usunąć odczyty",
       "note": {
         "one": "Brak miejsca na pasku zadań: {count} odczyt z przerywaną linią nie jest wyświetlany",
+        "other": "Brak miejsca na pasku zadań: odczyty z przerywaną linią ({count}) nie są wyświetlane",
         "few": "Brak miejsca na pasku zadań: {count} odczyty z przerywaną linią nie są wyświetlane",
-        "many": "Brak miejsca na pasku zadań: {count} odczytów z przerywaną linią nie jest wyświetlanych",
-        "other": "Brak miejsca na pasku zadań: odczyty z przerywaną linią ({count}) nie są wyświetlane"
+        "many": "Brak miejsca na pasku zadań: {count} odczytów z przerywaną linią nie jest wyświetlanych"
       },
       "tag": "Niewyświetlany"
     },
@@ -474,9 +480,9 @@
       "busiestDisk": "Najbardziej obciążony: {disk}",
       "rest": {
         "one": "jeszcze {count} proces",
+        "other": "jeszcze {count} procesu",
         "few": "jeszcze {count} procesy",
-        "many": "jeszcze {count} procesów",
-        "other": "jeszcze {count} procesu"
+        "many": "jeszcze {count} procesów"
       },
       "idle": "Żaden proces go nie używa",
       "allDiskRates": "Szybkości aplikacji to sumy dla wszystkich dysków.",
@@ -511,9 +517,9 @@
       "farthest": "W najdalszym punkcie, w którym widać jeszcze wszystkie odczyty.",
       "cut": {
         "one": "Za mało miejsca: ukryto {count} odczyt (+{count}).",
+        "other": "Za mało miejsca: ukryto {count} odczytu (+{count}).",
         "few": "Za mało miejsca: ukryto {count} odczyty (+{count}).",
-        "many": "Za mało miejsca: ukryto {count} odczytów (+{count}).",
-        "other": "Za mało miejsca: ukryto {count} odczytu (+{count})."
+        "many": "Za mało miejsca: ukryto {count} odczytów (+{count})."
       },
       "unknown": "Gdy monitor paska zadań się pojawi, zostanie tu zaznaczony najdalszy punkt, w którym widać jeszcze wszystkie odczyty."
     },
@@ -579,9 +585,9 @@
     "shows": "{style} · {names}",
     "showsMore": {
       "one": "{style} · {names} i inne ({count} pozycja)",
+      "other": "{style} · {names} i inne ({count} pozycji)",
       "few": "{style} · {names} i inne ({count} pozycje)",
-      "many": "{style} · {names} i inne ({count} pozycji)",
-      "other": "{style} · {names} i inne ({count} pozycji)"
+      "many": "{style} · {names} i inne ({count} pozycji)"
     },
     "at": "{monitor} › {tab}",
     "openAt": "Otwórz w edytorze",

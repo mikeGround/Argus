@@ -15,18 +15,18 @@
     "cpu": "Procesor",
     "cores": {
       "one": "{count} rdzeń",
+      "other": "{count} rdzenia",
       "few": "{count} rdzenie",
-      "many": "{count} rdzeni",
-      "other": "{count} rdzenia"
+      "many": "{count} rdzeni"
     },
     "hybrid": " ({performance} rdz. P + {efficiency} rdz. E)",
     "hybridLp": " ({performance} rdz. P + {efficiency} rdz. E + {lowPower} rdz. LP E)",
     "hybridLpOnly": " ({performance} rdz. P + {lowPower} rdz. LP E)",
     "threads": {
       "one": "{count} wątek",
+      "other": "{count} wątku",
       "few": "{count} wątki",
-      "many": "{count} wątków",
-      "other": "{count} wątku"
+      "many": "{count} wątków"
     },
     "base": "Bazowa {speed}",
     "slots": "Zajęte gniazda: {used} z {total}",
@@ -44,9 +44,9 @@
   "group": {
     "count": {
       "one": "{count} proces",
+      "other": "{count} procesu",
       "few": "{count} procesy",
-      "many": "{count} procesów",
-      "other": "{count} procesu"
+      "many": "{count} procesów"
     },
     "earliest": "Pierwsze uruchomienie",
     "members": "Procesy ({count})",
@@ -137,7 +137,12 @@
     "state": "Kod stanu",
     "wait": "Kod przyczyny oczekiwania",
     "cpu": "Czas CPU (ms)",
-    "switches": "Przełączenia kontekstu"
+    "switches": "Przełączenia kontekstu",
+    "allTypes": "Wszystkie typy",
+    "hideUnnamed": "Ukryj dojścia bez nazwy",
+    "hideEtw": "Ukryj dojścia ETW",
+    "noMatches": "Brak pasujących dojść",
+    "copyAllHandles": "Kopiuj wszystkie dojścia, także ukryte"
   },
   "signature": {
     "verified": "Zweryfikowany",

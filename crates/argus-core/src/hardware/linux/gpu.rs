@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 mod fdinfo;
 mod nvml;
 
-use super::{device_display_name, parse_hex, read, read_trimmed, read_u64};
+use super::{device_display_name, driver_version, parse_hex, read, read_u64};
 use crate::gpu_process::{ProcessGpu, ProcessGpuEngine};
 use crate::hardware::{GpuDetails, GpuInfo, GpuPowerSource, GpuStats, GpuUtilSource};
 
@@ -93,11 +93,6 @@ fn cards() -> Vec<Card> {
             let id = adapter_id(&address)?;
             let vendor = parse_hex(&read(&device, "vendor")?)?;
             let model = parse_hex(&read(&device, "device")?)?;
-            let driver = std::fs::read_link(device.join("driver")).ok();
-            let version = driver.and_then(|driver| {
-                let module = driver.file_name()?.to_str()?.replace('-', "_");
-                read_trimmed(&format!("/sys/module/{module}/version"))
-            });
             let dedicated = number(&device, "mem_info_vram_total").unwrap_or(0);
             let name = device_display_name(node.join("device").to_str()?).unwrap_or_else(|| {
                 let vendor = match vendor {
@@ -120,7 +115,7 @@ fn cards() -> Vec<Card> {
                 shared_total: number(&device, "mem_info_gtt_total").unwrap_or(0),
                 engines: engines.iter().map(|&engine| engine.to_owned()).collect(),
                 intel_integrated: vendor == INTEL && address.ends_with(":00:02.0"),
-                driver_version: version,
+                driver_version: driver_version(&device),
                 ..Default::default()
             };
             Some(Card {

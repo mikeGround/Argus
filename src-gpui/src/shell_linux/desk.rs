@@ -179,7 +179,10 @@ pub(crate) fn install(
             while !sender.is_closed() {
                 std::thread::sleep(Duration::from_secs(3));
                 let now = x11::screens();
-                if now != known && !now.is_empty() {
+                // Under a drag the window stays with the pointer; the change
+                // is taken up by a later look.
+                let held = PRESS.lock().unwrap().is_some();
+                if now != known && !now.is_empty() && !held {
                     known = now;
                     let _ = sender.try_send(());
                 }
@@ -260,14 +263,17 @@ pub fn origin(position: Option<[i32; 2]>, width: i32, height: i32, margin: i32) 
     inside(x, y, width, height, work)
 }
 
-/// Keeps the window on a display after the displays changed. Whether it was
-/// moved, or is to be measured again.
+/// Keeps the window on a display after the displays changed: where it was
+/// left, or in the corner of the display that is the primary one now. Whether
+/// it is to be measured and placed again.
 pub(crate) fn reposition(window: WindowHandle, saved: Option<[i32; 2]>) -> bool {
     let Some([left, top, right, bottom]) = x11::area(window.id()) else {
         return false;
     };
-    let at = saved.unwrap_or([left, top]);
-    let (x, y) = origin(Some(at), right - left, bottom - top, 0);
+    if saved.is_none() {
+        return true;
+    }
+    let (x, y) = origin(saved, right - left, bottom - top, 0);
     if (x, y) == (left, top) {
         return false;
     }

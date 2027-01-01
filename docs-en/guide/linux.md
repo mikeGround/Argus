@@ -52,7 +52,7 @@ The main window and tool windows draw their own frame, shadow and rounded corner
 
 The desktop decides where the main window goes: its size and maximized state are kept when it opens again or returns from the tray, but its position isn't.
 
-In an X11 session all windows are X11 windows, and the position is restored as well. To show all windows through XWayland in a Wayland session, and so keep the position, set the environment variable `ARGUS_X11` to `1`.
+In an X11 session all windows are X11 windows, and the position is restored as well. If the saved position is on no display any more, the window moves to the nearest one. To show all windows through XWayland in a Wayland session, and so keep the position, set the environment variable `ARGUS_X11` to `1`.
 
 ### Global shortcut
 
@@ -69,7 +69,7 @@ The following features have no equivalent mechanism or reliable data source on L
 | Replacing Task Manager and opening with Ctrl+Shift+Esc | Relies on Windows' Image File Execution Options | Argus's global shortcut, or a desktop shortcut for `argus` |
 | Restarting File Explorer | Linux has no equivalent shell process; ending the desktop may end the session | None |
 | Taskbar monitor, with its styles, spacing, groups and editor | Desktops offer no common way to place a window in the panel | Tray icon and desktop monitor, whose editor is available |
-| Tray hover card and quick panel | The desktop draws the tray and doesn't tell where the icon is | Tray menu and tooltip |
+| Tray hover card, including **Hover card hints**, and quick panel | The desktop draws the tray and doesn't tell where the icon is | Tray menu and tooltip |
 | Always on top, for the main window and the desktop monitor | Left to the desktop; Wayland doesn't let programs do it themselves | The option in the title bar's context menu; the desktop monitor always stays beneath other windows |
 | Mica and the Windows accent color | Window effects of Windows alone | Theme and accent color settings |
 | Fading windows in and out | Left to the window manager | The desktop's animation settings |
@@ -83,6 +83,7 @@ The following features have no equivalent mechanism or reliable data source on L
 | Efficiency mode, memory priority and CPU sets | Specific to the Windows scheduler | Priority (nice), I/O priority and CPU affinity |
 | Digital signatures, company and publisher | Linux programs carry no Authenticode signature or version resource | Check the program's path and package |
 | Paged and non-paged pool, peak commit | The kernel keeps no such figures | Physical, private and shared memory |
+| **Hide ETW handles** when examining a process | ETW is the event tracing of Windows | Filter by type, and **Hide unnamed handles** |
 | "Other" I/O and disk operations per process | The kernel doesn't count them | Disk bytes read and written |
 | Memory dump files | Left to the system's core dumps | `gcore` or `coredumpctl` |
 | Trimming working sets and clearing the standby list | Needs privileges, and the kernel reclaims memory by itself | None |
@@ -96,11 +97,23 @@ The following features have no equivalent mechanism or reliable data source on L
 | Deleting services, and Automatic (Delayed Start) | Units belong to packages, and systemd has no delayed start type | Start, stop, enable and disable |
 | Opening the Services console | A Windows program | `systemctl` |
 | Closing a TCP connection | The kernel lets only root close another program's connection | End the process |
-| Kernel sensors (PawnIO), including reading motherboard fan chips directly | PawnIO is a Windows driver | Temperatures and fan speeds from hwmon, and RAPL power; a fan chip needs a hwmon driver in the kernel |
-| Core voltage, memory timings and full SMU readings, including power and current limits | Not provided by hwmon, or not named reliably | None |
-| Argus's own reading of vendor-specific SATA SSD health attributes | Reading the drive directly needs root | Disk health from UDisks2 |
+| Kernel sensors (PawnIO), including reading motherboard monitoring chips directly and the notes on probes skipped after a crash | PawnIO is a Windows driver | Temperatures and [motherboard readings](#motherboard-readings) from hwmon, and RAPL power |
+| Core voltage as the processor reports it, memory timings and full SMU readings, including power and current limits | Not provided by hwmon | Vcore as the motherboard measures it, where the driver names it |
+| Argus's own reading of vendor-specific SATA drive health attributes, and ATA device statistics | Reading the drive directly needs root | Disk health from UDisks2 |
 | DirectX version and graphics driver date | Linux has no such information | Driver version |
 | Shared GPU memory the driver doesn't report | No data source | Dedicated GPU memory |
+| Memory capacity, total memory and driver date of an NPU | Not reported by the drivers | Utilization, physical location and shared memory in use |
+
+### Motherboard readings
+
+The motherboard's fans, temperatures and voltages come from the kernel's hwmon drivers, so the kernel needs a driver for the monitoring chip:
+
+- All fan speeds are shown. Where the driver names the connector, such as `CPU_FAN`, the name stands beside the number.
+- Only temperatures and voltages the driver names are shown, such as Vcore, +12 V and the CPU socket temperature. Inputs without a name are left out, as nothing tells what they measure or by what divider.
+
+### NPU readings
+
+The shared memory in use needs `npu_memory_utilization` from Intel's NPU driver (`intel_vpu`), and isn't shown without it. Drivers that are part of the kernel have no version of their own, so **Driver version** shows "—".
 
 ## Privileged service
 

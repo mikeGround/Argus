@@ -73,7 +73,8 @@ fn descriptors(report: &mut Report, files: bool) -> Result<(), ActionError> {
             Entry::Handle {
                 value,
                 object_type: Some(kind.to_owned()),
-                name: name.map(str::to_owned),
+                // What has no name at all, unlike one that cannot be read.
+                name: Some(name.unwrap_or_default().to_owned()),
                 access: access.unwrap_or(0),
             }
         } else if kind == "file" {

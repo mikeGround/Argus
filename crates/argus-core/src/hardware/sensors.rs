@@ -918,6 +918,7 @@ impl super::Hardware {
 mod tests {
     use super::super::CpuThread;
     use super::*;
+    use std::sync::Arc;
 
     fn clocks(
         cpu: &CpuInfo,
@@ -1111,7 +1112,6 @@ mod tests {
     #[test]
     fn sensor_clocks_fill_smt_siblings_only_for_a_matching_physical_core() {
         use super::super::{CpuCoreSensors, CpuSensors, Hardware, SensorState};
-        use std::sync::Arc;
         let mut cpu = cpu(3);
         cpu.cores = 2;
         cpu.threads[2].core = 1;

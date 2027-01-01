@@ -55,6 +55,11 @@ pub const GRAPHICS_DRIVER_FACTS: bool = WINDOWS;
 /// Whether every graphics card has figures for memory of its own and shared
 /// memory. Linux drivers tell only of what the card has.
 pub const GPU_MEMORY_ALWAYS: bool = WINDOWS;
+/// Whether every neural processor has figures for its memory and the limits
+/// of it. Linux drivers tell at most how much is in use.
+pub const NPU_MEMORY_ALWAYS: bool = WINDOWS;
+/// Handles of the system's event tracing among those of a process.
+pub const ETW_HANDLES: bool = WINDOWS;
 /// Updates installed by Argus itself.
 pub const UPDATES: bool = WINDOWS;
 

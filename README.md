@@ -146,7 +146,7 @@ scripts/install-linux.sh           # 安装到当前用户，无需 root；--uni
 | 去除的功能 | 原因 | 替代做法 |
 | --- | --- | --- |
 | 替换任务管理器、Ctrl+Shift+Esc、重启资源管理器 | Windows 专有机制 | 全局快捷键 |
-| 任务栏监控（包括其样式、分组与编辑）、托盘悬停卡片与快捷面板 | 桌面环境没有通用接口 | 托盘图标与桌面监控 |
+| 任务栏监控（包括其样式、分组与编辑）、托盘悬停卡片（包括其操作提示）与快捷面板 | 桌面环境没有通用接口 | 托盘图标与桌面监控 |
 | 窗口置顶（主窗口与桌面监控） | 由桌面负责 | 标题栏右键菜单中的置顶选项 |
 | 云母材质、Windows 强调色、窗口淡入淡出 | Windows 专有，或由窗口管理器负责 | 主题设置 |
 | 以管理员身份运行界面，以及 SYSTEM、TrustedInstaller 等身份 | 没有对应的账户与权限模型 | 可选的特权服务，或经 `pkexec` 以 root 运行任务 |
@@ -157,9 +157,11 @@ scripts/install-linux.sh           # 安装到当前用户，无需 root；--uni
 | 窗口标题、“未响应”状态、按窗口选取进程 | Wayland 不提供其他程序的窗口 | 按名称、PID 或路径搜索 |
 | 删除服务、延迟启动、服务控制台 | systemd 没有对应功能，或单元属于软件包 | 启动、停止、启用与停用 |
 | 断开 TCP 连接 | 内核只允许 root 操作 | 结束对应的进程 |
-| PawnIO 内核传感器（包括主板风扇芯片、SMU 功耗与电流限制）、核心电压、内存时序 | PawnIO 是 Windows 驱动 | hwmon 温度与风扇，RAPL 功耗 |
-| 由 Argus 解读各厂商的 SATA 固态硬盘健康属性 | 直接读取硬盘需要 root | UDisks2 提供的磁盘健康 |
+| PawnIO 内核传感器（包括直接读取主板监测芯片、SMU 功耗与电流限制）、内存时序，以及异常中断后跳过探测的说明 | PawnIO 是 Windows 驱动 | hwmon 温度、风扇与驱动注明名称的主板电压，RAPL 功耗 |
+| 由 Argus 解读各厂商的 SATA 硬盘健康属性与 ATA 设备统计 | 直接读取硬盘需要 root | UDisks2 提供的磁盘健康 |
 | DirectX 版本、驱动日期、未报告的共享 GPU 内存 | 没有数据来源 | 驱动版本与专用 GPU 内存 |
+| NPU 的内存容量与驱动日期 | 驱动不报告 | 利用率、物理位置与已用的共享内存（需要 Intel 驱动） |
+| 隐藏 ETW 句柄的筛选 | ETW 是 Windows 的事件跟踪机制 | 按类型筛选与隐藏无名称句柄 |
 | 应用内更新、安装程序、便携版清理 | 上游不发布 Linux 文件 | 重新构建后再次安装 |
 
 AppImage 的生成方法、特权服务与已知限制见 [Linux 版](docs/guide/linux.md)。
@@ -172,12 +174,12 @@ AppImage 的生成方法、特权服务与已知限制见 [Linux 版](docs/guide
 | 下一个 / 上一个页面 | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> |
 | 搜索 | <kbd>Ctrl</kbd>+<kbd>F</kbd> 或 <kbd>/</kbd> |
 | 运行新任务 | <kbd>Ctrl</kbd>+<kbd>N</kbd>（输入文字时不生效） |
-| 临时暂停刷新 | 按住 <kbd>Ctrl</kbd>，松开后恢复（进程页、性能页） |
+| 临时暂停刷新 | 在进程页或性能页按住 <kbd>Ctrl</kbd>。松开后恢复刷新，手动暂停时仍保持暂停。 |
 | 打开详细信息 | <kbd>Enter</kbd> |
-| 结束进程 | <kbd>Alt</kbd>+<kbd>E</kbd> 或 <kbd>Delete</kbd>（<kbd>Shift</kbd>+<kbd>Delete</kbd> 跳过确认） |
-| 显示或隐藏窗口（全局） | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
+| 结束进程 | 在进程页按 <kbd>Alt</kbd>+<kbd>E</kbd>，列表获得焦点时也可按 <kbd>Delete</kbd>。<kbd>Shift</kbd>+<kbd>Delete</kbd> 跳过确认。 |
+| 显示或隐藏窗口（全局） | 默认为 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd>，可在设置中[更改或禁用](docs/guide/settings/shortcuts.md#全局快捷键)。 |
 
-完整按键列表可在“设置 → 快捷键 → 查看快捷键”中查看，更多操作说明请参阅[使用指南](docs/guide/README.md)。
+完整按键列表可在“设置 → 快捷键 → 查看快捷键”中查看，更多操作说明请参阅[使用指南](docs/guide/README.md#键盘操作)。
 
 ## 📚 文档
 

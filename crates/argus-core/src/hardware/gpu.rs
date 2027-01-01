@@ -10,7 +10,7 @@
 #[cfg(windows)]
 use std::collections::HashSet;
 use std::sync::Arc;
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
@@ -38,6 +38,8 @@ use super::nvml::Nvml;
 #[cfg(windows)]
 use super::query::Retry;
 use super::vendor_gpu::GpuPowerSource;
+#[cfg(all(test, not(windows)))]
+use super::vendor_gpu::Pci;
 #[cfg(windows)]
 use super::vendor_gpu::{Pci, VendorGpu, VendorSlot};
 #[cfg(windows)]
@@ -52,6 +54,8 @@ mod name;
 #[cfg(windows)]
 pub(super) mod power;
 pub use metadata::DirectXInfo;
+#[cfg(windows)]
+pub(super) use metadata::compute_drivers;
 #[cfg(windows)]
 use power::Access;
 
@@ -102,10 +106,10 @@ impl GpuUtilSource {
 }
 
 /// Each node owns its baseline: zero is valid and a failed query breaks the pair.
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 #[derive(Default)]
 pub(super) struct NodeCounter(Option<(i64, Instant)>);
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 impl NodeCounter {
     pub(super) fn sample(&mut self, running: Option<i64>, now: Instant) -> Option<f32> {
         const MAX_INTERVAL_SECS: f64 = 35.0;
@@ -324,7 +328,7 @@ struct Adapter {
 /// driver is not asked, powered down or idle between reads, and while the
 /// query fails. Unknown until the driver first reports it; an adapter that
 /// starts powered down shows it once woken.
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 fn hold(kept: &mut Option<f32>, read: Option<f32>) -> Option<f32> {
     if read.is_some() {
         *kept = read;
@@ -738,6 +742,7 @@ impl GpuTracker {
                     stats.power_source = reading.source;
                 }
                 stats.temperature = stats.temperature.or(reading.temperature);
+                stats.fan_rpm = with_vendor_fan(stats.fan_rpm, reading.fan_rpm, &mut a.has_fan);
                 stats.clock_mhz = stats.clock_mhz.or(reading.clock.map(|v| v as f32));
                 stats.memory_clock_mhz = stats
                     .memory_clock_mhz
@@ -803,7 +808,7 @@ pub(super) fn luid_key(luid: LUID) -> u64 {
 }
 
 #[cfg(windows)]
-fn statistics_query(
+pub(super) fn statistics_query(
     kind: windows::Wdk::Graphics::Direct3D::D3DKMT_QUERYSTATISTICS_TYPE,
     luid: LUID,
 ) -> D3DKMT_QUERYSTATISTICS {
@@ -1037,7 +1042,7 @@ fn describe(
         .then_some(ids.DeviceIds.VendorID);
     let driver = metadata.driver(luid);
     let (name, reported_name) = name::resolve(name, vendor, || driver.names(luid));
-    let has_location = driver.has_location;
+    let has_location = driver.location.is_some();
     let powers_down = power::powers_down(adapter_type);
     // Answers "why are there no sensor readings" for a GPU that was asleep.
     log::info!(target: "argus::gpu", "gpu adapter: vendor=0x{:04X}; type=0x{adapter_type:08X}; powers down when idle: {}; power state: {}", vendor.unwrap_or(0), if powers_down { "yes" } else { "not reported" }, match driver.device.as_ref().map(power::Device::working) {
@@ -1095,7 +1100,7 @@ fn describe(
     ))
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 fn processor_graphics(vendor: Option<u32>, pci: Option<Pci>) -> bool {
     vendor == Some(0x8086) && pci == Some((0, 2, 0))
 }
@@ -1137,6 +1142,35 @@ fn fan_rpm(rpm: u32, has_fan: &mut Option<bool>) -> Option<u32> {
         }
         _ => None,
     }
+}
+
+/// Some Intel drivers return zero to D3DKMT even while IGCL sees rotation.
+/// Only the synchronous reading belongs in the driver cache above.
+#[cfg(any(windows, test))]
+fn with_vendor_fan(
+    native: Option<u32>,
+    vendor: Option<u32>,
+    has_fan: &mut Option<bool>,
+) -> Option<u32> {
+    match (native, vendor) {
+        (None | Some(0), Some(rpm)) => fan_rpm(rpm, has_fan).or(native),
+        _ => native,
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn vendor_tachometer_fills_missing_and_stuck_zero_readings() {
+    let mut known = None;
+    assert_eq!(with_vendor_fan(None, Some(0), &mut known), None);
+    assert_eq!(with_vendor_fan(None, Some(1450), &mut known), Some(1450));
+    assert_eq!(with_vendor_fan(Some(0), Some(1500), &mut known), Some(1500));
+    assert_eq!(
+        with_vendor_fan(Some(1100), Some(1500), &mut known),
+        Some(1100)
+    );
+    assert_eq!(with_vendor_fan(None, Some(0), &mut known), Some(0));
+    assert_eq!(with_vendor_fan(None, None, &mut known), None);
 }
 
 /// Thermal limit in °C from `D3DKMT_ADAPTER_PERFDATACAPS.TemperatureMax`. WDK
@@ -1181,7 +1215,6 @@ fn engine_type_name(kind: DXGK_ENGINE_TYPE) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(windows)]
     use std::time::Duration;
 
     #[cfg(windows)]
@@ -1267,7 +1300,6 @@ mod tests {
         assert_eq!(adapter_temperature(u16::MAX as u32), None);
     }
 
-    #[cfg(windows)]
     #[test]
     fn the_highest_clock_outlasts_samples_that_do_not_ask_the_driver() {
         let mut kept = None;
@@ -1318,7 +1350,6 @@ mod tests {
         assert_eq!(memory_layout(None), GpuMemoryLayout::Discrete);
     }
 
-    #[cfg(windows)]
     #[test]
     fn processor_graphics_requires_the_intel_vendor_and_processor_pci_function() {
         assert!(processor_graphics(Some(0x8086), Some((0, 2, 0))));
@@ -1486,7 +1517,6 @@ mod tests {
         hw.supplement_integrated_gpu();
         assert!(hw.gpus[1].temperature.is_none());
     }
-    #[cfg(windows)]
     #[test]
     fn an_idle_zero_counter_includes_the_first_busy_interval() {
         let now = Instant::now();
@@ -1497,7 +1527,6 @@ mod tests {
             Some(98.0)
         );
     }
-    #[cfg(windows)]
     #[test]
     fn failed_queries_do_not_turn_three_intervals_of_work_into_a_75_percent_spike() {
         let now = Instant::now();
@@ -1518,7 +1547,6 @@ mod tests {
             Some(25.0)
         );
     }
-    #[cfg(windows)]
     #[test]
     fn reset_and_invalid_counters_reprime_without_underflow() {
         let now = Instant::now();

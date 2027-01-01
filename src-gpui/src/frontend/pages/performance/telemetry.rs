@@ -1,6 +1,7 @@
 //! The CPU details page: processor information, sensor charts and driver readings as
 //! cards that stay open, in display order.
 use super::*;
+use argus_view_logic::sensor_gap::skipped_probes;
 
 /// Per-core table columns: timeline field, label, scale, digits and unit.
 struct Column {
@@ -559,6 +560,11 @@ impl Desktop {
             }
         }
 
+        let skipped = hw.cpu_sensors.as_ref().map(skipped_probes);
+        if let Some(texts) = skipped.filter(|texts| !texts.is_empty()) {
+            cards.push(self.skipped_probe_note("board-probe", &texts, cx));
+        }
+
         let idle = &hw.cpu_idle;
         if let Some(summary) = self.idle_summary(sensors, idle) {
             cards.push(self.card(
@@ -1092,7 +1098,7 @@ impl Desktop {
         for fan in &sensors.board_fans {
             readings.push(
                 self.sensor_reading(
-                    tr!("performance.cpu.fan", index = u32::from(fan.channel) + 1),
+                    argus_view_logic::monitor_projection::board_fan_title(fan),
                     reading(Some(f64::from(fan.rpm)), 0),
                     "RPM",
                 )
