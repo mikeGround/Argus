@@ -501,6 +501,25 @@ pub(super) fn catalogue(
     let long = |id: &str| label(&format!("history.reading.long.{id}"));
     let short = |id: &str| label(&format!("history.reading.short.{id}"));
     let mut out = Vec::new();
+    // How long programs waited for a resource, where that was recorded.
+    let pressure = |resource: &str, group, color, trend| {
+        let key = format!("pressure.{resource}");
+        has(&key).then(|| {
+            let name = label(&format!("performance.pressure.{resource}"));
+            let mut reading = Reading::new(
+                &key,
+                name.clone(),
+                name,
+                group,
+                color,
+                Unit::Percent,
+                Axis::Auto,
+            )
+            .trend(trend);
+            reading.recorded = true;
+            reading
+        })
+    };
 
     // Processor.
     let mut cpu = Reading::new(
@@ -528,6 +547,7 @@ pub(super) fn catalogue(
         reading.recorded = has(key);
         out.push(reading);
     }
+    out.extend(pressure("cpu", Group::Cpu, p.cpu_e, "cpu"));
     for channel in channels.iter().filter(|c| c.key.starts_with("fan.")) {
         let name = channel
             .label
@@ -586,6 +606,7 @@ pub(super) fn catalogue(
         reading.recorded = has(key);
         out.push(reading);
     }
+    out.extend(pressure("memory", Group::Memory, p.group_users[2], "mem"));
     // Few memory modules report a temperature, and only to the service.
     if has("memoryTemp") {
         let mut reading = Reading::new(
@@ -621,6 +642,7 @@ pub(super) fn catalogue(
     .process("disk");
     disk.recorded = true;
     out.push(disk);
+    out.extend(pressure("io", Group::Disk, p.io, "disk"));
     let mut disks: Vec<(&str, Option<&str>)> = Vec::new();
     for channel in channels {
         if let Some((id, _)) = device_of(&channel.key, "disk")

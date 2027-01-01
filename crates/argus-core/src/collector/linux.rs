@@ -14,6 +14,7 @@ use crate::system::{CompressionStore, MemoryLists, PageFileUsage, SystemStats};
 use super::{GpuSource, HardwareSource, SystemSource};
 
 mod network;
+mod pressure;
 mod processes;
 pub(crate) use network::NetworkSource;
 pub use processes::{HelperProcess, HelperProcessFn, LinuxProcessSource, set_helper_process_fn};
@@ -149,6 +150,7 @@ pub struct LinuxSystemSource {
     prev_cpu: f32,
     prev_cpu_kernel: f32,
     compression: Option<CompressionStore>,
+    pressure: pressure::PressureReader,
 }
 
 impl LinuxSystemSource {
@@ -162,6 +164,7 @@ impl LinuxSystemSource {
             prev_cpu: 0.,
             prev_cpu_kernel: 0.,
             compression: None,
+            pressure: Default::default(),
         }
     }
 }
@@ -179,6 +182,7 @@ impl SystemSource for LinuxSystemSource {
             logical_cpus: self.logical,
             uptime_ms: uptime_ms(),
             handle_count: open_files().unwrap_or(0),
+            pressure: self.pressure.sample(),
             ..Default::default()
         };
         memory(&mem, &mut stats);

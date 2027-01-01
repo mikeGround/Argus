@@ -391,6 +391,29 @@ fn the_overview_tells_adapter_addresses() {
 }
 
 #[test]
+fn the_overview_tells_pressure_only_where_the_system_counts_it() {
+    use argus_core::system::{Pressure, Stall};
+    let mut fake = machine();
+    let overview = ask(&fake, Query::Overview).unwrap();
+    assert!(overview.get("pressure").is_none());
+    let io = Stall {
+        some: 12.34,
+        full: Some(4.),
+    };
+    let pressure = Pressure {
+        io: Some(io),
+        ..Default::default()
+    };
+    Arc::make_mut(fake.snapshot.as_mut().unwrap())
+        .system
+        .pressure = Some(pressure);
+    let pressure = &ask(&fake, Query::Overview).unwrap()["pressure"];
+    assert_eq!(pressure["ioSomePercent"], 12.3);
+    assert_eq!(pressure["ioFullPercent"], 4.);
+    assert!(pressure["cpuSomePercent"].is_null());
+}
+
+#[test]
 fn connections_are_filtered_and_named_by_process() {
     let mut fake = machine();
     let connection = |pid, state, local_port, remote: Option<u16>| Connection {

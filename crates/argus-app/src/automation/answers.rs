@@ -39,6 +39,7 @@ use argus_core::process::ProcessRow;
 use argus_core::rules::{ProcessRule, RuleStats};
 use argus_core::services::ServiceInfo;
 use argus_core::startup::StartupItem;
+use argus_core::system::Stall;
 use serde_json::{Map, Value, json};
 
 use super::format::{gib, iso, kibps, mib, round1};
@@ -377,7 +378,7 @@ fn overview(sources: &dyn Sources) -> Result<Value, Refused> {
         .collect();
     let recording = sources.recording();
     let recorded = with_history(sources, history::range).ok().flatten();
-    Ok(json!({
+    let mut answer = json!({
         "now": time.at(now),
         "sampledAt": time.at(snapshot.timestamp),
         "sampleAgeSeconds": round1((now - snapshot.timestamp).max(0) as f64 / 1000.),
@@ -425,7 +426,20 @@ fn overview(sources: &dyn Sources) -> Result<Value, Refused> {
             "from": recorded.map(|(from, _)| time.at(from)),
             "to": recorded.map(|(_, to)| time.at(to)),
         },
-    }))
+    });
+    // Only Linux counts it: no keys rather than nulls elsewhere.
+    if let Some(pressure) = system.pressure {
+        let some = |stall: Option<Stall>| round_opt(stall.map(|s| s.some));
+        let full = |stall: Option<Stall>| round_opt(stall.and_then(|s| s.full));
+        answer["pressure"] = json!({
+            "cpuSomePercent": some(pressure.cpu),
+            "memorySomePercent": some(pressure.memory),
+            "memoryFullPercent": full(pressure.memory),
+            "ioSomePercent": some(pressure.io),
+            "ioFullPercent": full(pressure.io),
+        });
+    }
+    Ok(answer)
 }
 
 /// The catalog gives the last recorded label in the requested range. Two

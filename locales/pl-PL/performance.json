@@ -771,5 +771,14 @@
     "serial": "Numer seryjny",
     "manufactured": "Data produkcji",
     "wornNote": "Pojemność pełnego naładowania spadła do {percent}% pojemności projektowej."
+  },
+  "pressure": {
+    "cpu": "Oczekiwanie na CPU",
+    "memory": "Oczekiwanie na pamięć",
+    "io": "Oczekiwanie na dyski",
+    "cpuHint": "Część czasu, w której co najmniej jeden program był gotowy do działania, ale musiał czekać na CPU.",
+    "memoryHint": "Część czasu, w której co najmniej jeden program musiał czekać na pamięć, np. na jej odczyt z przestrzeni wymiany.",
+    "ioHint": "Część czasu, w której co najmniej jeden program musiał czekać na dysk. Dotyczy wszystkich dysków łącznie.",
+    "full": "Wszystkie aktywne programy czekały jednocześnie: {value}"
   }
 }

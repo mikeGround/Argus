@@ -267,6 +267,17 @@ pub(super) fn readings(catalog: &mut Catalog, s: &Snapshot, groups: RecordGroups
     ] {
         set(key, "bytes", "memory", "", None, Some(value as f64));
     }
+    // Recorded only where the system counts it.
+    if let Some(pressure) = sys.pressure {
+        for (key, group, stall) in [
+            ("pressure.cpu", "cpu", pressure.cpu),
+            ("pressure.memory", "memory", pressure.memory),
+            ("pressure.io", "disk", pressure.io),
+        ] {
+            let value = stall.map(|stall| f64::from(stall.some));
+            set(key, "percent", group, "", None, value);
+        }
+    }
     if let Some(hottest) = hw
         .memory_sensors
         .as_deref()

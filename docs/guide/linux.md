@@ -116,10 +116,17 @@ node scripts/appimage.mjs --runtime runtime-x86_64
 
 已用的共享内存需要 Intel NPU 驱动（`intel_vpu`）提供 `npu_memory_utilization`，没有时不显示该项。随内核提供的驱动没有单独的版本号，**驱动版本**显示“—”。
 
+### 资源等待时间
+
+性能页的 CPU、内存与磁盘页列出**等待 CPU**、**等待内存**与**等待磁盘**：两次采样之间，至少有一个程序在等待该资源的时间占比。指针悬停在数值上，可查看说明，以及所有活动程序同时等待内存或磁盘的时间占比。磁盘一项按全部磁盘合计，各磁盘页显示的数值相同。
+
+历史页也记录这三项读数。数据来自内核的压力阻塞信息（PSI，`/proc/pressure`），不需要 root，但内核须启用 `CONFIG_PSI`，且未以 `psi=0` 启动；不满足时不显示，也不记录。Windows 不提供对应的数据，因此 Windows 版没有这些读数。
+
 ### AI 访问
 
 [AI 访问](settings/ai-access.md)的工具与 Windows 版相同，以下内容有所不同：
 
+- `get_overview` 另含 `pressure`，即[资源等待时间](#资源等待时间)。
 - `get_process` 不含签名、发布者、完整性级别、窗口标题、效率模式与内存优先级。`elevated` 表示进程以 root 运行。
 - `inspect_process` 的 `handles` 列出文件描述符的编号、类型与打开方式，`modules` 列出程序与动态库。线程只有状态，没有等待原因与起始地址。
 - `find_file_users` 接受本机上的绝对路径，例如 `/home/user/report.odt`，不接受含 `..` 的路径。`/net` 等由 autofs 按名称挂载的文件夹也不接受，以免查询时连接其他计算机。

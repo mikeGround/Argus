@@ -116,10 +116,17 @@ The motherboard's fans, temperatures and voltages come from the kernel's hwmon d
 
 The shared memory in use needs `npu_memory_utilization` from Intel's NPU driver (`intel_vpu`), and isn't shown without it. Drivers that are part of the kernel have no version of their own, so **Driver version** shows "—".
 
+### Time spent waiting for resources
+
+The CPU, Memory and Disk views of the Performance page list **Waiting for CPU**, **Waiting for memory** and **Waiting for disks**: the share of time between two samples in which at least one program waited for that resource. Hover over a value for an explanation, and for the share of time in which all active programs waited for memory or disks at once. The disk value covers all disks together, so every disk shows the same one.
+
+The History page records these readings too. They come from the kernel's pressure stall information (PSI, `/proc/pressure`), which needs no root but requires a kernel with `CONFIG_PSI` that was not started with `psi=0`; otherwise they are neither shown nor recorded. Windows provides no such data, so the Windows version does not have these readings.
+
 ### AI access
 
 [AI access](settings/ai-access.md) has the same tools as on Windows, with these differences:
 
+- `get_overview` also has `pressure`, the [time spent waiting for resources](#time-spent-waiting-for-resources).
 - `get_process` has no signature, publisher, integrity level, window titles, efficiency mode or memory priority. `elevated` means that the process runs as root.
 - `handles` of `inspect_process` lists file descriptors with their number, type and how they were opened, and `modules` lists programs and libraries. Threads have a state, but no wait reason or start address.
 - `find_file_users` takes absolute paths on this computer, such as `/home/user/report.odt`, without `..`. Folders that autofs mounts by name, such as `/net`, are refused too, so that a query contacts no other computer.

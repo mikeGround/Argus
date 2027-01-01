@@ -366,6 +366,9 @@ impl Desktop {
                 plain(memory.kind.clone().unwrap_or_else(missing)),
             ),
         ];
+        if let Some(pressure) = sys.pressure {
+            rows.push(super::pressure::pressure_row("memory", pressure.memory));
+        }
         if reserved > 0. {
             rows.push((
                 label("performance.memory.reserved"),

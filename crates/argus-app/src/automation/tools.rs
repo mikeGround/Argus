@@ -90,7 +90,7 @@ const TOOLS: &[Tool] = &[
         description: if cfg!(windows) {
             "Current state of this Windows computer as Argus measures it: CPU, memory, disks, network adapters with their addresses, GPUs, NPUs, batteries, process counts, suspected handle or process leaks, and the time range of recorded history. Call it first: it also gives the computer's current local time, which the history tools take times in."
         } else {
-            "Current state of this Linux computer as Argus measures it: CPU, memory, disks, network adapters with their addresses, GPUs, NPUs, batteries, process counts, suspected file descriptor or process leaks, and the time range of recorded history. Call it first: it also gives the computer's current local time, which the history tools take times in."
+            "Current state of this Linux computer as Argus measures it: CPU, memory, disks, network adapters with their addresses, GPUs, NPUs, batteries, process counts, suspected file descriptor or process leaks, and the time range of recorded history. pressure is the share of time since the previous sample in which at least one task (some) or every active task (full) waited for the CPU, memory or disk I/O; it shows what slows the computer down. Call it first: it also gives the computer's current local time, which the history tools take times in."
         },
         arguments: Vec::new,
         required: &[],

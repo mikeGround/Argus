@@ -410,6 +410,9 @@ impl Desktop {
                 plain(fmt_cache(cpu.l3 as f64)),
             ),
         ];
+        if let Some(pressure) = sys.pressure {
+            specs.push(super::pressure::pressure_row("cpu", pressure.cpu));
+        }
         if let Some(metric) = self.charts.sensor_layout.current().and_then(|sensors| {
             sensors
                 .metrics

@@ -43,6 +43,9 @@ pub struct SystemStats {
     pub memory_compression: Option<MemoryCompression>,
     /// All page files together; None when the native query is unavailable.
     pub page_file: Option<PageFileUsage>,
+    /// How long programs waited for the processor, memory and disks; None
+    /// where the system does not count it, as on Windows.
+    pub pressure: Option<Pressure>,
     #[serde(deserialize_with = "crate::serde_intern::flex_u32")]
     pub process_count: u32,
     #[serde(deserialize_with = "crate::serde_intern::flex_u32")]
@@ -103,6 +106,27 @@ impl SystemStats {
             self.io_other += p.io_other;
         }
     }
+}
+
+/// The time programs lost waiting since the last sample, by what they waited
+/// for. A resource is None until two readings of it are known.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Pressure {
+    pub cpu: Option<Stall>,
+    pub memory: Option<Stall>,
+    /// All disks together.
+    pub io: Option<Stall>,
+}
+
+/// Shares of time, 0–100.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Stall {
+    /// At least one task waited.
+    pub some: f32,
+    /// Every task that had something to do waited; None for the processor.
+    pub full: Option<f32>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

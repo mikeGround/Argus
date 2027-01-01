@@ -764,5 +764,14 @@
     "serial": "Seriennummer",
     "manufactured": "Herstellungsdatum",
     "wornNote": "Die volle Ladekapazität ist auf {percent}% der Auslegungskapazität gesunken."
+  },
+  "pressure": {
+    "cpu": "Warten auf CPU",
+    "memory": "Warten auf Speicher",
+    "io": "Warten auf Datenträger",
+    "cpuHint": "Anteil der Zeit, in der mindestens ein Programm bereit war, aber auf die CPU warten musste.",
+    "memoryHint": "Anteil der Zeit, in der mindestens ein Programm auf Speicher warten musste, etwa beim Zurücklesen aus dem Auslagerungsspeicher.",
+    "ioHint": "Anteil der Zeit, in der mindestens ein Programm auf einen Datenträger warten musste. Gilt für alle Datenträger zusammen.",
+    "full": "Alle aktiven Programme warteten gleichzeitig: {value}"
   }
 }

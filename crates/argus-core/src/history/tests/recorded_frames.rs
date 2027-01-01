@@ -104,6 +104,59 @@ fn a_recording_group_turned_off_and_on_within_a_chunk_keeps_the_other_readings()
 }
 
 #[test]
+fn pressure_is_recorded_only_from_samples_that_count_it() {
+    use crate::system::{Pressure, Stall};
+    let dir = temp_dir("frames-pressure");
+    let mut rec = HistoryRecorder::new(dir.clone());
+    let mut record = |slot: i64, pressure| {
+        let mut s = snapshot(DAY_START + slot * FRAME_MS, 12., vec![]);
+        s.system.pressure = pressure;
+        rec.record(&s);
+    };
+    let stall = |some| Some(Stall { some, full: None });
+    record(0, None);
+    // Known for the disks, not yet for memory.
+    record(
+        1,
+        Some(Pressure {
+            io: stall(25.),
+            ..Default::default()
+        }),
+    );
+    record(
+        2,
+        Some(Pressure {
+            io: stall(75.),
+            memory: stall(5.),
+            cpu: None,
+        }),
+    );
+    drop(rec);
+
+    let end = DAY_START + 3 * FRAME_MS;
+    let value = |key: &str, slot: i64| {
+        let from = DAY_START + slot * FRAME_MS;
+        frame(&dir, from)
+            .unwrap()
+            .system
+            .get(key)
+            .copied()
+            .flatten()
+    };
+    let keys: Vec<_> = channels(&dir, DAY_START, end)
+        .into_iter()
+        .filter(|c| c.key.starts_with("pressure."))
+        .map(|c| (c.key, c.unit))
+        .collect();
+    assert!(keys.contains(&("pressure.io".into(), "percent".into())));
+    assert_eq!(value("pressure.io", 0), None);
+    assert_eq!(value("pressure.io", 1), Some(25.));
+    assert_eq!(value("pressure.io", 2), Some(75.));
+    assert_eq!(value("pressure.memory", 2), Some(5.));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
 fn traffic_nobody_collected_is_unknown_rather_than_zero() {
     let dir = temp_dir("frames-uncollected-traffic");
     let mut rec = HistoryRecorder::new(dir.clone());

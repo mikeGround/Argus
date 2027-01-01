@@ -770,5 +770,14 @@
     "serial": "Número de serie",
     "manufactured": "Fecha de fabricación",
     "wornNote": "La capacidad de carga completa ha bajado al {percent}% de la capacidad de diseño."
+  },
+  "pressure": {
+    "cpu": "Espera de CPU",
+    "memory": "Espera de memoria",
+    "io": "Espera de discos",
+    "cpuHint": "Parte del tiempo en que al menos un programa estaba listo para ejecutarse, pero tuvo que esperar a la CPU.",
+    "memoryHint": "Parte del tiempo en que al menos un programa tuvo que esperar a la memoria, por ejemplo, mientras se leía del espacio de intercambio.",
+    "ioHint": "Parte del tiempo en que al menos un programa tuvo que esperar a un disco. Incluye todos los discos en conjunto.",
+    "full": "Todos los programas activos esperaron a la vez: {value}"
   }
 }

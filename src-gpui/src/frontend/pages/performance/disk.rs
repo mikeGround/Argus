@@ -203,6 +203,9 @@ impl Desktop {
                 disk_volumes(&info.volumes, &info.folders),
             ),
         ];
+        if let Some(pressure) = self.snapshot.as_deref().and_then(|s| s.system.pressure) {
+            rows.push(super::pressure::pressure_row("io", pressure.io));
+        }
         if info.removable {
             rows.push((
                 label("performance.disk.removable"),

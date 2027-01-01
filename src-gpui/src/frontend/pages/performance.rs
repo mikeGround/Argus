@@ -12,6 +12,7 @@ mod kernel_fade;
 mod memory;
 mod memory_details;
 mod network;
+mod pressure;
 pub(in crate::frontend) mod rail;
 mod rail_view;
 mod telemetry;

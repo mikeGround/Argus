@@ -761,5 +761,14 @@
     "serial": "Seri numarası",
     "manufactured": "Üretim tarihi",
     "wornNote": "Tam şarj kapasitesi, tasarım kapasitesinin %{percent} düzeyine düştü."
+  },
+  "pressure": {
+    "cpu": "CPU bekleme",
+    "memory": "Bellek bekleme",
+    "io": "Disk bekleme",
+    "cpuHint": "En az bir programın çalışmaya hazır olduğu hâlde CPU'yu beklediği sürenin payı.",
+    "memoryHint": "En az bir programın belleği, örneğin takas alanından geri okunmasını beklediği sürenin payı.",
+    "ioHint": "En az bir programın bir diski beklediği sürenin payı. Tüm diskleri birlikte kapsar.",
+    "full": "Tüm etkin programlar aynı anda bekledi: {value}"
   }
 }

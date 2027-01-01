@@ -761,5 +761,14 @@
     "serial": "Serial number",
     "manufactured": "Manufacture date",
     "wornNote": "Full charge capacity is down to {percent}% of design capacity."
+  },
+  "pressure": {
+    "cpu": "Waiting for CPU",
+    "memory": "Waiting for memory",
+    "io": "Waiting for disks",
+    "cpuHint": "Share of the time in which at least one program was ready to run but had to wait for the CPU.",
+    "memoryHint": "Share of the time in which at least one program had to wait for memory, for example while it was read back from swap.",
+    "ioHint": "Share of the time in which at least one program had to wait for a disk. Covers all disks together.",
+    "full": "All active programs waited at once: {value}"
   }
 }
