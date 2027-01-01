@@ -5,10 +5,10 @@
   "placeholder": "explorer.exe o il percorso di un'app",
   "browse": "Sfoglia…",
   "administrator": "Esegui come amministratore",
-  "administratorHint": "Prima dell'avvio è richiesta l'autorizzazione di Windows.",
+  "administratorHint": "Prima dell'avvio è richiesta l'autorizzazione.",
   "run": "Esegui",
   "running": "Avvio in corso…",
-  "waiting": "In attesa che Windows completi l'avvio dell'attività o richieda l'autorizzazione.",
+  "waiting": "In attesa che il sistema completi l'avvio dell'attività o richieda l'autorizzazione.",
   "started": "Nuova attività inviata.",
   "code": "Codice errore: {code}",
   "explorer": {
@@ -32,16 +32,16 @@
   "error": {
     "invalid": "Inserire un nome app, un percorso o un comando valido, fino a 8192 caratteri.",
     "emptyUser": "Inserire un nome utente di destinazione valido (come DOMINIO\\Utente o un account locale).",
-    "cancelled": "L'autorizzazione di Windows è stata annullata. L'attività non è stata avviata.",
+    "cancelled": "L'autorizzazione è stata annullata. L'attività non è stata avviata.",
     "notFound": "Impossibile trovare l'app o il percorso. Verificare il testo inserito o scegliere Sfoglia.",
-    "accessDenied": "Windows ha negato l'avvio. Verificare le autorizzazioni di accesso.",
+    "accessDenied": "L'avvio è stato negato. Verificare le autorizzazioni di accesso.",
     "logonFailed": "Il nome utente o la password non sono corretti, oppure l'account non può accedere in modo interattivo.",
     "identityUnavailable": "Impossibile ottenere un token per l'identità di sistema selezionata. Assicurarsi che il relativo servizio Windows non sia disabilitato.",
     "standardUnavailable": "Impossibile preparare l'ambiente di avvio con autorizzazioni standard.",
     "elevationRequired": "Questa app richiede le autorizzazioni di amministratore. Selezionare Esegui come amministratore e riprovare.",
     "noAssociation": "Nessuna applicazione è associata a questo elemento.",
     "busy": "È già in corso un'altra richiesta di avvio. Riprovare tra poco.",
-    "os": "Windows non è riuscito ad avviare questa attività."
+    "os": "Impossibile avviare questa attività."
   },
   "identity": {
     "label": "Esegui come",

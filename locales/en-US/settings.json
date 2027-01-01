@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Theme",
-    "system": "Same as Windows",
+    "system": "Same as system",
     "light": "Light",
     "dark": "Dark",
     "notSaved": "The theme was changed but couldn't be saved; Argus may return to the previous theme the next time it starts. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Start when signing in to Windows",
+      "title": "Start when signing in",
       "desc": "Starts quietly in the system tray.",
       "portableNote": "The portable build writes this executable's path to startup; turn this off before moving or deleting it.",
       "error": "Couldn't change the startup setting: {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Copy the details of the selection",
     "endTable": "Processes: end the selection, with confirmation",
     "endDirect": "Processes: end the selection without confirmation",
-    "clear": "Clear selection; clear the process search first if one is active. With nothing to clear, minimize the window to the taskbar.",
+    "clear": "Clear selection; clear the process search first if one is active. With nothing to clear, minimize the window.",
     "scrollSideways": "With the pointer over a list, scroll sideways to the other columns",
     "history": "When the history chart has focus",
     "time": "Select the previous / next point in time",
@@ -173,18 +173,18 @@
       "order": "Hold the modifiers (Ctrl, Alt, Shift or Win) first, then press the other key.",
       "multipleKeys": "A global shortcut can have only one ordinary key.",
       "lockKey": "Caps Lock, Num Lock and Scroll Lock aren't part of a combination and are ignored.",
-      "maybeTaken": "If nothing happens after pressing a combination, Windows or another app may be using it."
+      "maybeTaken": "If nothing happens after pressing a combination, the system or another app may be using it."
     },
     "warning": {
       "common": "{shortcut} has its own use in many apps. As a global shortcut, it will stop working there.",
       "inApp": "{shortcut} switches pages or searches in Argus. As a global shortcut, it will no longer do that.",
       "imeSwitch": "Ctrl+Space usually switches the input method. As a global shortcut, it will no longer do that.",
       "numpad": "Keypad digits and the decimal point trigger the shortcut only while Num Lock is on.",
-      "printScreen": "{shortcut} may conflict with the Windows screenshot or a screenshot app."
+      "printScreen": "{shortcut} may conflict with the system screenshot or a screenshot app."
     },
     "error": {
       "invalid": "{shortcut} can't be used as a shortcut: {reason}",
-      "taken": "{shortcut} is in use by Windows or another app (possibly another running Argus). Choose a different combination.",
+      "taken": "{shortcut} is in use by the system or another app (possibly another running Argus). Choose a different combination.",
       "failed": "Couldn't register {shortcut} (error {code}).",
       "saveFailed": "Couldn't save the setting. The shortcut is unchanged."
     },
@@ -194,7 +194,7 @@
       "unsupported": "{key} can't be used in a global shortcut.",
       "lockKey": "Caps Lock, Num Lock and Scroll Lock can't be part of a combination.",
       "needsModifier": "A combination needs Ctrl, Alt or Win (except F13–F24 and Shift+F1–F11). Other Shift-only combinations would interfere with typing in every app.",
-      "reserved": "{shortcut} is used by Windows or by most apps.",
+      "reserved": "{shortcut} is used by the system or by most apps.",
       "taskManager": "Ctrl+Shift+Esc opens Task Manager. To have it open Argus, turn on “Replace Task Manager” in Settings → Permissions.",
       "editing": "{shortcut} is used for copy, paste and other editing."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Interface animations",
-      "desc": "Page and dialog transitions, the sliding selection marker, and icon motion. Follows the Windows Animation effects setting by default."
+      "desc": "Page and dialog transitions, the sliding selection marker, and icon motion. Follows the system's animation setting by default."
     },
     "chart": {
       "title": "Chart animations",
@@ -325,7 +325,7 @@
     "intervalDesc": "Shorter intervals give finer charts but make Argus itself use more resources.",
     "minimized": {
       "title": "Refresh rate while minimized",
-      "desc": "Applies while the window is minimized to the taskbar. Longer intervals reduce background overhead, while rules for new processes and history sampling slow down accordingly."
+      "desc": "Applies while the window is minimized. Longer intervals reduce background overhead, while rules for new processes and history sampling slow down accordingly."
     },
     "tray": {
       "title": "Refresh rate in the tray",
@@ -613,7 +613,7 @@
     }
   },
   "about": {
-    "tagline": "A fast, modern, information-rich Windows task manager.",
+    "tagline": "A fast, modern, information-rich task manager.",
     "admin": "Running as administrator.",
     "service": "Running as a standard user. The privileged service is connected and carries out actions that need administrator rights.",
     "helper": "Administrator rights through the privileged service: it is connected, reads data that needs root, and carries out actions on system processes.",
@@ -676,7 +676,7 @@
       "copy": "Copy diagnostic information",
       "unknown": "Unknown",
       "version": "Full Argus version",
-      "windows": "Windows version",
+      "windows": "System version",
       "build": "Build type",
       "installation": "Installation",
       "installed": "Installed version",
@@ -690,7 +690,7 @@
       "board": "Motherboard and BIOS",
       "display": "Current display resolution",
       "window": "Window client area",
-      "systemScale": "Windows scaling",
+      "systemScale": "System scaling",
       "fontSize": "Font size",
       "language": "Interface language",
       "refresh": "Foreground refresh interval",
@@ -1015,7 +1015,7 @@
   },
   "typeGroups": {
     "title": "Group processes by type",
-    "desc": "In the Apps and List views, groups processes into apps, background processes and Windows processes. Automatic mode groups only when sorted by name.",
+    "desc": "In the Apps and List views, groups processes into apps, background processes and system processes. Automatic mode groups only when sorted by name.",
     "auto": "Automatic",
     "on": "Always group",
     "off": "Never group"

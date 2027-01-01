@@ -246,7 +246,7 @@
     "eCore": "E-コア",
     "lpCore": "LP E-コア",
     "baseSourceCpuid": "出典：CPUID 公称周波数",
-    "baseSourceWindows": "出典：Windows 電力情報によって報告される公称周波数",
+    "baseSourceWindows": "出典：システムの電力情報によって報告される公称周波数",
     "limits": {
       "thermal": "サーマルリミット",
       "prochot": "PROCHOT信号",
@@ -306,10 +306,10 @@
     "committed": "コミット済み",
     "committedPageFile": "ページング ファイル {value}",
     "committedValue": "コミット済み {value}",
-    "committedDescription": "Windows がプロセスと自身に提供を約束したメモリです。コミットされた各ページには、物理メモリかページング ファイルに領域が必要です。",
+    "committedDescription": "システムがプロセスと自身に提供を約束したメモリです。コミットされた各ページには、物理メモリかディスクに領域が必要です。",
     "commitLimitValue": "コミット制限 {value}",
     "commitLimitSplit": "物理メモリ {memory} とページング ファイル {file}",
-    "commitLimitDescription": "残り {left}、Windows 起動以降のコミット量のピーク {peak}",
+    "commitLimitDescription": "残り {left}、システムの起動以降のコミット量のピーク {peak}",
     "pageFileUsage": "ページング ファイル：使用中 {used}（ピーク {peak}）、割り当て済み {size}",
     "pageFileDescription": "ページング ファイルが複数ある場合、ピークは各ファイルのピークの合計",
     "cached": "キャッシュ済み",
@@ -594,10 +594,10 @@
   "gpu": {
     "utilizationHint": "最も負荷の高いエンジンを基準に、プロセスとドライバーの値を併用しています。",
     "utilSource": {
-      "windows": "Windowsエンジン",
+      "windows": "システム エンジン",
       "process": "プロセスエンジン",
       "nvml": "NVIDIA GPUコア",
-      "linux": "Linuxエンジン"
+      "linux": "システム エンジン"
     },
     "engineUtilization": "エンジン使用率",
     "dedicatedMemory": "専用 GPU メモリ",
@@ -621,7 +621,7 @@
     "sharedMemoryClockHint": "メモリ コントローラー設定から換算した周波数です。DDR 転送レートは約 2 倍になります。",
     "gtActivity": "GT アクティビティ",
     "mediaActivity": "メディア活動",
-    "activityHint": "Windows エンジン使用率とは集計範囲が異なります。",
+    "activityHint": "GPU エンジン使用率とは集計範囲が異なります。",
     "minCoreClock": "最低動作クロック",
     "referenceClock": "基準クロック",
     "performanceLimits": "パフォーマンス制限",

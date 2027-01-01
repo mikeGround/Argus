@@ -14,7 +14,7 @@
   "visibility": {
     "toggle": "Systemprozesse ausblenden",
     "show": "Systemprozesse anzeigen",
-    "processHint": "Windows-Komponenten und -Prozesse in der zusätzlichen Ausblendliste ausblenden und die immer angezeigte Liste beibehalten. Ändert nur die angezeigte Liste.",
+    "processHint": "Blendet Systemkomponenten und die Prozesse der zusätzlichen Ausblendliste aus; die Liste der immer angezeigten Prozesse bleibt erhalten. Ändert nur die angezeigte Liste.",
     "networkHint": "Versteckt Verbindungen, die Systemprozessen gehören, und Einträge ohne besitzenden Prozess (PID 0). Ändert nur die angezeigte Liste.",
     "edit": "Ausblendregeln bearbeiten",
     "description": "Prozesse und Verbindungen verwenden dieselben Regeln. Jede Seite hat einen eigenen Schalter.",
@@ -153,7 +153,7 @@
     },
     "sessionId": {
       "label": "Sitzungs-ID",
-      "title": "Nummer der Windows-Sitzung, zu der der Prozess gehört."
+      "title": "Nummer der Sitzung, zu der der Prozess gehört."
     },
     "createTime": {
       "label": "Startzeit",
@@ -373,7 +373,7 @@
     },
     "type": {
       "label": "Typ",
-      "title": "Einordnung im Task-Manager: App, Hintergrundprozess oder Windows-Prozess."
+      "title": "Einordnung: App, Hintergrundprozess oder Systemprozess."
     },
     "signature": {
       "label": "Digitale Signatur",
@@ -394,7 +394,7 @@
     },
     "userName": {
       "label": "Benutzername",
-      "title": "Windows-Konto, unter dem der Prozess ausgeführt wird."
+      "title": "Konto, unter dem der Prozess ausgeführt wird."
     },
     "npuEngine": {
       "title": "Die am stärksten ausgelastete NPU-Engine des Prozesses.",
@@ -418,7 +418,7 @@
   "section": {
     "apps": "Apps",
     "background": "Hintergrundprozesse",
-    "windows": "Windows-Prozesse",
+    "windows": "Systemprozesse",
     "entries": {
       "one": "{count} Eintrag",
       "other": "{count} Einträge"
@@ -556,8 +556,8 @@
     "virtualAliases": "Virtueller Speicher virtuelle Bytes Adressreservierung",
     "npuUnavailable": "Keine NPU erkannt. Ausgewählte NPU-Spalten sind ausgeblendet."
   },
-  "basePriorityBetween": "Von Windows festgelegte Basispriorität zwischen {below} und {above}.",
-  "basePriorityCustom": "Von Windows festgelegte Basispriorität dieses Prozesses.",
+  "basePriorityBetween": "Vom System festgelegte Basispriorität zwischen {below} und {above}.",
+  "basePriorityCustom": "Vom System festgelegte Basispriorität dieses Prozesses.",
   "leak": {
     "kind": {
       "handles": "Handle-Leck",
@@ -625,14 +625,14 @@
   "type": {
     "apps": "App",
     "background": "Hintergrundprozess",
-    "windows": "Windows-Prozess"
+    "windows": "Systemprozess"
   },
   "appMark": {
     "windows": {
       "one": "App: {count} Fenster in der Taskleiste",
       "other": "App: {count} Fenster in der Taskleiste"
     },
-    "suspended": "App: von Windows angehalten"
+    "suspended": "App: vom System angehalten"
   },
   "featured": {
     "title": "Gemerkte Prozesse",
@@ -722,7 +722,7 @@
     "hint": "Ziehen wählt mehrere; mit Alt einzelne Threads",
     "hintCores": "Ziehen wählt mehrere",
     "note": {
-      "all": "Keine Beschränkung: Windows verteilt auf alle Kerne.",
+      "all": "Keine Beschränkung: Das System verteilt auf alle Kerne.",
       "sets": "Läuft normalerweise nur auf den ausgewählten Kernen. Gilt bis zum Ende des Prozesses.",
       "affinity": "Vom Programm selbst gebundene Threads wechseln auf die ausgewählten Kerne; ihre Bindung kehrt auch mit dem Standard nicht zurück.",
       "group": "Die CPU-Zugehörigkeit gilt nur innerhalb einer Prozessorgruppe. Danach kann der Prozess andere Gruppen erst nach einem Neustart wieder nutzen.",

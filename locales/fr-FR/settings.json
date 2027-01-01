@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Thème",
-    "system": "Comme Windows",
+    "system": "Comme le système",
     "light": "Clair",
     "dark": "Sombre",
     "notSaved": "Le thème a été changé, mais le paramètre n’a pas pu être enregistré ; Argus reviendra peut-être au thème précédent au prochain démarrage. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Lancer à l’ouverture de session Windows",
+      "title": "Démarrer à l’ouverture de session",
       "desc": "Démarre dans la zone de notification.",
       "portableNote": "La version portable enregistre le chemin de cet exécutable au démarrage ; désactivez cette option avant de le déplacer ou de le supprimer.",
       "error": "Impossible de modifier le paramètre de démarrage : {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Copier les détails de la sélection",
     "endTable": "Processus : terminer la sélection, avec confirmation",
     "endDirect": "Processus : terminer la sélection sans confirmation",
-    "clear": "Effacer la sélection ; effacez d’abord la recherche de processus si elle est active. S’il n’y a rien à effacer, réduit la fenêtre dans la barre des tâches.",
+    "clear": "Effacer la sélection ; effacez d’abord la recherche de processus si elle est active. S’il n’y a rien à effacer, réduit la fenêtre.",
     "scrollSideways": "Le pointeur sur une liste, faire défiler horizontalement vers les autres colonnes",
     "history": "Lorsque le graphique historique a le focus",
     "time": "Sélectionnez le moment précédent/suivant",
@@ -173,18 +173,18 @@
       "order": "Maintenez d’abord les modificateurs (Ctrl, Alt, Shift ou Win), puis appuyez sur l’autre touche.",
       "multipleKeys": "Un raccourci global ne peut comporter qu’une seule touche ordinaire.",
       "lockKey": "Le verrouillage des majuscules, le verrouillage numérique et le verrouillage du défilement ne font pas partie d’une combinaison et sont ignorés.",
-      "maybeTaken": "Si rien ne se passe après avoir appuyé sur une combinaison, Windows ou une autre application l’utilise peut-être."
+      "maybeTaken": "Si rien ne se passe après avoir appuyé sur une combinaison, le système ou une autre application l’utilise peut-être."
     },
     "warning": {
       "common": "{shortcut} a sa propre utilisation dans de nombreuses applications. En tant que raccourci global, il cessera de fonctionner à cet endroit.",
       "inApp": "{shortcut} change de page ou effectue une recherche dans Argus. En tant que raccourci global, cela ne sera plus le cas.",
       "imeSwitch": "Ctrl+Espace change généralement la méthode de saisie. En tant que raccourci global, cela ne sera plus le cas.",
       "numpad": "Les chiffres et le séparateur décimal du pavé numérique déclenchent le raccourci uniquement lorsque Verr. num est activé.",
-      "printScreen": "{shortcut} peut entrer en conflit avec la capture d’écran de Windows ou une application de capture d’écran."
+      "printScreen": "{shortcut} peut entrer en conflit avec la capture d’écran du système ou une application de capture d’écran."
     },
     "error": {
       "invalid": "Impossible d’utiliser {shortcut} comme raccourci : {reason}",
-      "taken": "{shortcut} est utilisé par Windows ou une autre application (éventuellement un autre Argus en cours d’exécution). Choisissez une combinaison différente.",
+      "taken": "{shortcut} est utilisé par le système ou une autre application (éventuellement un autre Argus en cours d’exécution). Choisissez une combinaison différente.",
       "failed": "Impossible d’enregistrer {shortcut} (erreur {code}).",
       "saveFailed": "Impossible d’enregistrer le réglage. Le raccourci reste inchangé."
     },
@@ -194,7 +194,7 @@
       "unsupported": "{key} ne peut pas être utilisé dans un raccourci global.",
       "lockKey": "Le verrouillage des majuscules, le verrouillage numérique et le verrouillage du défilement ne peuvent pas faire partie d’une combinaison.",
       "needsModifier": "Une combinaison nécessite Ctrl, Alt ou Win (sauf F13–F24 et Shift+F1–F11). D’autres combinaisons Shift uniquement interféreraient avec la saisie dans chaque application.",
-      "reserved": "{shortcut} est utilisé par Windows ou par la plupart des applications.",
+      "reserved": "{shortcut} est utilisé par le système ou par la plupart des applications.",
       "taskManager": "Ctrl+Shift+Esc ouvre le Gestionnaire des tâches. Pour ouvrir Argus, activez « Remplacer le Gestionnaire des tâches » dans Paramètres → Autorisations.",
       "editing": "{shortcut} est utilisé pour copier, coller et autres modifications."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Animations de l’interface",
-      "desc": "Transitions de page et de boîte de dialogue, marqueur de sélection coulissant et animation des icônes. Suit le paramètre d’effets d’animation Windows par défaut."
+      "desc": "Transitions de page et de boîte de dialogue, marqueur de sélection coulissant et animation des icônes. Suit le réglage des animations du système par défaut."
     },
     "chart": {
       "title": "Animations des graphiques",
@@ -325,7 +325,7 @@
     "intervalDesc": "Des intervalles plus courts donnent des graphiques plus fins mais font que Argus lui-même utilise plus de ressources.",
     "minimized": {
       "title": "Actualisation lorsque la fenêtre est réduite",
-      "desc": "S’applique lorsque la fenêtre est réduite dans la barre des tâches. Un intervalle plus long réduit la charge en arrière-plan, mais retarde les règles pour les nouveaux processus et l’échantillonnage de l’historique."
+      "desc": "S’applique lorsque la fenêtre est réduite. Un intervalle plus long réduit la charge en arrière-plan, mais retarde les règles pour les nouveaux processus et l’échantillonnage de l’historique."
     },
     "tray": {
       "title": "Actualisation dans la zone de notification",
@@ -622,7 +622,7 @@
     }
   },
   "about": {
-    "tagline": "Un gestionnaire de tâches rapide, moderne et riche en informations pour Windows.",
+    "tagline": "Un gestionnaire de tâches rapide, moderne et riche en informations.",
     "admin": "Exécuté en tant qu’administrateur.",
     "service": "Exécution en tant qu’utilisateur standard. Le service privilégié est connecté et effectue des actions nécessitant des droits d’administrateur.",
     "helper": "Droits d’administrateur via le service privilégié : il est connecté, lit les données qui nécessitent root et effectue les actions sur les processus système.",
@@ -685,7 +685,7 @@
       "copy": "Copier les informations de diagnostic",
       "unknown": "Inconnu",
       "version": "Version complète d’Argus",
-      "windows": "Version de Windows",
+      "windows": "Version du système",
       "build": "Type de compilation",
       "installation": "Installation",
       "installed": "Version installée",
@@ -699,7 +699,7 @@
       "board": "Carte mère et BIOS",
       "display": "Résolution de l’écran actuel",
       "window": "Zone cliente de la fenêtre",
-      "systemScale": "Mise à l’échelle de Windows",
+      "systemScale": "Mise à l’échelle du système",
       "fontSize": "Taille de police",
       "language": "Langue de l’interface",
       "refresh": "Intervalle d’actualisation au premier plan",
@@ -1025,7 +1025,7 @@
   },
   "typeGroups": {
     "title": "Grouper les processus par type",
-    "desc": "Dans les vues Applications et Liste, regroupe les processus en applications, processus en arrière-plan et processus Windows. Le mode automatique ne regroupe que lors d’un tri par nom.",
+    "desc": "Dans les vues Applications et Liste, regroupe les processus en applications, processus en arrière-plan et processus système. Le mode automatique ne regroupe que lors d’un tri par nom.",
     "auto": "Automatique",
     "on": "Toujours grouper",
     "off": "Ne jamais grouper"

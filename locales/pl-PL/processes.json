@@ -14,7 +14,7 @@
   "visibility": {
     "toggle": "Ukryj procesy systemowe",
     "show": "Pokaż procesy systemowe",
-    "processHint": "Ukrywa składniki Windows i procesy z dodatkowej listy ukrywanych, z zachowaniem listy zawsze pokazywanych. Zmienia tylko wyświetlaną listę.",
+    "processHint": "Ukrywa składniki systemu i procesy z dodatkowej listy ukrywanych, z zachowaniem listy zawsze pokazywanych. Zmienia tylko wyświetlaną listę.",
     "networkHint": "Ukrywa połączenia należące do procesów systemowych i wpisy bez procesu właściciela (PID 0). Zmienia tylko wyświetlaną listę.",
     "edit": "Edytuj reguły ukrywania",
     "description": "Strony Procesy i Połączenia współdzielą te reguły. Każda strona ma własny przełącznik widoczności.",
@@ -157,7 +157,7 @@
     },
     "sessionId": {
       "label": "Identyfikator sesji",
-      "title": "Sesja Windows, w której działa proces."
+      "title": "Sesja, w której działa proces."
     },
     "createTime": {
       "label": "Czas uruchomienia",
@@ -377,7 +377,7 @@
     },
     "type": {
       "label": "Typ",
-      "title": "Klasyfikacja z Menedżera zadań: aplikacja, proces w tle lub proces Windows."
+      "title": "Klasyfikacja: aplikacja, proces w tle lub proces systemowy."
     },
     "signature": {
       "label": "Podpis cyfrowy",
@@ -398,7 +398,7 @@
     },
     "userName": {
       "label": "Nazwa użytkownika",
-      "title": "Konto Windows, na którym działa proces."
+      "title": "Konto, na którym działa proces."
     },
     "npuEngine": {
       "title": "Najbardziej obciążony silnik NPU procesu.",
@@ -424,7 +424,7 @@
   "section": {
     "apps": "Aplikacje",
     "background": "Procesy w tle",
-    "windows": "Procesy Windows",
+    "windows": "Procesy systemowe",
     "entries": {
       "one": "{count} pozycja",
       "few": "{count} pozycje",
@@ -566,8 +566,8 @@
     "virtualAliases": "pamięć wirtualna bajty wirtualne rezerwacja adresów virtual memory virtual bytes address reservation",
     "npuUnavailable": "Nie wykryto NPU. Wybrane kolumny NPU są ukryte."
   },
-  "basePriorityBetween": "Priorytet bazowy ustawiony przez Windows, między {below} a {above}.",
-  "basePriorityCustom": "Priorytet bazowy ustawiony przez Windows dla tego procesu.",
+  "basePriorityBetween": "Priorytet bazowy ustawiony przez system, między {below} a {above}.",
+  "basePriorityCustom": "Priorytet bazowy ustawiony przez system dla tego procesu.",
   "leak": {
     "kind": {
       "handles": "Wyciek dojść",
@@ -643,7 +643,7 @@
   "type": {
     "apps": "Aplikacja",
     "background": "Proces w tle",
-    "windows": "Proces Windows"
+    "windows": "Proces systemowy"
   },
   "appMark": {
     "windows": {
@@ -652,7 +652,7 @@
       "many": "Aplikacja: {count} okien na pasku zadań",
       "other": "Aplikacja: {count} okna na pasku zadań"
     },
-    "suspended": "Aplikacja: wstrzymana przez Windows"
+    "suspended": "Aplikacja: wstrzymana przez system"
   },
   "featured": {
     "title": "Wyróżnione procesy",
@@ -752,7 +752,7 @@
     "hint": "Przeciągnij, aby wybrać kilka; przytrzymaj Alt, aby wybrać jeden wątek",
     "hintCores": "Przeciągnij, aby wybrać kilka",
     "note": {
-      "all": "Bez ograniczeń: Windows korzysta ze wszystkich rdzeni.",
+      "all": "Bez ograniczeń: system korzysta ze wszystkich rdzeni.",
       "sets": "Zwykle działa tylko na wybranych rdzeniach. Obowiązuje do zakończenia procesu.",
       "affinity": "Wątki, które program sam przypisał, przechodzą na wybrane rdzenie, a przywrócenie ustawień domyślnych nie przywraca ich przypisania.",
       "group": "Koligacja CPU obejmuje jedną grupę procesorów. Po jej ustawieniu proces nie może używać innych grup do ponownego uruchomienia.",

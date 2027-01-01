@@ -56,7 +56,7 @@
   "close": {
     "failed": "無法中斷連線 {local} → {remote}。{error}",
     "error": {
-      "accessDeniedPrivileged": "即使以系統管理員權限執行，Windows 仍拒絕了此操作。",
+      "accessDeniedPrivileged": "即使以系統管理員權限執行，系統仍拒絕了此操作。",
       "accessDenied": "沒有權限。請在設定中啟用特殊權限服務，或以系統管理員身分執行 Argus。",
       "notFound": "此連線已中斷。"
     }

@@ -1,68 +1,18 @@
 {
   "actions": {
-    "end": {
-      "error": {
-        "critical": "Bu, kritik bir sistem işlemi. Sonlandırılması Linux'un çökmesine yol açacağından eylem engellendi."
-      }
-    },
-    "suspend": {
-      "error": {
-        "refused": "Bu bir sistem işlemi, Linux tarafından dondurulmuş bir işlem ya da askıya alınması ekranın veya Argus'un yanıt vermemesine yol açacak bir işlem.",
-        "critical": "{name} kritik bir sistem işlemi. Askıya alınması Linux'un yanıt vermemesine yol açacağından eylem engellendi."
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "Linux, yönetici haklarıyla bile işlemi reddetti. Bu işlem Linux veya güvenlik yazılımı tarafından korunuyor olabilir.",
       "accessDenied": "Erişim reddedildi."
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux'un işlemlere ve kendisine sağlamayı taahhüt ettiği bellek. Kaydedilen her sayfa için RAM'de veya takas alanında yer gerekir.",
-      "commitLimitDescription": "{left} kaldı; Linux başladığından beri kaydedilen belleğin en yüksek değeri: {peak}",
       "commitLimitSplit": "Fiziksel bellek {memory} artı takas alanı {file}",
       "committedPageFile": "Takas alanı {value}",
       "pageFileUsage": "Takas alanı: {used} kullanımda (en yüksek {peak}), toplam {size}",
       "pageFileDescription": "Birden fazla takas alanı varsa en yüksek değer, her birinin en yüksek değerinin toplamıdır"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Linux altyapıları"
-      },
-      "activityHint": "GPU motor kullanımından farklı bir kapsamla ölçülür."
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "İşlemi içeren Linux oturumu."
-      },
-      "userName": {
-        "title": "İşlemin çalıştığı Linux hesabı."
-      },
-      "type": {
-        "title": "Sınıf: uygulama, arka plan işlemi veya sistem işlemi."
-      }
-    },
-    "basePriorityBetween": "Linux tarafından {below} ile {above} arasında ayarlanan temel öncelik.",
-    "basePriorityCustom": "Linux tarafından bu işlem için ayarlanan temel öncelik.",
-    "cores": {
-      "note": {
-        "all": "Sınır yok: Linux tüm çekirdekleri kullanır."
-      }
-    },
-    "appMark": {
-      "suspended": "Uygulama: Linux tarafından askıya alındı"
-    },
-    "visibility": {
-      "processHint": "Linux bileşenlerini ve ek gizleme listesindeki işlemleri gizler, her zaman gösterilecekler listesini korur. Yalnızca görüntülenen listeyi değiştirir."
-    },
-    "section": {
-      "windows": "Sistem işlemleri"
-    },
-    "type": {
-      "windows": "Sistem işlemi"
-    },
     "featured": {
       "description": "İzlenecek programları tek tek ekleyin. Dosya adı bir girdiyi içeren işlem, büyük/küçük harf fark etmeksizin öne çıkar: argus, argus ve argus-helperd dosyalarını kapsar.",
       "entryHint": "Dosya adı veya bir kısmı; birden çoğunu | ile ayırın, örneğin argus|code"
@@ -70,51 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "Linux, “{name}” hizmetindeki değişikliği reddetti. Bu hizmet Linux veya güvenlik yazılımı tarafından korunuyor olabilir.",
       "accessDenied": "“{name}” hizmeti için izin reddedildi."
-    },
-    "cause": {
-      "accessDeniedPrivileged": "Linux işlemi reddetti. Bu hizmet Linux veya güvenlik yazılımı tarafından korunuyor olabilir."
     },
     "manageHint": "Sistem hizmetlerini değiştirmek için sistem yetki ister; kullanıcı hizmetleri için gerekmez."
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "Bir bileşime bastıktan sonra hiçbir şey olmuyorsa Linux veya başka bir uygulama onu kullanıyor olabilir."
-      },
-      "warning": {
-        "printScreen": "{shortcut}, Linux ekran görüntüsü veya bir ekran görüntüsü uygulamasıyla çakışabilir."
-      },
-      "error": {
-        "taken": "{shortcut}, Linux veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Farklı bir bileşim seçin."
-      },
-      "issue": {
-        "reserved": "{shortcut}, Linux veya çoğu uygulama tarafından kullanılıyor."
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "Sayfa ve iletişim kutusu geçişleri, kayan seçim işareti ve simge hareketi. Varsayılan olarak sistemin animasyon ayarını izler."
-      }
-    },
-    "about": {
-      "tagline": "Hızlı, modern ve bilgi dolu bir Linux görev yöneticisi.",
-      "diagnostics": {
-        "windows": "Linux sürümü",
-        "systemScale": "Linux ölçeklendirmesi"
-      }
-    },
-    "theme": {
-      "system": "Sistemle aynı"
-    },
-    "typeGroups": {
-      "desc": "Uygulamalar ve Liste görünümlerinde işlemleri uygulamalar, arka plan işlemleri ve sistem işlemleri olarak gruplar. Otomatik mod yalnızca ada göre sıralandığında gruplar."
-    },
     "startup": {
-      "autostart": {
-        "title": "Oturum açıldığında başlat"
-      },
       "closeToTray": {
         "desc": "Pencere kapatıldığında Argus arka planda kalır; masaüstü izleyicisi, geçmiş ve kurallar çalışmaya devam eder.",
         "off": "Pencere kapatıldığında Argus'tan çıkılır; masaüstü izleyicisi, geçmiş ve kurallar da durur."
@@ -135,9 +46,6 @@
           "memoryDetailDesc": "Kaydedilen, önbellekteki, sıkıştırılmış",
           "sensorsDesc": "CPU sıcaklığı, fan hızları ve cihaz sıcaklıkları"
         }
-      },
-      "minimized": {
-        "desc": "Pencere simge durumuna küçültüldüğünde geçerlidir. Daha uzun aralıklar arka plan yükünü azaltır; ancak yeni işlemler için kurallar ve geçmiş kaydı buna bağlı olarak gecikir."
       }
     },
     "privilege": {
@@ -148,15 +56,9 @@
       "repair": {
         "body": "Onarma, hizmet dosyalarını yeniden yükler ve geçerli hesaba yetki verir. Yönetici izni gerektirir."
       }
-    },
-    "shortcuts": {
-      "clear": "Seçimi temizle; etkin bir işlem araması varsa önce onu temizle. Temizlenecek bir şey yoksa pencereyi simge durumuna küçült."
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "{shortcut}, Linux veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Ayarlar'dan farklı bir tuş bileşimi seçin."
-    },
     "privilege": {
       "body": "Argus varsayılan olarak standart kullanıcı olarak çalışır; bu yüzden bazı sistem işlemlerinin bilgilerini okuyamaz, onları sonlandıramaz veya ayarlayamaz. İsteğe bağlı ayrıcalıklı hizmet arka planda root olarak çalışır. Bu hizmetle Argus şunları yapabilir:",
       "risk": "Hizmet yalnızca hesabı denetler: bu hesapla çalışan her program onu ek onay olmadan kullanabilir. Yalnızca kişisel bir hesaba yükleyin.",
@@ -180,21 +82,16 @@
     "toggle": {
       "error": {
         "accessDenied": "Erişim reddedildi: {name} başlangıç öğesi değiştirilemedi.",
-        "taskAccessDenied": "Erişim reddedildi: {name} zamanlanmış görevi değiştirilemedi.",
-        "taskAccessDeniedElevated": "Erişim reddedildi: {name} zamanlanmış görevi, Argus yönetici olarak çalışırken de değiştirilemedi."
+        "taskAccessDenied": "Erişim reddedildi: {name} zamanlanmış görevi değiştirilemedi."
       }
     },
     "delete": {
       "error": {
         "accessDenied": "Erişim reddedildi: {name} başlangıç uygulaması silinemedi.",
-        "taskAccessDenied": "Erişim reddedildi: {name} zamanlanmış görevi silinemedi.",
-        "taskAccessDeniedElevated": "Erişim reddedildi: {name} zamanlanmış görevi, Argus yönetici olarak çalışırken de silinemedi."
+        "taskAccessDenied": "Erişim reddedildi: {name} zamanlanmış görevi silinemedi."
       }
     },
     "search": "Ad veya komut ara"
-  },
-  "common": {
-    "languageSystem": "Sistemle aynı"
   },
   "components": {
     "tray": {
@@ -217,22 +114,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "Geçmiş klasörü dosya yöneticisinde açılamadı."
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "Bu işlem masaüstünü çalıştırıyor. Sonlandırmak tüm oturumu kapatacağından eylem engellendi."
     }
   },
   "tasks": {
-    "placeholder": "firefox veya bir program yolu",
-    "error": {
-      "cancelled": "Yetkilendirme iptal edildi. Görev başlatılmadı.",
-      "accessDenied": "Başlatma reddedildi. Erişim izinlerini denetleyin.",
-      "os": "Bu görev başlatılamadı."
-    }
+    "placeholder": "firefox veya bir program yolu"
   }
 }

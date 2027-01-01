@@ -73,7 +73,7 @@
     "notFound": "未找到服务 {name}。",
     "refused": "Argus 无法更改服务 {name}。",
     "serviceOutdated": "无法更改服务 {name}：访问被拒绝。特权服务版本不兼容，请更新服务后重试。",
-    "accessDeniedPrivileged": "Windows 拒绝了对服务“{name}”的更改。该服务可能受系统或安全软件保护。"
+    "accessDeniedPrivileged": "系统拒绝了对服务“{name}”的更改。该服务可能受系统或安全软件保护。"
   },
   "failed": {
     "start": "无法启动服务 {name}：{error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "未找到该服务。",
     "refused": "Argus 不允许对该服务执行此操作。",
-    "accessDeniedPrivileged": "Windows 拒绝了此操作。该服务可能受系统或安全软件保护。"
+    "accessDeniedPrivileged": "系统拒绝了此操作。该服务可能受系统或安全软件保护。"
   }
 }

@@ -1,68 +1,18 @@
 {
   "actions": {
-    "end": {
-      "error": {
-        "critical": "Este é um processo crítico do sistema. Finalizá-lo causaria uma falha no Linux, portanto a ação foi bloqueada."
-      }
-    },
-    "suspend": {
-      "error": {
-        "refused": "É um processo do sistema, congelado pelo Linux ou cuja suspensão faria a tela ou o Argus parar de responder.",
-        "critical": "{name} é um processo crítico do sistema. Suspendê-lo faria o Linux parar de responder, portanto a ação foi bloqueada."
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "O Linux negou a operação, mesmo com privilégios de administrador. Este processo pode estar protegido pelo Linux ou por um software de segurança.",
       "accessDenied": "Acesso negado."
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Memória que o Linux prometeu aos processos e a si mesmo. Cada página confirmada precisa de espaço na RAM ou na área de troca.",
-      "commitLimitDescription": "Restam {left}; pico de memória confirmada desde que o Linux foi iniciado: {peak}",
       "commitLimitSplit": "Memória física {memory} mais área de troca {file}",
       "committedPageFile": "Área de troca {value}",
       "pageFileUsage": "Área de troca: {used} em uso (pico {peak}), {size} no total",
       "pageFileDescription": "Com várias áreas de troca, o pico é a soma dos picos de cada uma"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Mecanismos do Linux"
-      },
-      "activityHint": "Medido de forma diferente do uso dos mecanismos da GPU."
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "Sessão do Linux à qual o processo pertence."
-      },
-      "userName": {
-        "title": "Conta do Linux que executa o processo."
-      },
-      "type": {
-        "title": "Classificação: aplicativo, processo em segundo plano ou processo do sistema."
-      }
-    },
-    "basePriorityBetween": "Prioridade base definida pelo Linux, entre {below} e {above}.",
-    "basePriorityCustom": "Prioridade base definida pelo Linux para este processo.",
-    "cores": {
-      "note": {
-        "all": "Sem limite: o Linux usa todos os núcleos."
-      }
-    },
-    "appMark": {
-      "suspended": "Aplicativo: suspenso pelo Linux"
-    },
-    "visibility": {
-      "processHint": "Oculta componentes do Linux e processos da lista “Também ocultar”, mantendo a lista “Sempre exibir”. Afeta apenas a exibição da lista."
-    },
-    "section": {
-      "windows": "Processos do sistema"
-    },
-    "type": {
-      "windows": "Processo do sistema"
-    },
     "featured": {
       "description": "Adicione um a um os programas a acompanhar. Um processo fica em destaque quando o nome do arquivo contém uma entrada, sem diferenciar maiúsculas: argus abrange argus e argus-helperd.",
       "entryHint": "Nome do arquivo ou parte dele; separe vários com |, como argus|code"
@@ -70,51 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "O Linux negou a alteração no serviço “{name}”. Este serviço pode estar protegido pelo Linux ou por um software de segurança.",
       "accessDenied": "Permissão negada para o serviço “{name}”."
-    },
-    "cause": {
-      "accessDeniedPrivileged": "O Linux negou a operação. Este serviço pode estar protegido pelo Linux ou por um software de segurança."
     },
     "manageHint": "O sistema pede autorização para alterar serviços do sistema; os serviços do usuário não precisam dela."
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "Se nada acontecer ao pressionar uma combinação, o Linux ou outro aplicativo pode já estar usando-a."
-      },
-      "warning": {
-        "printScreen": "{shortcut} pode entrar em conflito com a captura de tela do Linux ou com aplicativos de captura."
-      },
-      "error": {
-        "taken": "{shortcut} está em uso pelo Linux ou por outro aplicativo (incluindo outra instância do Argus em execução). Escolha outra combinação."
-      },
-      "issue": {
-        "reserved": "{shortcut} é usado pelo Linux ou pela maioria dos aplicativos."
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "Transições de páginas e caixas de diálogo, marcador de seleção deslizante e animações de ícones. Segue a configuração de animações do sistema por padrão."
-      }
-    },
-    "about": {
-      "tagline": "Um gerenciador de tarefas rápido, moderno e rico em informações para Linux.",
-      "diagnostics": {
-        "windows": "Versão do Linux",
-        "systemScale": "Escala do Linux"
-      }
-    },
-    "theme": {
-      "system": "Igual ao sistema"
-    },
-    "typeGroups": {
-      "desc": "Nas exibições Aplicativos e Lista, agrupa os processos em aplicativos, processos em segundo plano e processos do sistema. O modo automático agrupa apenas ao ordenar por nome."
-    },
     "startup": {
-      "autostart": {
-        "title": "Iniciar ao entrar na sessão"
-      },
       "closeToTray": {
         "desc": "Ao fechar a janela, o Argus continua em segundo plano; o monitor da área de trabalho, o histórico e as regras continuam funcionando.",
         "off": "Fechar a janela encerra o Argus; o monitor da área de trabalho, o histórico e as regras param com ele."
@@ -135,9 +46,6 @@
           "memoryDetailDesc": "Confirmada, em cache, compactada",
           "sensorsDesc": "Temperatura da CPU, velocidade das ventoinhas e temperaturas dos dispositivos"
         }
-      },
-      "minimized": {
-        "desc": "Vale enquanto a janela está minimizada. Intervalos maiores reduzem o uso em segundo plano, mas atrasam regras para novos processos e a amostragem do histórico."
       }
     },
     "privilege": {
@@ -148,15 +56,9 @@
       "repair": {
         "body": "O reparo reinstala os arquivos do serviço e autoriza a conta atual. Requer permissão de administrador."
       }
-    },
-    "shortcuts": {
-      "clear": "Limpar seleção; limpa a pesquisa de processos primeiro se houver uma ativa. Sem nada para limpar, minimiza a janela."
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "{shortcut} já está em uso pelo Linux ou por outro aplicativo (inclusive outra instância do Argus). Escolha outra combinação em Configurações."
-    },
     "privilege": {
       "body": "Por padrão, o Argus é executado com permissões padrão, não podendo ler detalhes de alguns processos do sistema nem finalizá-los ou ajustá-los. O serviço privilegiado opcional é executado em segundo plano como root e permite:",
       "risk": "O serviço verifica apenas a conta: qualquer programa executado nesta conta pode usá-lo, sem outras aprovações. Instale-o somente em uma conta pessoal.",
@@ -180,21 +82,16 @@
     "toggle": {
       "error": {
         "accessDenied": "Acesso negado: não foi possível alterar o item de inicialização {name}.",
-        "taskAccessDenied": "Acesso negado: não foi possível alterar a tarefa agendada {name}.",
-        "taskAccessDeniedElevated": "Acesso negado: não foi possível alterar a tarefa agendada {name}, mesmo com o Argus em execução como administrador."
+        "taskAccessDenied": "Acesso negado: não foi possível alterar a tarefa agendada {name}."
       }
     },
     "delete": {
       "error": {
         "accessDenied": "Acesso negado: não foi possível excluir o item de inicialização {name}.",
-        "taskAccessDenied": "Acesso negado: não foi possível excluir a tarefa agendada {name}.",
-        "taskAccessDeniedElevated": "Acesso negado: não foi possível excluir a tarefa agendada {name}, mesmo com o Argus em execução como administrador."
+        "taskAccessDenied": "Acesso negado: não foi possível excluir a tarefa agendada {name}."
       }
     },
     "search": "Pesquisar nome ou comando"
-  },
-  "common": {
-    "languageSystem": "Igual ao sistema"
   },
   "components": {
     "tray": {
@@ -217,22 +114,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "Não foi possível abrir a pasta de histórico no gerenciador de arquivos."
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "Este processo mantém a área de trabalho. Encerrá-lo fecharia toda a sessão, por isso a ação foi bloqueada."
     }
   },
   "tasks": {
-    "placeholder": "firefox ou caminho de um programa",
-    "error": {
-      "cancelled": "A autorização foi cancelada. A tarefa não foi iniciada.",
-      "accessDenied": "A inicialização foi negada. Verifique as permissões de acesso.",
-      "os": "Não foi possível iniciar esta tarefa."
-    }
+    "placeholder": "firefox ou caminho de um programa"
   }
 }

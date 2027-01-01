@@ -6,7 +6,7 @@
     "done": "{name} terminato.",
     "failed": "Impossibile terminare {name}. {error}",
     "error": {
-      "critical": "È un processo critico di sistema. Terminarlo causerebbe l'arresto anomalo di Windows, quindi l'azione è stata bloccata.",
+      "critical": "È un processo critico di sistema. Terminarlo causerebbe l'arresto anomalo del sistema, quindi l'azione è stata bloccata.",
       "criticalityUnknown": "Argus non ha potuto verificare se si tratta di un processo critico di sistema, quindi l'azione è stata bloccata."
     }
   },
@@ -105,8 +105,8 @@
     },
     "confirm": "Sospendi",
     "error": {
-      "refused": "È un processo di sistema, congelato da Windows, oppure la sua sospensione impedirebbe allo schermo o ad Argus di rispondere.",
-      "critical": "{name} è un processo critico di sistema. Sospenderlo farebbe smettere di rispondere Windows, quindi l'azione è stata bloccata.",
+      "refused": "È un processo di sistema, congelato dal sistema, oppure la sua sospensione impedirebbe allo schermo o ad Argus di rispondere.",
+      "critical": "{name} è un processo critico di sistema. Sospenderlo farebbe smettere di rispondere il sistema, quindi l'azione è stata bloccata.",
       "stillSuspended": "{name} potrebbe essere ancora sospeso: impossibile riprendere alcuni thread o leggerne lo stato. Riprovare."
     },
     "on": {
@@ -273,7 +273,7 @@
   },
   "error": {
     "accessDenied": "Accesso negato. Attivare il servizio privilegiato in Impostazioni o eseguire Argus come amministratore.",
-    "accessDeniedPrivileged": "Windows ha negato l'operazione, anche con i diritti di amministratore. Windows o un software di sicurezza potrebbe proteggere questo processo.",
+    "accessDeniedPrivileged": "Il sistema ha negato l'operazione, anche con i diritti di amministratore. Il sistema o un software di sicurezza potrebbe proteggere questo processo.",
     "serviceOutdated": "Accesso negato. La versione del servizio privilegiato non è compatibile; aggiornare il servizio e riprovare.",
     "refused": "Argus non consente questa operazione su questo processo.",
     "notFound": "Il processo è già terminato.",

@@ -1,68 +1,18 @@
 {
   "actions": {
-    "end": {
-      "error": {
-        "critical": "To krytyczny proces systemowy. Jego zakończenie spowodowałoby awarię Linux, więc działanie zostało zablokowane."
-      }
-    },
-    "suspend": {
-      "error": {
-        "refused": "To proces systemowy, proces zamrożony przez Linux albo taki, którego wstrzymanie sprawiłoby, że ekran lub Argus przestaną odpowiadać.",
-        "critical": "{name} to krytyczny proces systemowy. Jego wstrzymanie sprawiłoby, że Linux przestanie odpowiadać, więc działanie zostało zablokowane."
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "Linux odmówił wykonania operacji, mimo uprawnień administratora. Proces może być chroniony przez Linux lub oprogramowanie zabezpieczające.",
       "accessDenied": "Odmowa dostępu."
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Pamięć, którą Linux przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub w przestrzeni wymiany.",
-      "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia Linux to {peak}",
       "commitLimitSplit": "Pamięć fizyczna {memory} plus przestrzeń wymiany {file}",
       "committedPageFile": "Przestrzeń wymiany {value}",
       "pageFileUsage": "Przestrzeń wymiany: używane {used} (szczyt {peak}), łącznie {size}",
       "pageFileDescription": "Przy kilku przestrzeniach wymiany szczyt jest sumą ich szczytów"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Silniki Linux"
-      },
-      "activityHint": "Mierzona inaczej niż wykorzystanie silników GPU."
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "Sesja Linux, w której działa proces."
-      },
-      "userName": {
-        "title": "Konto Linux, na którym działa proces."
-      },
-      "type": {
-        "title": "Klasyfikacja: aplikacja, proces w tle lub proces systemowy."
-      }
-    },
-    "basePriorityBetween": "Priorytet bazowy ustawiony przez Linux, między {below} a {above}.",
-    "basePriorityCustom": "Priorytet bazowy ustawiony przez Linux dla tego procesu.",
-    "cores": {
-      "note": {
-        "all": "Bez ograniczeń: Linux korzysta ze wszystkich rdzeni."
-      }
-    },
-    "appMark": {
-      "suspended": "Aplikacja: wstrzymana przez Linux"
-    },
-    "visibility": {
-      "processHint": "Ukrywa składniki Linux i procesy z dodatkowej listy ukrywanych, z zachowaniem listy zawsze pokazywanych. Zmienia tylko wyświetlaną listę."
-    },
-    "section": {
-      "windows": "Procesy systemowe"
-    },
-    "type": {
-      "windows": "Proces systemowy"
-    },
     "featured": {
       "description": "Dodawaj programy, które chcesz mieć na oku, pojedynczo. Proces jest wyróżniony, gdy nazwa jego pliku zawiera wpis, bez względu na wielkość liter: argus obejmuje argus i argus-helperd.",
       "entryHint": "Nazwa pliku lub jej część; kilka rozdziel znakiem |, np. argus|code"
@@ -70,51 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "Linux odrzucił zmianę usługi „{name}”. Usługa może być chroniona przez Linux lub oprogramowanie zabezpieczające.",
       "accessDenied": "Brak uprawnień do usługi „{name}”."
-    },
-    "cause": {
-      "accessDeniedPrivileged": "Linux odrzucił operację. Usługa może być chroniona przez Linux lub oprogramowanie zabezpieczające."
     },
     "manageHint": "Zmiana usług systemowych wymaga autoryzacji, o którą zapyta system; usługi użytkownika jej nie wymagają."
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "Jeśli po naciśnięciu kombinacji nic się nie dzieje, może jej używać Linux lub inna aplikacja."
-      },
-      "warning": {
-        "printScreen": "{shortcut} może kolidować ze zrzutem ekranu Linux lub aplikacją do zrzutów ekranu."
-      },
-      "error": {
-        "taken": "Kombinacja {shortcut} jest używana przez Linux lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację."
-      },
-      "issue": {
-        "reserved": "{shortcut} jest używany przez Linux lub większość aplikacji."
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "Przejścia stron i okien dialogowych, przesuwany znacznik zaznaczenia i ruch ikon. Domyślnie zgodne z ustawieniem animacji w systemie."
-      }
-    },
-    "about": {
-      "tagline": "Szybki, nowoczesny i bogaty w informacje menedżer zadań dla Linux.",
-      "diagnostics": {
-        "windows": "Wersja Linux",
-        "systemScale": "Skalowanie Linux"
-      }
-    },
-    "theme": {
-      "system": "Tak jak w systemie"
-    },
-    "typeGroups": {
-      "desc": "W widokach Aplikacje i Lista grupuje procesy na aplikacje, procesy w tle i procesy systemowe. Tryb automatyczny grupuje tylko przy sortowaniu według nazwy."
-    },
     "startup": {
-      "autostart": {
-        "title": "Uruchamiaj po zalogowaniu"
-      },
       "closeToTray": {
         "desc": "Po zamknięciu okna Argus działa w tle; monitor pulpitu, historia i reguły pracują dalej.",
         "off": "Zamknięcie okna kończy pracę Argusa; monitor pulpitu, historia i reguły też się zatrzymują."
@@ -135,9 +46,6 @@
           "memoryDetailDesc": "Pamięć zadeklarowana, podręczna, skompresowana",
           "sensorsDesc": "Temperatura CPU, obroty wentylatorów i temperatury urządzeń"
         }
-      },
-      "minimized": {
-        "desc": "Działa, gdy okno jest zminimalizowane. Dłuższe interwały zmniejszają obciążenie w tle, a reguły dla nowych procesów i próbkowanie historii odpowiednio zwalniają."
       }
     },
     "privilege": {
@@ -148,15 +56,9 @@
       "repair": {
         "body": "Naprawa ponownie instaluje pliki usługi i upoważnia bieżące konto. Wymaga uprawnień administratora."
       }
-    },
-    "shortcuts": {
-      "clear": "Wyczyść zaznaczenie; jeśli aktywne jest wyszukiwanie procesów, najpierw je wyczyść. Gdy nie ma nic do wyczyszczenia, minimalizuje okno."
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "Kombinacja {shortcut} jest używana przez Linux lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację w Ustawieniach."
-    },
     "privilege": {
       "body": "Domyślnie Argus działa jako zwykły użytkownik, więc nie może odczytać informacji o niektórych procesach systemowych ani ich kończyć czy zmieniać. Opcjonalna usługa uprzywilejowana działa w tle jako root. Dzięki niej Argus może:",
       "risk": "Usługa sprawdza tylko konto: każdy program działający na tym koncie może z niej korzystać bez dodatkowej zgody. Instaluj ją wyłącznie na koncie osobistym.",
@@ -180,21 +82,16 @@
     "toggle": {
       "error": {
         "accessDenied": "Odmowa dostępu: nie udało się zmienić elementu autostartu {name}.",
-        "taskAccessDenied": "Odmowa dostępu: nie udało się zmienić zaplanowanego zadania {name}.",
-        "taskAccessDeniedElevated": "Odmowa dostępu: nie udało się zmienić zaplanowanego zadania {name}, nawet gdy Argus działa jako administrator."
+        "taskAccessDenied": "Odmowa dostępu: nie udało się zmienić zaplanowanego zadania {name}."
       }
     },
     "delete": {
       "error": {
         "accessDenied": "Odmowa dostępu: nie udało się usunąć aplikacji autostartu {name}.",
-        "taskAccessDenied": "Odmowa dostępu: nie udało się usunąć zaplanowanego zadania {name}.",
-        "taskAccessDeniedElevated": "Odmowa dostępu: nie udało się usunąć zaplanowanego zadania {name}, nawet gdy Argus działa jako administrator."
+        "taskAccessDenied": "Odmowa dostępu: nie udało się usunąć zaplanowanego zadania {name}."
       }
     },
     "search": "Szukaj nazwy lub polecenia"
-  },
-  "common": {
-    "languageSystem": "Tak jak w systemie"
   },
   "components": {
     "tray": {
@@ -217,22 +114,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "Nie udało się otworzyć folderu historii w menedżerze plików."
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "Ten proces obsługuje pulpit. Jego zakończenie zamknęłoby całą sesję, więc działanie zostało zablokowane."
     }
   },
   "tasks": {
-    "placeholder": "firefox lub ścieżka programu",
-    "error": {
-      "cancelled": "Autoryzacja została anulowana. Zadanie nie zostało uruchomione.",
-      "accessDenied": "Odmówiono uruchomienia. Sprawdź uprawnienia dostępu.",
-      "os": "Nie udało się uruchomić tego zadania."
-    }
+    "placeholder": "firefox lub ścieżka programu"
   }
 }

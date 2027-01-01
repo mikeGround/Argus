@@ -56,7 +56,7 @@
   "close": {
     "failed": "{local} → {remote} 연결을 끊지 못했습니다. {error}",
     "error": {
-      "accessDeniedPrivileged": "관리자 권한으로 실행해도 Windows에서 이 작업을 거부했습니다.",
+      "accessDeniedPrivileged": "관리자 권한으로 실행해도 시스템에서 이 작업을 거부했습니다.",
       "accessDenied": "액세스가 거부되었습니다. 설정에서 특권 서비스를 켜거나 Argus를 관리자 권한으로 실행하세요.",
       "notFound": "연결이 이미 끊어졌습니다."
     }

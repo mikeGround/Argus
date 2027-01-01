@@ -73,7 +73,7 @@
     "notFound": "找不到服務 {name}。",
     "refused": "Argus 無法變更服務 {name}。",
     "serviceOutdated": "無法變更服務 {name}：存取遭拒。特殊權限服務版本不相容，請更新服務後再試一次。",
-    "accessDeniedPrivileged": "Windows 拒絕變更服務「{name}」。該服務可能受到系統或安全性軟體保護。"
+    "accessDeniedPrivileged": "系統拒絕變更服務「{name}」。該服務可能受到系統或安全性軟體保護。"
   },
   "failed": {
     "start": "無法啟動服務 {name}：{error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "找不到該服務。",
     "refused": "Argus 不允許對該服務執行此操作。",
-    "accessDeniedPrivileged": "Windows 拒絕了此操作。該服務可能受到系統或安全性軟體保護。"
+    "accessDeniedPrivileged": "系統拒絕了此操作。該服務可能受到系統或安全性軟體保護。"
   }
 }

@@ -5,10 +5,10 @@
   "placeholder": "explorer.exe o la ruta de una aplicación",
   "browse": "Examinar…",
   "administrator": "Ejecutar como administrador",
-  "administratorHint": "Se requiere autorización de Windows antes de iniciar la tarea.",
+  "administratorHint": "Se requiere autorización antes de iniciar la tarea.",
   "run": "Ejecutar",
   "running": "Iniciando…",
-  "waiting": "Esperando a que Windows complete el inicio o la autorización.",
+  "waiting": "Esperando a que el sistema complete el inicio o la autorización.",
   "started": "Nueva tarea enviada.",
   "code": "Código de error: {code}",
   "explorer": {
@@ -32,16 +32,16 @@
   "error": {
     "invalid": "Ingrese un nombre de aplicación, ruta o comando válido, hasta 8192 caracteres.",
     "emptyUser": "Introduzca un nombre de usuario de destino válido (como DOMINIO\\Usuario o una cuenta local).",
-    "cancelled": "Se ha cancelado la autorización de Windows. La tarea no se ha iniciado.",
+    "cancelled": "Se ha cancelado la autorización. La tarea no se ha iniciado.",
     "notFound": "No se pudo encontrar la aplicación o la ruta. Verifique la entrada o elija Examinar.",
-    "accessDenied": "Windows negó el lanzamiento. Verifique los permisos de acceso.",
+    "accessDenied": "Se denegó el inicio. Compruebe los permisos de acceso.",
     "logonFailed": "El nombre de usuario o la contraseña no son correctos, o la cuenta no puede iniciar sesión de forma interactiva.",
     "identityUnavailable": "No se pudo obtener un token para la identidad del sistema seleccionada. Asegúrese de que su servicio de Windows no esté deshabilitado.",
     "standardUnavailable": "No se pudo preparar el entorno de lanzamiento con permiso estándar.",
     "elevationRequired": "Esta aplicación requiere permisos de administrador. Seleccione Ejecutar como administrador y vuelva a intentarlo.",
     "noAssociation": "No hay ninguna aplicación asociada con este elemento.",
     "busy": "Hay otra solicitud de inicio en curso. Vuelva a intentarlo más tarde.",
-    "os": "Windows no pudo iniciar esta tarea."
+    "os": "No se pudo iniciar esta tarea."
   },
   "identity": {
     "label": "Ejecutar como",

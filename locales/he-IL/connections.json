@@ -56,7 +56,7 @@
   "close": {
     "failed": "לא ניתן היה לסגור את החיבור {local} ← {remote}. {error}",
     "error": {
-      "accessDeniedPrivileged": "Windows דחה את הפעולה, גם עם הרשאות מנהל מערכת.",
+      "accessDeniedPrivileged": "המערכת דחתה את הפעולה, גם עם הרשאות מנהל מערכת.",
       "accessDenied": "הגישה נדחתה. יש להפעיל את השירות בעל ההרשאות בהגדרות, או להפעיל את Argus כמנהל מערכת.",
       "notFound": "החיבור כבר נסגר."
     }

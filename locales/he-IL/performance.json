@@ -254,7 +254,7 @@
     "eCore": "ליבת E",
     "lpCore": "ליבת LP E",
     "baseSourceCpuid": "מקור: התדר הנומינלי לפי CPUID",
-    "baseSourceWindows": "מקור: התדר הנומינלי לפי נתוני צריכת החשמל של Windows",
+    "baseSourceWindows": "מקור: התדר הנומינלי לפי נתוני צריכת החשמל של המערכת",
     "limits": {
       "thermal": "מגבלה תרמית",
       "prochot": "אות PROCHOT",
@@ -314,10 +314,10 @@
     "committed": "מוקצה",
     "committedPageFile": "קובץ החלפה {value}",
     "committedValue": "מוקצה {value}",
-    "committedDescription": "זיכרון ש-Windows התחייבה לספק לתהליכים ולעצמה. כל דף מוקצה צריך מקום ב-RAM או בקובץ ההחלפה.",
+    "committedDescription": "זיכרון שהמערכת התחייבה לספק לתהליכים ולעצמה. כל דף מוקצה צריך מקום ב-RAM או בדיסק.",
     "commitLimitValue": "מגבלת הקצאה {value}",
     "commitLimitSplit": "זיכרון פיזי {memory} ועוד קובץ החלפה {file}",
-    "commitLimitDescription": "נותרו {left}; שיא ההקצאה מאז הפעלת Windows: {peak}",
+    "commitLimitDescription": "נותרו {left}; שיא ההקצאה מאז הפעלת המערכת: {peak}",
     "pageFileUsage": "קובץ החלפה: {used} בשימוש (שיא {peak}), גודל נוכחי {size}",
     "pageFileDescription": "כשיש כמה קובצי החלפה, השיא הוא סכום השיאים של כל הקבצים",
     "cached": "במטמון",
@@ -600,10 +600,10 @@
   "gpu": {
     "utilizationHint": "מבוסס על המנוע העמוס ביותר יחד עם קריאות תהליכים ומנהלי התקנים.",
     "utilSource": {
-      "windows": "מנועי Windows",
+      "windows": "מנועי המערכת",
       "process": "מנועי תהליכים",
       "nvml": "ליבת GPU של NVIDIA",
-      "linux": "מנועי Linux"
+      "linux": "מנועי המערכת"
     },
     "engineUtilization": "ניצול מנועים",
     "dedicatedMemory": "זיכרון GPU ייעודי",
@@ -627,7 +627,7 @@
     "sharedMemoryClockHint": "מחושב מהגדרות בקר הזיכרון; קצב העברת ה-DDR כפול בקירוב מתדר זה.",
     "gtActivity": "פעילות GT",
     "mediaActivity": "פעילות מדיה",
-    "activityHint": "נמדד באופן שונה מניצול מנועי Windows.",
+    "activityHint": "נמדד באופן שונה מניצול מנועי ה-GPU.",
     "minCoreClock": "תדר פעולה מינימלי",
     "referenceClock": "תדר ייחוס",
     "performanceLimits": "מגבלות ביצועים",

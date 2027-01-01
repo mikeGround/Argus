@@ -73,7 +73,7 @@
     "notFound": "لم يُعثر على الخدمة {name}.",
     "refused": "لا يمكن لـ Argus تغيير الخدمة {name}.",
     "serviceOutdated": "تعذّر تغيير الخدمة {name}: تم رفض الوصول. إصدار الخدمة ذات الامتيازات غير متوافق؛ حدّث الخدمة وأعد المحاولة.",
-    "accessDeniedPrivileged": "رفض Windows تغيير الخدمة «{name}». قد يحمي Windows أو برنامج الأمان هذه الخدمة."
+    "accessDeniedPrivileged": "رفض النظام تغيير الخدمة «{name}». قد يحمي النظام أو برنامج الأمان هذه الخدمة."
   },
   "failed": {
     "start": "تعذّر بدء الخدمة {name}: {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "لم يُعثر على الخدمة.",
     "refused": "لا يسمح Argus بهذه العملية على الخدمة.",
-    "accessDeniedPrivileged": "رفض Windows العملية. قد يحمي Windows أو برنامج الأمان هذه الخدمة."
+    "accessDeniedPrivileged": "رفض النظام العملية. قد يحمي النظام أو برنامج الأمان هذه الخدمة."
   }
 }

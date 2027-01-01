@@ -250,7 +250,7 @@
     "eCore": "E çekirdeği",
     "lpCore": "LP E çekirdeği",
     "baseSourceCpuid": "Kaynak: CPUID nominal frekansı",
-    "baseSourceWindows": "Kaynak: Windows güç bilgilerinin bildirdiği nominal frekans",
+    "baseSourceWindows": "Kaynak: Sistemin güç bilgilerinin bildirdiği nominal frekans",
     "limits": {
       "thermal": "Isıl sınır",
       "prochot": "PROCHOT sinyali",
@@ -310,10 +310,10 @@
     "committed": "Kaydedilen",
     "committedPageFile": "Disk belleği dosyası {value}",
     "committedValue": "Kaydedilen {value}",
-    "committedDescription": "Windows'un işlemlere ve kendisine sağlamayı taahhüt ettiği bellek. Kaydedilen her sayfa için RAM'de veya disk belleği dosyasında yer gerekir.",
+    "committedDescription": "Sistemin işlemlere ve kendisine sağlamayı taahhüt ettiği bellek. Kaydedilen her sayfa için RAM'de veya diskte yer gerekir.",
     "commitLimitValue": "Kaydetme sınırı {value}",
     "commitLimitSplit": "Fiziksel bellek {memory} artı disk belleği dosyası {file}",
-    "commitLimitDescription": "{left} kaldı; Windows başladığından beri kaydedilen belleğin en yüksek değeri: {peak}",
+    "commitLimitDescription": "{left} kaldı; sistem başladığından beri kaydedilen belleğin en yüksek değeri: {peak}",
     "pageFileUsage": "Disk belleği dosyası: {used} kullanımda (en yüksek {peak}), {size} ayrılmış",
     "pageFileDescription": "Birden fazla disk belleği dosyası varsa en yüksek değer, her dosyanın en yüksek değerinin toplamıdır",
     "cached": "Önbellekte",
@@ -596,10 +596,10 @@
   "gpu": {
     "utilizationHint": "En yoğun motoru, işlem ve sürücü okumalarıyla birlikte temel alır.",
     "utilSource": {
-      "windows": "Windows altyapıları",
+      "windows": "Sistem altyapıları",
       "process": "İşlem altyapıları",
       "nvml": "NVIDIA GPU çekirdeği",
-      "linux": "Linux motorları"
+      "linux": "Sistem altyapıları"
     },
     "engineUtilization": "Altyapı kullanımı",
     "dedicatedMemory": "Ayrılmış GPU belleği",
@@ -623,7 +623,7 @@
     "sharedMemoryClockHint": "Bellek denetleyicisi ayarlarından hesaplanır; DDR aktarım hızı bunun yaklaşık iki katıdır.",
     "gtActivity": "GT etkinliği",
     "mediaActivity": "Medya etkinliği",
-    "activityHint": "Windows motor kullanımından farklı bir kapsamla ölçülür.",
+    "activityHint": "GPU motor kullanımından farklı bir kapsamla ölçülür.",
     "minCoreClock": "En düşük çalışma saat hızı",
     "referenceClock": "Referans saat hızı",
     "performanceLimits": "Performans sınırları",

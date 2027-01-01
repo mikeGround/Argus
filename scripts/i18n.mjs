@@ -11,6 +11,7 @@
 // - native.json and the desktop catalogs share no key;
 // - resources/plugin-policy.json names only keys there are;
 // - resources/linux-texts/ stands for texts there are, with their placeholders;
+// - a text both systems show does not name Windows (lib/system-neutral.mjs);
 // - every key the Rust code looks up (tr!("…")) exists, with the same placeholders;
 // - user-facing text is not written into the code: Chinese outside comments,
 //   tests and tools/window-probe/fixtures is an error. Mark a deliberate exception with
@@ -22,6 +23,7 @@ import { macroCalls } from "./lib/rust-calls.mjs";
 import { maySpellCount, sharedKeys, textErrors } from "./lib/locale-validation.mjs";
 import { installerLanguages } from "./lib/installer-locales.mjs";
 import { policyErrors } from "./lib/plugin-policy.mjs";
+import { systemNeutralErrors } from "./lib/system-neutral.mjs";
 import { terminology, terminologyErrors } from "./lib/terminology.mjs";
 
 const root = join(import.meta.dirname, "..");
@@ -149,11 +151,13 @@ for (const [locale, namespaces] of catalogs) {
   }
 }
 
-// The Linux build shows these in the place of the texts that speak of Windows.
+// The Linux build shows these where the facts differ from those on Windows.
 for (const locale of locales) {
   const file = `resources/linux-texts/${locale}.json`;
+  const linux = new Map();
   for (const [ns, node] of Object.entries(JSON.parse(readFileSync(join(root, file), "utf8")))) {
     for (const [key, value] of flatten(node, "", new Map(), file)) {
+      linux.set(`${ns}.${key}`, value);
       const original = catalogs.get(locale).get(ns)?.get(key);
       if (original === undefined) {
         error(file, `${ns}.${key} is not in locales/${locale}`);
@@ -169,6 +173,8 @@ for (const locale of locales) {
       }
     }
   }
+  const texts = new Map([...catalogs.get(locale)].flatMap(([ns, keys]) => [...keys].map(([key, value]) => [`${ns}.${key}`, value])));
+  for (const message of systemNeutralErrors(texts, linux)) error(`locales/${locale}`, message);
 }
 
 // Policy references must follow catalog renames rather than silently losing coverage.

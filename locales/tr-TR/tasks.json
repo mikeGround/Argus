@@ -5,10 +5,10 @@
   "placeholder": "explorer.exe veya bir uygulama yolu",
   "browse": "Gözat…",
   "administrator": "Yönetici olarak çalıştır",
-  "administratorHint": "Başlatmadan önce Windows yetkilendirmesi gerekir.",
+  "administratorHint": "Başlatmadan önce yetkilendirme gerekir.",
   "run": "Çalıştır",
   "running": "Başlatılıyor…",
-  "waiting": "Windows'un görevi başlatmayı bitirmesi veya yetki istemesi bekleniyor.",
+  "waiting": "Sistemin görevi başlatmayı bitirmesi veya yetki istemesi bekleniyor.",
   "started": "Yeni görev gönderildi.",
   "code": "Hata kodu: {code}",
   "explorer": {
@@ -32,16 +32,16 @@
   "error": {
     "invalid": "En fazla 8192 karakterden oluşan geçerli bir uygulama adı, yol veya komut girin.",
     "emptyUser": "Geçerli bir hedef kullanıcı adı girin (ör. ETKİALANI\\Kullanıcı veya yerel bir hesap).",
-    "cancelled": "Windows yetkilendirmesi iptal edildi. Görev başlatılmadı.",
+    "cancelled": "Yetkilendirme iptal edildi. Görev başlatılmadı.",
     "notFound": "Uygulama veya yol bulunamadı. Girdiyi denetleyin ya da Gözat'ı seçin.",
-    "accessDenied": "Windows başlatmayı reddetti. Erişim izinlerini denetleyin.",
+    "accessDenied": "Başlatma reddedildi. Erişim izinlerini denetleyin.",
     "logonFailed": "Kullanıcı adı veya parola yanlış ya da hesap etkileşimli olarak oturum açamıyor.",
     "identityUnavailable": "Seçilen sistem kimliği için belirteç alınamadı. İlgili Windows hizmetinin devre dışı olmadığından emin olun.",
     "standardUnavailable": "Standart izinli başlatma ortamı hazırlanamadı.",
     "elevationRequired": "Bu uygulama yönetici izinleri gerektiriyor. Yönetici olarak çalıştır'ı seçip yeniden deneyin.",
     "noAssociation": "Bu öğeyle ilişkilendirilmiş bir uygulama yok.",
     "busy": "Başka bir başlatma isteği hâlâ sürüyor. Biraz sonra tekrar deneyin.",
-    "os": "Windows bu görevi başlatamadı."
+    "os": "Bu görev başlatılamadı."
   },
   "identity": {
     "label": "Şu kimlikle çalıştır",

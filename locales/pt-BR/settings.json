@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Tema",
-    "system": "Seguir o Windows",
+    "system": "Igual ao sistema",
     "light": "Claro",
     "dark": "Escuro",
     "notSaved": "O tema foi alterado, mas não foi possível salvar esta configuração; o Argus pode voltar ao tema anterior na próxima inicialização. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Iniciar ao entrar no Windows",
+      "title": "Iniciar ao entrar na sessão",
       "desc": "Inicia discretamente na bandeja do sistema.",
       "portableNote": "A versão portátil grava o caminho deste executável na inicialização; desative antes de movê-lo ou excluí-lo.",
       "error": "Não foi possível alterar a inicialização automática: {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Copiar os detalhes da seleção",
     "endTable": "Processos: finalizar os itens selecionados, com confirmação",
     "endDirect": "Processos: finalizar os itens selecionados sem confirmação",
-    "clear": "Limpar seleção; limpa a pesquisa de processos primeiro se houver uma ativa. Sem nada para limpar, minimiza a janela para a barra de tarefas.",
+    "clear": "Limpar seleção; limpa a pesquisa de processos primeiro se houver uma ativa. Sem nada para limpar, minimiza a janela.",
     "scrollSideways": "Com o ponteiro sobre uma lista, rolar horizontalmente para ver as outras colunas",
     "history": "Quando o gráfico de histórico está em foco",
     "time": "Selecionar o ponto anterior / seguinte no tempo",
@@ -173,18 +173,18 @@
       "order": "Mantenha os modificadores (Ctrl, Alt, Shift ou Win) pressionados primeiro e depois pressione a outra tecla.",
       "multipleKeys": "Um atalho global pode conter apenas uma tecla comum.",
       "lockKey": "Caps Lock, Num Lock e Scroll Lock não fazem parte de uma combinação e são ignoradas.",
-      "maybeTaken": "Se nada acontecer ao pressionar uma combinação, o Windows ou outro aplicativo pode já estar usando-a."
+      "maybeTaken": "Se nada acontecer ao pressionar uma combinação, o sistema ou outro aplicativo pode já estar usando-a."
     },
     "warning": {
       "common": "{shortcut} tem uso próprio em muitos aplicativos. Como atalho global, deixará de funcionar nesses programas.",
       "inApp": "{shortcut} alterna páginas ou inicia pesquisas no Argus. Como atalho global, deixará de fazer isso.",
       "imeSwitch": "Ctrl+Espaço geralmente alterna o método de entrada. Como atalho global, deixará de fazer isso.",
       "numpad": "As teclas numéricas e o ponto decimal do teclado numérico acionam o atalho apenas quando Num Lock está ativado.",
-      "printScreen": "{shortcut} pode entrar em conflito com a captura de tela do Windows ou com aplicativos de captura."
+      "printScreen": "{shortcut} pode entrar em conflito com a captura de tela do sistema ou com aplicativos de captura."
     },
     "error": {
       "invalid": "{shortcut} não pode ser usado como atalho: {reason}",
-      "taken": "{shortcut} está em uso pelo Windows ou por outro aplicativo (incluindo outra instância do Argus em execução). Escolha outra combinação.",
+      "taken": "{shortcut} está em uso pelo sistema ou por outro aplicativo (incluindo outra instância do Argus em execução). Escolha outra combinação.",
       "failed": "Não foi possível registrar {shortcut} (erro {code}).",
       "saveFailed": "Não foi possível salvar a configuração. O atalho permanece inalterado."
     },
@@ -194,7 +194,7 @@
       "unsupported": "{key} não pode ser usada em um atalho global.",
       "lockKey": "Caps Lock, Num Lock e Scroll Lock não podem fazer parte de uma combinação.",
       "needsModifier": "A combinação precisa incluir Ctrl, Alt ou Win (exceto F13–F24 e Shift+F1–F11). Outras combinações apenas com Shift interfeririam na digitação em todos os aplicativos.",
-      "reserved": "{shortcut} é usado pelo Windows ou pela maioria dos aplicativos.",
+      "reserved": "{shortcut} é usado pelo sistema ou pela maioria dos aplicativos.",
       "taskManager": "Ctrl+Shift+Esc abre o Gerenciador de Tarefas. Para fazê-lo abrir o Argus, ative “Substituir o Gerenciador de Tarefas” em Configurações → Permissões.",
       "editing": "{shortcut} é usado para copiar, colar e outras ações de edição."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Animações da interface",
-      "desc": "Transições de páginas e caixas de diálogo, marcador de seleção deslizante e animações de ícones. Segue a configuração de efeitos de animação do Windows por padrão."
+      "desc": "Transições de páginas e caixas de diálogo, marcador de seleção deslizante e animações de ícones. Segue a configuração de animações do sistema por padrão."
     },
     "chart": {
       "title": "Animações dos gráficos",
@@ -325,7 +325,7 @@
     "intervalDesc": "Intervalos mais curtos produzem gráficos mais detalhados, mas fazem o próprio Argus consumir mais recursos.",
     "minimized": {
       "title": "Taxa de atualização quando minimizado",
-      "desc": "Vale enquanto a janela está minimizada na barra de tarefas. Intervalos maiores reduzem o uso em segundo plano, mas atrasam regras para novos processos e a amostragem do histórico."
+      "desc": "Vale enquanto a janela está minimizada. Intervalos maiores reduzem o uso em segundo plano, mas atrasam regras para novos processos e a amostragem do histórico."
     },
     "tray": {
       "title": "Taxa de atualização na bandeja do sistema",
@@ -622,7 +622,7 @@
     }
   },
   "about": {
-    "tagline": "Um gerenciador de tarefas rápido, moderno e rico em informações para Windows.",
+    "tagline": "Um gerenciador de tarefas rápido, moderno e rico em informações.",
     "admin": "Executando como administrador.",
     "service": "Executando como usuário padrão. O serviço privilegiado está conectado e executa ações que exigem direitos de administrador.",
     "helper": "Direitos de administrador pelo serviço privilegiado: ele está conectado, lê os dados que exigem root e executa ações em processos do sistema.",
@@ -685,7 +685,7 @@
       "copy": "Copiar informações de diagnóstico",
       "unknown": "Desconhecido",
       "version": "Versão completa do Argus",
-      "windows": "Versão do Windows",
+      "windows": "Versão do sistema",
       "build": "Tipo de compilação",
       "installation": "Instalação",
       "installed": "Versão instalada",
@@ -699,7 +699,7 @@
       "board": "Placa-mãe e BIOS",
       "display": "Resolução do monitor atual",
       "window": "Área cliente da janela",
-      "systemScale": "Escala do Windows",
+      "systemScale": "Escala do sistema",
       "fontSize": "Tamanho da fonte",
       "language": "Idioma da interface",
       "refresh": "Intervalo de atualização em primeiro plano",
@@ -1025,7 +1025,7 @@
   },
   "typeGroups": {
     "title": "Agrupar processos por tipo",
-    "desc": "Nas exibições Aplicativos e Lista, agrupa os processos em aplicativos, processos em segundo plano e processos do Windows. O modo automático agrupa apenas ao ordenar por nome.",
+    "desc": "Nas exibições Aplicativos e Lista, agrupa os processos em aplicativos, processos em segundo plano e processos do sistema. O modo automático agrupa apenas ao ordenar por nome.",
     "auto": "Automático",
     "on": "Sempre agrupar",
     "off": "Não agrupar"

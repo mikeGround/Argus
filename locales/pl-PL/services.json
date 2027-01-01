@@ -73,7 +73,7 @@
     "notFound": "Nie znaleziono usługi {name}.",
     "refused": "Argus nie może zmienić usługi {name}.",
     "serviceOutdated": "Nie udało się zmienić usługi {name}: odmowa dostępu. Wersja usługi uprzywilejowanej jest niezgodna; zaktualizuj usługę i spróbuj ponownie.",
-    "accessDeniedPrivileged": "Windows odrzucił zmianę usługi „{name}”. Usługa może być chroniona przez Windows lub oprogramowanie zabezpieczające."
+    "accessDeniedPrivileged": "System odrzucił zmianę usługi „{name}”. Usługa może być chroniona przez system lub oprogramowanie zabezpieczające."
   },
   "failed": {
     "start": "Nie udało się uruchomić usługi {name}: {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "Nie znaleziono usługi.",
     "refused": "Argus nie zezwala na tę operację na usłudze.",
-    "accessDeniedPrivileged": "Windows odrzucił operację. Usługa może być chroniona przez Windows lub oprogramowanie zabezpieczające."
+    "accessDeniedPrivileged": "System odrzucił operację. Usługa może być chroniona przez system lub oprogramowanie zabezpieczające."
   }
 }

@@ -6,7 +6,7 @@
     "done": "{name} ha finalizado.",
     "failed": "No se pudo finalizar {name}. {error}",
     "error": {
-      "critical": "Es un proceso crítico del sistema. Finalizarlo provocaría un fallo de Windows, por lo que se ha bloqueado la operación.",
+      "critical": "Es un proceso crítico del sistema. Finalizarlo provocaría un fallo del sistema, por lo que se ha bloqueado la operación.",
       "criticalityUnknown": "Argus no pudo comprobar si es un proceso crítico del sistema, por lo que se ha bloqueado la operación."
     }
   },
@@ -105,8 +105,8 @@
     },
     "confirm": "Suspender",
     "error": {
-      "refused": "Es un proceso del sistema, está congelado por Windows o, si se suspende, la pantalla o Argus dejarían de responder.",
-      "critical": "{name} es un proceso crítico del sistema. Suspenderlo haría que Windows dejara de responder, por lo que se ha bloqueado la operación.",
+      "refused": "Es un proceso del sistema, está congelado por el sistema o, si se suspende, la pantalla o Argus dejarían de responder.",
+      "critical": "{name} es un proceso crítico del sistema. Suspenderlo haría que el sistema dejara de responder, por lo que se ha bloqueado la operación.",
       "stillSuspended": "Es posible que {name} siga suspendido: no se pudieron reanudar algunos subprocesos o leer su estado. Inténtelo de nuevo."
     },
     "on": {
@@ -273,7 +273,7 @@
   },
   "error": {
     "accessDenied": "Acceso denegado. Active el servicio privilegiado en Configuración o ejecute Argus como administrador.",
-    "accessDeniedPrivileged": "Windows rechazó la operación, incluso con permisos de administrador. Es posible que Windows o un programa de seguridad protejan este proceso.",
+    "accessDeniedPrivileged": "El sistema rechazó la operación, incluso con permisos de administrador. Es posible que el sistema o un programa de seguridad protejan este proceso.",
     "serviceOutdated": "Acceso denegado. La versión del servicio privilegiado no es compatible; actualice el servicio y vuelva a intentarlo.",
     "refused": "Argus no permite esta operación en este proceso.",
     "notFound": "El proceso ya ha finalizado.",

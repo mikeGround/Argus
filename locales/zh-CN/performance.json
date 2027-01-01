@@ -238,7 +238,7 @@
     "eCore": "E 核",
     "lpCore": "LP E 核",
     "baseSourceCpuid": "来源：CPUID 额定频率",
-    "baseSourceWindows": "来源：Windows 电源接口报告的额定频率",
+    "baseSourceWindows": "来源：系统电源接口报告的额定频率",
     "limits": {
       "thermal": "温度限制",
       "prochot": "PROCHOT 信号",
@@ -298,10 +298,10 @@
     "committed": "已提交",
     "committedPageFile": "分页文件 {value}",
     "committedValue": "已提交 {value}",
-    "committedDescription": "Windows 已向进程和系统自身承诺提供的内存。每个已提交的页面都需要物理内存或分页文件中的空间。",
+    "committedDescription": "系统已向进程和自身承诺提供的内存。每个已提交的页面都需要物理内存或磁盘空间。",
     "commitLimitValue": "提交限制 {value}",
     "commitLimitSplit": "物理内存 {memory} 加分页文件 {file}",
-    "commitLimitDescription": "剩余 {left}；自 Windows 启动以来，已提交内存的峰值为 {peak}",
+    "commitLimitDescription": "剩余 {left}；自系统启动以来，已提交内存的峰值为 {peak}",
     "pageFileUsage": "分页文件：使用中 {used}（峰值 {peak}），已分配 {size}",
     "pageFileDescription": "有多个分页文件时，峰值为各文件峰值之和",
     "cached": "已缓存",
@@ -584,10 +584,10 @@
   "gpu": {
     "utilizationHint": "取最忙引擎并结合进程与驱动读数。",
     "utilSource": {
-      "windows": "Windows 引擎",
+      "windows": "系统引擎",
       "process": "进程引擎计数",
       "nvml": "NVIDIA 核心",
-      "linux": "Linux 引擎"
+      "linux": "系统引擎"
     },
     "engineUtilization": "引擎利用率",
     "dedicatedMemory": "专用 GPU 内存",
@@ -611,7 +611,7 @@
     "sharedMemoryClockHint": "按内存控制器配置换算的频率，DDR 传输率约为其两倍。",
     "gtActivity": "GT 活动率",
     "mediaActivity": "媒体活动率",
-    "activityHint": "统计口径与 Windows 引擎利用率不同。",
+    "activityHint": "统计口径与 GPU 引擎利用率不同。",
     "minCoreClock": "最低工作频率",
     "referenceClock": "基准时钟",
     "performanceLimits": "性能限制",

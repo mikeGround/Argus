@@ -322,7 +322,7 @@
     "standardRights": "Argus eseguito con autorizzazioni standard non può scrivere in questa cartella, quindi la cronologia non verrebbe salvata dopo un avvio con autorizzazioni standard. Scegliere un'altra cartella.",
     "move": "Impossibile spostare la cronologia. Verificare se la destinazione contiene file con gli stessi nomi e i diritti di accesso di entrambe le cartelle.",
     "save": "Impossibile salvare le impostazioni della cronologia.",
-    "open": "Impossibile aprire la cartella della cronologia in Esplora file.",
+    "open": "Impossibile aprire la cartella della cronologia nel gestore di file.",
     "clear": "Impossibile cancellare la cronologia. Verificare le autorizzazioni della cartella e se i file sono in uso."
   },
   "picker": {

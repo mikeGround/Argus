@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Tema",
-    "system": "Come Windows",
+    "system": "Come il sistema",
     "light": "Chiaro",
     "dark": "Scuro",
     "notSaved": "Il tema è stato modificato ma non è stato possibile salvarlo; Argus potrebbe tornare al tema precedente al prossimo avvio. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Avvia all'accesso a Windows",
+      "title": "Avvia all’accesso",
       "desc": "Si avvia silenziosamente nell'area di notifica.",
       "portableNote": "La versione portatile registra il percorso di questo eseguibile nell'avvio automatico; disattivare questa opzione prima di spostarlo o eliminarlo.",
       "error": "Impossibile modificare l'impostazione di avvio: {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Copia i dettagli della selezione",
     "endTable": "Processi: termina la selezione, con conferma",
     "endDirect": "Processi: termina la selezione senza conferma",
-    "clear": "Annulla la selezione; cancella prima la ricerca dei processi se è attiva. Se non c'è nulla da annullare, riduci a icona la finestra sulla barra delle applicazioni.",
+    "clear": "Annulla la selezione; cancella prima la ricerca dei processi se è attiva. Se non c'è nulla da annullare, riduci a icona la finestra.",
     "scrollSideways": "Con il puntatore su un elenco, scorri orizzontalmente verso le altre colonne",
     "history": "Quando il grafico cronologia ha lo stato attivo",
     "time": "Seleziona il punto temporale precedente / successivo",
@@ -173,18 +173,18 @@
       "order": "Tenere premuti prima i tasti modificatori (Ctrl, Alt, Shift o Win), poi premere l'altro tasto.",
       "multipleKeys": "Una scorciatoia globale può avere un solo tasto normale.",
       "lockKey": "Bloc Maiusc, Bloc Num e Bloc Scorr non fanno parte di una combinazione e vengono ignorati.",
-      "maybeTaken": "Se non accade nulla dopo aver premuto una combinazione, Windows o un'altra app potrebbe già utilizzarla."
+      "maybeTaken": "Se non accade nulla dopo aver premuto una combinazione, il sistema o un'altra app potrebbe già utilizzarla."
     },
     "warning": {
       "common": "{shortcut} ha una propria funzione in molte app. Come scorciatoia globale, smetterà di funzionare in quelle app.",
       "inApp": "{shortcut} cambia pagina o avvia la ricerca in Argus. Come scorciatoia globale, non svolgerà più questa funzione.",
       "imeSwitch": "Ctrl+Spazio solitamente cambia il metodo di input. Come scorciatoia globale, non svolgerà più questa funzione.",
       "numpad": "Le cifre del tastierino numerico e il separatore decimale attivano la scorciatoia solo con Bloc Num attivo.",
-      "printScreen": "{shortcut} potrebbe entrare in conflitto con lo strumento di cattura di Windows o un'app per schermate."
+      "printScreen": "{shortcut} potrebbe entrare in conflitto con lo strumento di cattura del sistema o un'app per schermate."
     },
     "error": {
       "invalid": "Impossibile usare {shortcut} come scorciatoia: {reason}",
-      "taken": "{shortcut} è in uso da Windows o da un'altra app (forse un'altra istanza di Argus in esecuzione). Scegliere una combinazione diversa.",
+      "taken": "{shortcut} è in uso dal sistema o da un'altra app (forse un'altra istanza di Argus in esecuzione). Scegliere una combinazione diversa.",
       "failed": "Impossibile registrare {shortcut} (errore {code}).",
       "saveFailed": "Impossibile salvare l'impostazione. La scorciatoia è rimasta invariata."
     },
@@ -194,7 +194,7 @@
       "unsupported": "{key} non può essere usato in una scorciatoia globale.",
       "lockKey": "Bloc Maiusc, Bloc Num e Bloc Scorr non possono far parte di una combinazione.",
       "needsModifier": "Una combinazione richiede Ctrl, Alt o Win (eccetto F13–F24 e Shift+F1–F11). Altre combinazioni con il solo Shift interferirebbero con la digitazione in ogni app.",
-      "reserved": "{shortcut} è riservato da Windows o utilizzato dalla maggior parte delle app.",
+      "reserved": "{shortcut} è riservato dal sistema o utilizzato dalla maggior parte delle app.",
       "taskManager": "Ctrl+Shift+Esc apre Gestione attività. Per fare in modo che apra Argus, attivare «Sostituisci Gestione attività» in Impostazioni → Autorizzazioni.",
       "editing": "{shortcut} è utilizzato per copiare, incollare e altre operazioni di modifica."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Animazioni interfaccia",
-      "desc": "Transizioni di pagine e finestre di dialogo, indicatore di selezione scorrevole e movimento delle icone. Segue l'impostazione Effetti di animazione di Windows per impostazione predefinita."
+      "desc": "Transizioni di pagine e finestre di dialogo, indicatore di selezione scorrevole e movimento delle icone. Segue l'impostazione delle animazioni del sistema per impostazione predefinita."
     },
     "chart": {
       "title": "Animazioni grafici",
@@ -325,7 +325,7 @@
     "intervalDesc": "Intervalli più brevi offrono grafici più dettagliati ma fanno sì che Argus stesso utilizzi più risorse.",
     "minimized": {
       "title": "Frequenza di aggiornamento quando ridotto a icona",
-      "desc": "Si applica mentre la finestra è ridotta a icona sulla barra delle applicazioni. Intervalli più lunghi riducono il carico in background, mentre le regole per i nuovi processi e il campionamento della cronologia rallentano di conseguenza."
+      "desc": "Si applica mentre la finestra è ridotta a icona. Intervalli più lunghi riducono il carico in background, mentre le regole per i nuovi processi e il campionamento della cronologia rallentano di conseguenza."
     },
     "tray": {
       "title": "Frequenza di aggiornamento nell'area di notifica",
@@ -622,7 +622,7 @@
     }
   },
   "about": {
-    "tagline": "Un gestore attività per Windows veloce, moderno e ricco di informazioni.",
+    "tagline": "Un gestore attività veloce, moderno e ricco di informazioni.",
     "admin": "In esecuzione come amministratore.",
     "service": "In esecuzione come utente standard. Il servizio privilegiato è connesso ed esegue le azioni che richiedono diritti di amministratore.",
     "helper": "Diritti di amministratore tramite il servizio con privilegi: è connesso, legge i dati che richiedono root ed esegue azioni sui processi di sistema.",
@@ -685,7 +685,7 @@
       "copy": "Copia informazioni diagnostiche",
       "unknown": "Sconosciuto",
       "version": "Versione completa di Argus",
-      "windows": "Versione di Windows",
+      "windows": "Versione del sistema",
       "build": "Tipo di build",
       "installation": "Installazione",
       "installed": "Versione installata",
@@ -699,7 +699,7 @@
       "board": "Scheda madre e BIOS",
       "display": "Risoluzione schermo corrente",
       "window": "Area client della finestra",
-      "systemScale": "Ridimensionamento Windows",
+      "systemScale": "Ridimensionamento del sistema",
       "fontSize": "Dimensione carattere",
       "language": "Lingua dell'interfaccia",
       "refresh": "Intervallo di aggiornamento in primo piano",
@@ -1025,7 +1025,7 @@
   },
   "typeGroups": {
     "title": "Raggruppa processi per tipo",
-    "desc": "Nelle viste App ed Elenco, raggruppa i processi in app, processi in background e processi di Windows. La modalità automatica raggruppa solo quando l'ordinamento è per nome.",
+    "desc": "Nelle viste App ed Elenco raggruppa i processi in app, processi in background e processi di sistema. La modalità automatica raggruppa solo con l’ordinamento per nome.",
     "auto": "Automatico",
     "on": "Raggruppa sempre",
     "off": "Non raggruppare mai"

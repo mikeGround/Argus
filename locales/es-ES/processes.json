@@ -14,7 +14,7 @@
   "visibility": {
     "toggle": "Ocultar procesos del sistema",
     "show": "Mostrar procesos del sistema",
-    "processHint": "Oculta los componentes de Windows y los procesos de la lista adicional, excepto los de «Mostrar siempre». Solo afecta a la visualización.",
+    "processHint": "Oculta los componentes del sistema y los procesos de la lista adicional, excepto los de «Mostrar siempre». Solo afecta a la visualización.",
     "networkHint": "Ocultar conexiones propiedad de procesos del sistema y entradas sin proceso propietario (PID 0). Solo cambia la lista mostrada.",
     "edit": "Editar reglas de ocultación",
     "description": "Procesos y Conexiones comparten estas reglas. Cada página tiene su propio interruptor.",
@@ -155,7 +155,7 @@
     },
     "sessionId": {
       "label": "ID de sesión",
-      "title": "Número de la sesión de Windows a la que pertenece el proceso."
+      "title": "Número de la sesión a la que pertenece el proceso."
     },
     "createTime": {
       "label": "Hora de inicio",
@@ -375,7 +375,7 @@
     },
     "type": {
       "label": "Tipo",
-      "title": "Clasificación del Administrador de tareas: aplicación, proceso en segundo plano o proceso de Windows."
+      "title": "Clasificación: aplicación, proceso en segundo plano o proceso del sistema."
     },
     "signature": {
       "label": "Firma digital",
@@ -396,7 +396,7 @@
     },
     "userName": {
       "label": "Nombre de usuario",
-      "title": "Cuenta de Windows con la que se ejecuta el proceso."
+      "title": "Cuenta con la que se ejecuta el proceso."
     },
     "npuEngine": {
       "title": "El motor NPU más ocupado del proceso.",
@@ -421,7 +421,7 @@
   "section": {
     "apps": "Aplicaciones",
     "background": "Procesos en segundo plano",
-    "windows": "Procesos de Windows",
+    "windows": "Procesos del sistema",
     "entries": {
       "one": "{count} elemento",
       "many": "{count} elementos",
@@ -561,8 +561,8 @@
     "virtualAliases": "memoria virtual bytes virtuales reserva de direcciones",
     "npuUnavailable": "No se detectó ninguna NPU. Las columnas de NPU seleccionadas están ocultas."
   },
-  "basePriorityBetween": "Prioridad base establecida por Windows, entre {below} y {above}.",
-  "basePriorityCustom": "Prioridad base establecida por Windows para este proceso.",
+  "basePriorityBetween": "Prioridad base establecida por el sistema, entre {below} y {above}.",
+  "basePriorityCustom": "Prioridad base establecida por el sistema para este proceso.",
   "leak": {
     "kind": {
       "handles": "Fuga de identificadores",
@@ -634,7 +634,7 @@
   "type": {
     "apps": "Aplicación",
     "background": "Proceso en segundo plano",
-    "windows": "Proceso de Windows"
+    "windows": "Proceso del sistema"
   },
   "appMark": {
     "windows": {
@@ -642,7 +642,7 @@
       "many": "Aplicación: {count} ventanas en la barra de tareas",
       "other": "Aplicación: {count} ventanas en la barra de tareas"
     },
-    "suspended": "Aplicación: suspendida por Windows"
+    "suspended": "Aplicación: suspendida por el sistema"
   },
   "featured": {
     "title": "Procesos destacados",
@@ -737,7 +737,7 @@
     "hint": "Arrastre para elegir varios; Alt: un subproceso",
     "hintCores": "Arrastre para elegir varios",
     "note": {
-      "all": "Sin límite: Windows usa todos los núcleos.",
+      "all": "Sin límite: el sistema usa todos los núcleos.",
       "sets": "Normalmente se ejecuta solo en los núcleos elegidos. Dura hasta que el proceso finaliza.",
       "affinity": "Los subprocesos que el programa ha asignado por sí mismo pasan a los núcleos elegidos; restaurar el valor predeterminado no recupera sus asignaciones.",
       "group": "La afinidad de CPU se limita a un solo grupo de procesadores. Una vez establecida, el proceso no podrá usar otros grupos hasta que se reinicie.",

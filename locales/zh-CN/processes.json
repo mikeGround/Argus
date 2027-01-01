@@ -14,7 +14,7 @@
   "visibility": {
     "toggle": "隐藏系统进程",
     "show": "显示系统进程",
-    "processHint": "隐藏 Windows 系统组件及额外隐藏名单中的进程，保留始终显示名单。仅影响列表显示。",
+    "processHint": "隐藏系统组件及额外隐藏名单中的进程，保留始终显示名单。仅影响列表显示。",
     "networkHint": "隐藏系统进程的连接及 PID 为 0 的无所属进程记录。仅影响列表显示。",
     "edit": "编辑隐藏规则",
     "description": "进程页和连接页共用以下规则，分别保存隐藏开关。",
@@ -147,7 +147,7 @@
     },
     "sessionId": {
       "label": "会话 ID",
-      "title": "进程所属的 Windows 会话编号。"
+      "title": "进程所属的会话编号。"
     },
     "createTime": {
       "label": "启动时间",
@@ -367,7 +367,7 @@
     },
     "type": {
       "label": "类型",
-      "title": "系统任务管理器的分类：应用、后台进程或 Windows 进程。"
+      "title": "进程的分类：应用、后台进程或系统进程。"
     },
     "signature": {
       "label": "数字签名",
@@ -388,7 +388,7 @@
     },
     "userName": {
       "label": "用户名",
-      "title": "运行此进程的 Windows 账户。"
+      "title": "运行此进程的账户。"
     },
     "npuEngine": {
       "title": "进程当前最忙的 NPU 引擎。",
@@ -409,7 +409,7 @@
   "section": {
     "apps": "应用",
     "background": "后台进程",
-    "windows": "Windows 进程",
+    "windows": "系统进程",
     "entries": "{count} 项"
   },
   "user": {
@@ -541,8 +541,8 @@
     "virtualAliases": "虚拟内存 虚拟字节 地址预留",
     "npuUnavailable": "未检测到 NPU，已选 NPU 列暂不显示。"
   },
-  "basePriorityBetween": "Windows 设置的基本优先级，介于{below}与{above}之间。",
-  "basePriorityCustom": "Windows 为此进程设置的基本优先级。",
+  "basePriorityBetween": "系统设置的基本优先级，介于{below}与{above}之间。",
+  "basePriorityCustom": "系统为此进程设置的基本优先级。",
   "leak": {
     "kind": {
       "handles": "句柄泄漏",
@@ -598,11 +598,11 @@
   "type": {
     "apps": "应用",
     "background": "后台进程",
-    "windows": "Windows 进程"
+    "windows": "系统进程"
   },
   "appMark": {
     "windows": "应用：有 {count} 个任务栏窗口",
-    "suspended": "应用：已被 Windows 挂起"
+    "suspended": "应用：已被系统挂起"
   },
   "featured": {
     "title": "关注的进程",
@@ -677,7 +677,7 @@
     "hint": "拖动可连续选择，按住 Alt 单选线程",
     "hintCores": "拖动可连续选择",
     "note": {
-      "all": "不限制核心，由 Windows 在全部核心上调度。",
+      "all": "不限制核心，由系统在全部核心上调度。",
       "sets": "通常只在所选核心上运行，进程退出后失效。",
       "affinity": "程序自行绑定的线程会改用所选核心，恢复默认后也不会还原其原有绑定。",
       "group": "CPU 相关性只能在同一处理器组内选择。设置后，进程重新启动前无法再使用其他处理器组。",

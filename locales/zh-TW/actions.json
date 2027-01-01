@@ -61,8 +61,8 @@
     "bodyGroup": "將暫停 {name} 的全部 {count} 個處理程序直到繼續，其視窗將無回應，網路連線可能中斷。",
     "confirm": "暫停",
     "error": {
-      "refused": "此處理程序為系統處理程序、已由 Windows 凍結，或暫停後畫面或 Argus 會停止回應。",
-      "critical": "{name} 是系統關鍵處理程序，暫停該處理程序會使 Windows 停止回應，操作已封鎖。",
+      "refused": "此處理程序為系統處理程序、已由系統凍結，或暫停後畫面或 Argus 會停止回應。",
+      "critical": "{name} 是系統關鍵處理程序，暫停該處理程序會使系統停止回應，操作已封鎖。",
       "stillSuspended": "{name} 可能仍處於暫停狀態：部分執行緒未能繼續，或無法讀取其狀態。請重試。"
     },
     "on": {
@@ -177,7 +177,7 @@
   },
   "error": {
     "accessDenied": "沒有權限。請在設定中啟用特殊權限服務，或以系統管理員身分執行 Argus。",
-    "accessDeniedPrivileged": "即使以系統管理員權限執行，Windows 仍拒絕了此操作。該處理程序可能受到系統或安全性軟體保護。",
+    "accessDeniedPrivileged": "即使以系統管理員權限執行，系統仍拒絕了此操作。該處理程序可能受到系統或安全性軟體保護。",
     "serviceOutdated": "沒有權限。特殊權限服務版本不相容，請更新服務後重試。",
     "refused": "Argus 不允許對此處理程序執行此操作。",
     "notFound": "該處理程序已經結束。",

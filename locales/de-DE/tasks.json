@@ -5,10 +5,10 @@
   "placeholder": "explorer.exe oder ein App-Pfad",
   "browse": "Durchsuchen…",
   "administrator": "Als Administrator ausführen",
-  "administratorHint": "Vor dem Start ist eine Windows-Autorisierung erforderlich.",
+  "administratorHint": "Vor dem Start ist eine Autorisierung erforderlich.",
   "run": "Ausführen",
   "running": "Wird gestartet…",
-  "waiting": "Warten auf den Abschluss des Starts oder der Freigabe durch Windows.",
+  "waiting": "Warten auf den Abschluss des Starts oder der Freigabe durch das System.",
   "started": "Neue Aufgabe übermittelt.",
   "code": "Fehlercode: {code}",
   "explorer": {
@@ -32,16 +32,16 @@
   "error": {
     "invalid": "Geben Sie einen gültigen App-Namen, Pfad oder Befehl mit bis zu 8192 Zeichen ein.",
     "emptyUser": "Geben Sie einen gültigen Zielbenutzernamen ein (z. B. DOMÄNE\\Benutzer oder ein lokales Konto).",
-    "cancelled": "Windows-Autorisierung wurde abgebrochen. Die Aufgabe wurde nicht gestartet.",
+    "cancelled": "Die Autorisierung wurde abgebrochen. Die Aufgabe wurde nicht gestartet.",
     "notFound": "Die App oder der Pfad konnte nicht gefunden werden. Überprüfen Sie die Eingabe oder wählen Sie Durchsuchen.",
-    "accessDenied": "Windows hat den Start verweigert. Überprüfen Sie die Zugriffsberechtigungen.",
+    "accessDenied": "Der Start wurde verweigert. Überprüfen Sie die Zugriffsberechtigungen.",
     "logonFailed": "Der Benutzername oder das Kennwort ist falsch, oder das Konto darf sich nicht interaktiv anmelden.",
     "identityUnavailable": "Für die ausgewählte Systemidentität konnte kein Token abgerufen werden. Stellen Sie sicher, dass der zugehörige Windows-Dienst nicht deaktiviert ist.",
     "standardUnavailable": "Die Startumgebung mit Standardberechtigungen konnte nicht vorbereitet werden.",
     "elevationRequired": "Diese App erfordert Administratorrechte. Wählen Sie „Als Administrator ausführen“ und versuchen Sie es erneut.",
     "noAssociation": "Diesem Element ist keine Anwendung zum Öffnen zugeordnet.",
     "busy": "Eine weitere Startanfrage ist noch in Bearbeitung. Versuchen Sie es in Kürze noch einmal.",
-    "os": "Windows konnte diese Aufgabe nicht starten."
+    "os": "Diese Aufgabe konnte nicht gestartet werden."
   },
   "identity": {
     "label": "Ausführen als",

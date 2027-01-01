@@ -318,7 +318,7 @@
     "standardRights": "Mit Standardrechten kann Argus nicht in diesen Ordner schreiben; nach einem Start mit Standardrechten würde der Verlauf nicht gespeichert. Wählen Sie einen anderen Ordner.",
     "move": "Der Verlauf konnte nicht verschoben werden. Prüfen Sie, ob das Ziel Dateien mit gleichem Namen enthält, und die Zugriffsrechte beider Ordner.",
     "save": "Die Verlaufseinstellungen konnten nicht gespeichert werden.",
-    "open": "Der Verlaufsordner konnte nicht im Datei-Explorer geöffnet werden.",
+    "open": "Der Verlaufsordner konnte nicht im Dateimanager geöffnet werden.",
     "clear": "Der Verlauf konnte nicht gelöscht werden. Prüfen Sie die Ordnerberechtigungen und ob Dateien verwendet werden."
   },
   "picker": {

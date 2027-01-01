@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Tema",
-    "system": "Windows ile aynı",
+    "system": "Sistemle aynı",
     "light": "Açık",
     "dark": "Koyu",
     "notSaved": "Tema değiştirildi ancak kaydedilemedi; Argus bir sonraki başlangıçta önceki temaya dönebilir. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Windows'ta oturum açılınca başlat",
+      "title": "Oturum açıldığında başlat",
       "desc": "Sistem tepsisinde sessizce başlar.",
       "portableNote": "Taşınabilir sürüm bu dosyanın yolunu başlangıca yazar; dosyayı taşımadan veya silmeden önce kapatın.",
       "error": "Başlangıç ayarı değiştirilemedi: {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Seçimin ayrıntılarını kopyala",
     "endTable": "İşlemler: seçimi onayla sonlandır",
     "endDirect": "İşlemler: seçimi onay olmadan sonlandır",
-    "clear": "Seçimi temizle; etkin bir işlem araması varsa önce onu temizle. Temizlenecek bir şey yoksa pencereyi görev çubuğuna simge durumuna küçült.",
+    "clear": "Seçimi temizle; etkin bir işlem araması varsa önce onu temizle. Temizlenecek bir şey yoksa pencereyi simge durumuna küçült.",
     "scrollSideways": "İşaretçi bir listenin üzerindeyken diğer sütunlara yana kaydır",
     "history": "Geçmiş grafiği odaktayken",
     "time": "Önceki / sonraki zaman noktasını seç",
@@ -173,18 +173,18 @@
       "order": "Önce değiştirici tuşları (Ctrl, Alt, Shift veya Win) basılı tutun, ardından diğer tuşa basın.",
       "multipleKeys": "Genel bir kısayolda yalnızca bir sıradan tuş olabilir.",
       "lockKey": "Caps Lock, Num Lock ve Scroll Lock bileşimin parçası değildir ve yok sayılır.",
-      "maybeTaken": "Bir bileşime bastıktan sonra hiçbir şey olmuyorsa Windows veya başka bir uygulama onu kullanıyor olabilir."
+      "maybeTaken": "Bir bileşime bastıktan sonra hiçbir şey olmuyorsa sistem veya başka bir uygulama onu kullanıyor olabilir."
     },
     "warning": {
       "common": "{shortcut} birçok uygulamada kendi işlevine sahiptir. Genel kısayol olarak ayarlanırsa oralarda çalışmayı bırakır.",
       "inApp": "{shortcut}, Argus'ta sayfa değiştirir veya arama yapar. Genel kısayol olarak ayarlanırsa artık bunu yapmaz.",
       "imeSwitch": "Ctrl+Space genellikle giriş yöntemini değiştirir. Genel kısayol olarak ayarlanırsa artık bunu yapmaz.",
       "numpad": "Sayısal tuş takımındaki rakamlar ve ondalık ayırıcı, kısayolu yalnızca Num Lock açıkken tetikler.",
-      "printScreen": "{shortcut}, Windows ekran görüntüsü veya bir ekran görüntüsü uygulamasıyla çakışabilir."
+      "printScreen": "{shortcut}, sistem ekran görüntüsü veya bir ekran görüntüsü uygulamasıyla çakışabilir."
     },
     "error": {
       "invalid": "{shortcut} kısayol olarak kullanılamaz: {reason}",
-      "taken": "{shortcut}, Windows veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Farklı bir bileşim seçin.",
+      "taken": "{shortcut}, sistem veya başka bir uygulama (muhtemelen çalışan başka bir Argus) tarafından kullanılıyor. Farklı bir bileşim seçin.",
       "failed": "{shortcut} kaydedilemedi (hata {code}).",
       "saveFailed": "Ayar kaydedilemedi. Kısayol değişmedi."
     },
@@ -194,7 +194,7 @@
       "unsupported": "{key} genel bir kısayolda kullanılamaz.",
       "lockKey": "Caps Lock, Num Lock ve Scroll Lock bir bileşimin parçası olamaz.",
       "needsModifier": "Bir bileşim Ctrl, Alt veya Win içermelidir (F13–F24 ve Shift+F1–F11 hariç). Yalnızca Shift içeren diğer bileşimler her uygulamada yazmayı engeller.",
-      "reserved": "{shortcut}, Windows veya çoğu uygulama tarafından kullanılıyor.",
+      "reserved": "{shortcut}, sistem veya çoğu uygulama tarafından kullanılıyor.",
       "taskManager": "Ctrl+Shift+Esc, Görev Yöneticisi'ni açar. Argus'u açması için Ayarlar → İzinler'den “Görev Yöneticisi'ni değiştir”i açın.",
       "editing": "{shortcut} kopyalama, yapıştırma ve diğer düzenleme işlemleri için kullanılıyor."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Arayüz animasyonları",
-      "desc": "Sayfa ve iletişim kutusu geçişleri, kayan seçim işareti ve simge hareketi. Varsayılan olarak Windows Animasyon efektleri ayarını izler."
+      "desc": "Sayfa ve iletişim kutusu geçişleri, kayan seçim işareti ve simge hareketi. Varsayılan olarak sistemin animasyon ayarını izler."
     },
     "chart": {
       "title": "Grafik animasyonları",
@@ -325,7 +325,7 @@
     "intervalDesc": "Kısa aralıklar daha ayrıntılı grafikler verir ancak Argus'un kendisinin daha fazla kaynak kullanmasına neden olur.",
     "minimized": {
       "title": "Simge durumundayken yenileme hızı",
-      "desc": "Pencere görev çubuğuna simge durumuna küçültüldüğünde geçerlidir. Daha uzun aralıklar arka plan yükünü azaltır; ancak yeni işlemler için kurallar ve geçmiş kaydı buna bağlı olarak gecikir."
+      "desc": "Pencere simge durumuna küçültüldüğünde geçerlidir. Daha uzun aralıklar arka plan yükünü azaltır; ancak yeni işlemler için kurallar ve geçmiş kaydı buna bağlı olarak gecikir."
     },
     "tray": {
       "title": "Sistem tepsisindeyken yenileme hızı",
@@ -613,7 +613,7 @@
     }
   },
   "about": {
-    "tagline": "Hızlı, modern ve bilgi dolu bir Windows görev yöneticisi.",
+    "tagline": "Hızlı, modern ve bilgi dolu bir görev yöneticisi.",
     "admin": "Yönetici olarak çalışıyor.",
     "service": "Standart kullanıcı olarak çalışıyor. Ayrıcalıklı hizmet bağlı ve yönetici hakları gerektiren eylemleri yürütüyor.",
     "helper": "Ayrıcalıklı hizmet üzerinden yönetici hakları: hizmet bağlı, root gerektiren verileri okuyor ve sistem işlemleri üzerindeki eylemleri yürütüyor.",
@@ -676,7 +676,7 @@
       "copy": "Tanılama bilgilerini kopyala",
       "unknown": "Bilinmiyor",
       "version": "Tam Argus sürümü",
-      "windows": "Windows sürümü",
+      "windows": "Sistem sürümü",
       "build": "Derleme türü",
       "installation": "Kurulum",
       "installed": "Yüklü sürüm",
@@ -690,7 +690,7 @@
       "board": "Anakart ve BIOS",
       "display": "Geçerli ekran çözünürlüğü",
       "window": "Pencere istemci alanı",
-      "systemScale": "Windows ölçeklendirmesi",
+      "systemScale": "Sistem ölçeklendirmesi",
       "fontSize": "Yazı tipi boyutu",
       "language": "Arayüz dili",
       "refresh": "Ön plan yenileme aralığı",
@@ -1015,7 +1015,7 @@
   },
   "typeGroups": {
     "title": "İşlemleri türe göre grupla",
-    "desc": "Uygulamalar ve Liste görünümlerinde işlemleri uygulamalar, arka plan işlemleri ve Windows işlemleri olarak gruplar. Otomatik mod yalnızca ada göre sıralandığında gruplar.",
+    "desc": "Uygulamalar ve Liste görünümlerinde işlemleri uygulamalar, arka plan işlemleri ve sistem işlemleri olarak gruplar. Otomatik mod yalnızca ada göre sıralandığında gruplar.",
     "auto": "Otomatik",
     "on": "Her zaman grupla",
     "off": "Hiçbir zaman gruplama"

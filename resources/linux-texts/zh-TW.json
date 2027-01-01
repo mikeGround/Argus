@@ -1,63 +1,18 @@
 {
   "actions": {
-    "suspend": {
-      "error": {
-        "refused": "此處理程序為系統處理程序、已由 Linux 凍結，或暫停後畫面或 Argus 會停止回應。",
-        "critical": "{name} 是系統關鍵處理程序，暫停該處理程序會使 Linux 停止回應，操作已封鎖。"
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "即使以系統管理員權限執行，Linux 仍拒絕了此操作。該處理程序可能受到系統或安全性軟體保護。",
       "accessDenied": "沒有權限。"
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux 已向處理程序與系統本身承諾提供的記憶體。每個已認可的頁面都需要實體記憶體或置換空間中的空間。",
-      "commitLimitDescription": "剩餘 {left}；自 Linux 啟動以來，已認可記憶體的峰值為 {peak}",
       "commitLimitSplit": "實體記憶體 {memory} 加置換空間 {file}",
       "committedPageFile": "置換空間 {value}",
       "pageFileUsage": "置換空間：使用中 {used}（峰值 {peak}），共 {size}",
       "pageFileDescription": "有多個置換空間時，峰值為各置換空間峰值的總和"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Linux 引擎"
-      },
-      "activityHint": "統計口徑與 GPU 引擎使用率不同。"
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "處理程序所屬的 Linux 工作階段編號。"
-      },
-      "userName": {
-        "title": "執行此處理程序的 Linux 帳戶。"
-      },
-      "type": {
-        "title": "處理程序的分類：應用程式、背景處理程序或系統處理程序。"
-      }
-    },
-    "basePriorityBetween": "Linux 設定的基本優先順序，介於{below}與{above}之間。",
-    "basePriorityCustom": "Linux 為此處理程序設定的基本優先順序。",
-    "cores": {
-      "note": {
-        "all": "不限制核心，由 Linux 在全部核心上排程。"
-      }
-    },
-    "appMark": {
-      "suspended": "應用程式：已被 Linux 暫停"
-    },
-    "visibility": {
-      "processHint": "隱藏 Linux 系統元件與額外隱藏清單中的處理程序，保留一律顯示清單中的項目。僅影響清單顯示。"
-    },
-    "section": {
-      "windows": "系統處理程序"
-    },
-    "type": {
-      "windows": "系統處理程序"
-    },
     "featured": {
       "description": "逐項新增需要關注的程式。處理程序的檔案名稱包含所填文字即視為關注，不區分大小寫，例如 argus 包括 argus 與 argus-helperd。",
       "entryHint": "程式檔案名稱或其中一部分，多項以 | 分隔，例如 argus|code"
@@ -65,47 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "Linux 拒絕變更服務「{name}」。該服務可能受到系統或安全性軟體保護。",
       "accessDenied": "權限不足，無法變更服務「{name}」。"
-    },
-    "cause": {
-      "accessDeniedPrivileged": "Linux 拒絕了此操作。該服務可能受到系統或安全性軟體保護。"
     },
     "manageHint": "變更系統服務時，系統會要求授權；使用者服務無需授權。"
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "按下組合鍵後若沒有回應，該組合可能已被 Linux 或其他程式佔用。"
-      },
-      "error": {
-        "taken": "{shortcut} 已被 Linux 或其他程式（包括另一個執行中的 Argus）佔用，請選擇其他組合鍵。"
-      },
-      "issue": {
-        "reserved": "{shortcut} 用於 Linux 或大多數程式的常用操作。"
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "頁面和彈出視窗的轉場、滑動的選取標記，以及圖示的動態效果。預設跟隨 系統的動畫設定。"
-      }
-    },
-    "about": {
-      "tagline": "快速、現代、資訊豐富的 Linux 工作管理員。",
-      "diagnostics": {
-        "windows": "Linux 版本"
-      }
-    },
-    "theme": {
-      "system": "與系統一致"
-    },
-    "typeGroups": {
-      "desc": "在「應用程式」和「清單」檢視中依應用程式、背景處理程序和系統處理程序分組。自動模式僅在依名稱排序時分組。"
-    },
     "startup": {
-      "autostart": {
-        "title": "登入時啟動"
-      },
       "closeToTray": {
         "desc": "關閉視窗後 Argus 留在背景；桌面監視器、歷程記錄和規則繼續運作。",
         "off": "關閉視窗會結束 Argus；桌面監視器、歷程記錄和規則隨之停止。"
@@ -126,9 +46,6 @@
           "memoryDetailDesc": "已認可、快取、壓縮",
           "sensorsDesc": "CPU 溫度、風扇轉速與各裝置的溫度"
         }
-      },
-      "minimized": {
-        "desc": "視窗最小化時生效。間隔越長，背景負荷越低，但新處理程序規則與歷史取樣也會相應延後。"
       }
     },
     "privilege": {
@@ -139,15 +56,9 @@
       "repair": {
         "body": "修復會重新安裝服務檔案，並授權目前帳戶使用服務。需要系統管理員權限。"
       }
-    },
-    "shortcuts": {
-      "clear": "取消選取；處理程序清單有搜尋條件時先清除搜尋。沒有可取消的內容時，將視窗最小化。"
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "{shortcut} 已被 Linux 或其他程式（包括另一個執行中的 Argus）佔用，可在設定中更換組合鍵。"
-    },
     "privilege": {
       "body": "Argus 預設以標準權限執行，部分系統處理程序的資訊無法讀取，也無法結束或調整。可選的特殊權限服務在背景以 root 身分執行，安裝後可以：",
       "risk": "服務只檢查帳戶：以此帳戶執行的任何程式都能使用它，且操作不再另行授權。請僅在個人帳戶上安裝。",
@@ -161,7 +72,6 @@
     }
   },
   "details": {
-    "noAccess": "目前的權限無法讀取命令列和使用者資訊，可使用系統管理員權限重試。",
     "inspector": {
       "modules": "程式庫"
     },
@@ -171,21 +81,16 @@
     "toggle": {
       "error": {
         "accessDenied": "沒有權限變更啟動項目 {name}。",
-        "taskAccessDenied": "沒有權限變更排程工作 {name}。",
-        "taskAccessDeniedElevated": "沒有權限變更排程工作 {name}，以系統管理員身分執行時同樣被拒絕。"
+        "taskAccessDenied": "沒有權限變更排程工作 {name}。"
       }
     },
     "delete": {
       "error": {
         "accessDenied": "沒有權限刪除啟動項目 {name}。",
-        "taskAccessDenied": "沒有權限刪除排程工作 {name}。",
-        "taskAccessDeniedElevated": "沒有權限刪除排程工作 {name}，以系統管理員身分執行時同樣被拒絕。"
+        "taskAccessDenied": "沒有權限刪除排程工作 {name}。"
       }
     },
     "search": "搜尋名稱或命令"
-  },
-  "common": {
-    "languageSystem": "與系統一致"
   },
   "components": {
     "tray": {
@@ -208,22 +113,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "無法在檔案管理員中開啟歷程記錄資料夾。"
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "此處理程序負責執行桌面，結束它會關閉整個工作階段，因此已阻止該操作。"
     }
   },
   "tasks": {
-    "placeholder": "firefox 或程式路徑",
-    "error": {
-      "cancelled": "已取消授權，工作未啟動。",
-      "accessDenied": "啟動遭到拒絕，請檢查存取權限。",
-      "os": "未能啟動此工作。"
-    }
+    "placeholder": "firefox 或程式路徑"
   }
 }

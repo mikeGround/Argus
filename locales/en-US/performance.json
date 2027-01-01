@@ -250,7 +250,7 @@
     "eCore": "E-core",
     "lpCore": "LP E-core",
     "baseSourceCpuid": "Source: CPUID nominal frequency",
-    "baseSourceWindows": "Source: nominal frequency reported by Windows power information",
+    "baseSourceWindows": "Source: nominal frequency reported by the system’s power information",
     "limits": {
       "thermal": "Thermal limit",
       "prochot": "PROCHOT signal",
@@ -310,10 +310,10 @@
     "committed": "Committed",
     "committedPageFile": "Page file {value}",
     "committedValue": "Committed {value}",
-    "committedDescription": "Memory Windows has promised to processes and to itself. Each committed page needs room in RAM or in the page file.",
+    "committedDescription": "Memory the system has promised to processes and to itself. Each committed page needs room in RAM or on disk.",
     "commitLimitValue": "Commit limit {value}",
     "commitLimitSplit": "Physical memory {memory} plus page file {file}",
-    "commitLimitDescription": "{left} left; commit has peaked at {peak} since Windows started",
+    "commitLimitDescription": "{left} left; commit has peaked at {peak} since the system started",
     "pageFileUsage": "Page file {used} in use (peak {peak}), {size} allocated",
     "pageFileDescription": "With several page files, the peak is the sum of each file's peak",
     "cached": "Cached",
@@ -596,10 +596,10 @@
   "gpu": {
     "utilizationHint": "Uses the busiest engine alongside process and driver readings.",
     "utilSource": {
-      "windows": "Windows engines",
+      "windows": "System engines",
       "process": "Process engines",
       "nvml": "NVIDIA GPU core",
-      "linux": "Linux engines"
+      "linux": "System engines"
     },
     "engineUtilization": "Engine utilization",
     "dedicatedMemory": "Dedicated GPU memory",
@@ -623,7 +623,7 @@
     "sharedMemoryClockHint": "Calculated from memory controller settings; DDR transfer rate is roughly twice this clock.",
     "gtActivity": "GT activity",
     "mediaActivity": "Media activity",
-    "activityHint": "Measured differently from Windows engine utilization.",
+    "activityHint": "Measured differently from GPU engine utilization.",
     "minCoreClock": "Min operating clock",
     "referenceClock": "Reference clock",
     "performanceLimits": "Performance limits",

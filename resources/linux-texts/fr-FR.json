@@ -1,68 +1,18 @@
 {
   "actions": {
-    "end": {
-      "error": {
-        "critical": "Il s’agit d’un processus système critique. Son arrêt ferait planter Linux ; l’opération a été bloquée."
-      }
-    },
-    "suspend": {
-      "error": {
-        "refused": "Il s’agit d’un processus système, d’un processus gelé par Linux, ou d’un processus dont la suspension empêcherait l’écran ou Argus de répondre.",
-        "critical": "{name} est un processus système critique. Le suspendre bloquerait Linux ; l’opération a été bloquée."
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "Linux a refusé l’opération, même avec les droits d’administrateur. Ce processus est peut-être protégé par Linux ou par un logiciel de sécurité.",
       "accessDenied": "Accès refusé."
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Mémoire que Linux a promise aux processus et à lui-même. Chaque page validée a besoin de place dans la RAM ou dans l’espace d’échange.",
-      "commitLimitDescription": "Reste {left} ; pic de mémoire validée depuis le démarrage de Linux : {peak}",
       "commitLimitSplit": "Mémoire physique {memory} plus espace d’échange {file}",
       "committedPageFile": "Espace d’échange {value}",
       "pageFileUsage": "Espace d’échange : {used} utilisés (pic {peak}), {size} au total",
       "pageFileDescription": "Avec plusieurs espaces d’échange, le pic est la somme des pics de chacun"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Moteurs Linux"
-      },
-      "activityHint": "Mesuré différemment de l’utilisation des moteurs du GPU."
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "Session Linux qui contient le processus."
-      },
-      "userName": {
-        "title": "Compte Linux sous lequel le processus s’exécute."
-      },
-      "type": {
-        "title": "Classification : application, processus en arrière-plan ou processus système."
-      }
-    },
-    "basePriorityBetween": "Priorité de base définie par Linux, entre {below} et {above}.",
-    "basePriorityCustom": "Priorité de base définie par Linux pour ce processus.",
-    "cores": {
-      "note": {
-        "all": "Aucune limite : Linux utilise tous les cœurs."
-      }
-    },
-    "appMark": {
-      "suspended": "Application : suspendue par Linux"
-    },
-    "visibility": {
-      "processHint": "Masquez les composants et les processus Linux sur la liste de masquage supplémentaire, en conservant la liste toujours affichée. Modifie uniquement la liste affichée."
-    },
-    "section": {
-      "windows": "Processus système"
-    },
-    "type": {
-      "windows": "Processus système"
-    },
     "featured": {
       "description": "Ajoutez un à un les programmes à garder à l’œil. Un processus est suivi lorsque son nom de fichier contient une entrée, sans tenir compte de la casse : argus couvre argus et argus-helperd.",
       "entryHint": "Nom de fichier ou une partie ; séparez-en plusieurs par |, par ex. argus|code"
@@ -70,51 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "Linux a refusé la modification du service « {name} ». Ce service est peut-être protégé par Linux ou par un logiciel de sécurité.",
       "accessDenied": "Droits insuffisants pour modifier le service « {name} »."
-    },
-    "cause": {
-      "accessDeniedPrivileged": "Linux a refusé l’opération. Ce service est peut-être protégé par Linux ou par un logiciel de sécurité."
     },
     "manageHint": "Le système demande une autorisation pour modifier les services système ; les services utilisateur n’en ont pas besoin."
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "Si rien ne se passe après avoir appuyé sur une combinaison, Linux ou une autre application l’utilise peut-être."
-      },
-      "warning": {
-        "printScreen": "{shortcut} peut entrer en conflit avec la capture d’écran de Linux ou une application de capture d’écran."
-      },
-      "error": {
-        "taken": "{shortcut} est utilisé par Linux ou une autre application (éventuellement un autre Argus en cours d’exécution). Choisissez une combinaison différente."
-      },
-      "issue": {
-        "reserved": "{shortcut} est utilisé par Linux ou par la plupart des applications."
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "Transitions de page et de boîte de dialogue, marqueur de sélection coulissant et animation des icônes. Suit le réglage des animations du système par défaut."
-      }
-    },
-    "about": {
-      "tagline": "Un gestionnaire de tâches rapide, moderne et riche en informations pour Linux.",
-      "diagnostics": {
-        "windows": "Version de Linux",
-        "systemScale": "Mise à l’échelle de Linux"
-      }
-    },
-    "theme": {
-      "system": "Comme le système"
-    },
-    "typeGroups": {
-      "desc": "Dans les vues Applications et Liste, regroupe les processus en applications, processus en arrière-plan et processus système. Le mode automatique ne regroupe que lors d’un tri par nom."
-    },
     "startup": {
-      "autostart": {
-        "title": "Démarrer à l’ouverture de session"
-      },
       "closeToTray": {
         "desc": "Fermer la fenêtre laisse Argus en arrière-plan ; le moniteur de bureau, l’historique et les règles continuent de fonctionner.",
         "off": "Fermer la fenêtre quitte Argus ; le moniteur de bureau, l’historique et les règles s’arrêtent avec lui."
@@ -135,9 +46,6 @@
           "memoryDetailDesc": "Validée, en cache, compressée",
           "sensorsDesc": "Température du CPU, vitesse des ventilateurs et températures des périphériques"
         }
-      },
-      "minimized": {
-        "desc": "S’applique lorsque la fenêtre est réduite. Un intervalle plus long réduit la charge en arrière-plan, mais retarde les règles pour les nouveaux processus et l’échantillonnage de l’historique."
       }
     },
     "privilege": {
@@ -148,15 +56,9 @@
       "repair": {
         "body": "La réparation réinstalle les fichiers du service et autorise le compte actuel. Elle nécessite l'autorisation d'un administrateur."
       }
-    },
-    "shortcuts": {
-      "clear": "Effacer la sélection ; effacez d’abord la recherche de processus si elle est active. S’il n’y a rien à effacer, réduit la fenêtre."
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "{shortcut} est utilisé par Linux ou une autre application, éventuellement une autre instance d’Argus. Choisissez une autre combinaison dans les paramètres."
-    },
     "privilege": {
       "body": "Argus fonctionne avec des droits standard, qui limitent la lecture, l’arrêt ou le réglage de certains processus système. Le service privilégié facultatif s’exécute en arrière-plan sous root et permet de :",
       "risk": "Le service ne vérifie que le compte : tout programme exécuté sous ce compte peut l'utiliser, sans autre autorisation. Installez-le uniquement sur un compte personnel.",
@@ -180,21 +82,16 @@
     "toggle": {
       "error": {
         "accessDenied": "Accès refusé : impossible de modifier l’élément de démarrage {name}.",
-        "taskAccessDenied": "Accès refusé : impossible de modifier la tâche planifiée {name}.",
-        "taskAccessDeniedElevated": "Accès refusé : impossible de modifier la tâche planifiée {name}, même avec Argus exécuté en tant qu’administrateur."
+        "taskAccessDenied": "Accès refusé : impossible de modifier la tâche planifiée {name}."
       }
     },
     "delete": {
       "error": {
         "accessDenied": "Accès refusé : impossible de supprimer l’application de démarrage {name}.",
-        "taskAccessDenied": "Accès refusé : impossible de supprimer la tâche planifiée {name}.",
-        "taskAccessDeniedElevated": "Accès refusé : impossible de supprimer la tâche planifiée {name}, même avec Argus exécuté en tant qu’administrateur."
+        "taskAccessDenied": "Accès refusé : impossible de supprimer la tâche planifiée {name}."
       }
     },
     "search": "Rechercher un nom ou une commande"
-  },
-  "common": {
-    "languageSystem": "Comme le système"
   },
   "components": {
     "tray": {
@@ -217,22 +114,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "Impossible d’ouvrir le dossier de l’historique dans le gestionnaire de fichiers."
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "Ce processus fait fonctionner le bureau. L’arrêter fermerait toute la session ; l’action a donc été bloquée."
     }
   },
   "tasks": {
-    "placeholder": "firefox ou le chemin d’un programme",
-    "error": {
-      "cancelled": "L’autorisation a été annulée. La tâche n’a pas été démarrée.",
-      "accessDenied": "Le lancement a été refusé. Vérifiez les autorisations d’accès.",
-      "os": "Impossible de démarrer cette tâche."
-    }
+    "placeholder": "firefox ou le chemin d’un programme"
   }
 }

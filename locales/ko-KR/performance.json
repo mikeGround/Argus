@@ -238,7 +238,7 @@
     "eCore": "E 코어",
     "lpCore": "LP E 코어",
     "baseSourceCpuid": "출처: CPUID 정격 클럭",
-    "baseSourceWindows": "출처: Windows 전원 정보의 정격 클럭",
+    "baseSourceWindows": "출처: 시스템 전원 정보의 정격 클럭",
     "limits": {
       "thermal": "온도 제한",
       "prochot": "PROCHOT 신호",
@@ -298,10 +298,10 @@
     "committed": "커밋됨",
     "committedPageFile": "페이징 파일 {value}",
     "committedValue": "커밋됨 {value}",
-    "committedDescription": "Windows가 프로세스와 자신에게 제공하기로 약속한 메모리입니다. 커밋된 각 페이지는 RAM 또는 페이징 파일에 공간이 필요합니다.",
+    "committedDescription": "시스템이 프로세스와 자신에게 제공하기로 약속한 메모리입니다. 커밋된 각 페이지는 RAM 또는 디스크에 공간이 필요합니다.",
     "commitLimitValue": "커밋 한도 {value}",
     "commitLimitSplit": "물리적 메모리 {memory}와 페이징 파일 {file}",
-    "commitLimitDescription": "남은 용량 {left}, Windows 시작 이후 커밋 최대 {peak}",
+    "commitLimitDescription": "남은 용량 {left}, 시스템 시작 이후 커밋 최대 {peak}",
     "pageFileUsage": "페이징 파일: 사용 중 {used}(최대 {peak}), 할당됨 {size}",
     "pageFileDescription": "페이징 파일이 여러 개인 경우 최대 사용량은 각 파일 최대 사용량의 합입니다.",
     "cached": "캐시됨",
@@ -584,10 +584,10 @@
   "gpu": {
     "utilizationHint": "가장 바쁜 엔진을 기준으로 프로세스 및 드라이버 수치를 함께 반영합니다.",
     "utilSource": {
-      "windows": "Windows 엔진",
+      "windows": "시스템 엔진",
       "process": "프로세스별 엔진 카운터",
       "nvml": "NVIDIA GPU 코어",
-      "linux": "Linux 엔진"
+      "linux": "시스템 엔진"
     },
     "engineUtilization": "엔진 사용률",
     "dedicatedMemory": "전용 GPU 메모리",
@@ -611,7 +611,7 @@
     "sharedMemoryClockHint": "메모리 컨트롤러 설정으로 환산한 주파수이며, DDR 전송률은 약 2배입니다.",
     "gtActivity": "GT 활성 비율",
     "mediaActivity": "미디어 활성 비율",
-    "activityHint": "Windows 엔진 사용률과 측정 기준이 다릅니다.",
+    "activityHint": "GPU 엔진 사용률과 측정 기준이 다릅니다.",
     "minCoreClock": "최저 작동 클럭",
     "referenceClock": "기준 클럭",
     "performanceLimits": "성능 제한",

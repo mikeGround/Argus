@@ -38,7 +38,7 @@
     "battery": "배터리",
     "temperature": "온도"
   },
-  "languageSystem": "Windows 표시 언어 사용",
+  "languageSystem": "시스템과 동일",
   "keys": {
     "space": "스페이스바"
   },

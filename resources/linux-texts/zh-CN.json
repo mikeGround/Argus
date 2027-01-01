@@ -1,63 +1,18 @@
 {
   "actions": {
-    "suspend": {
-      "error": {
-        "refused": "该进程为系统进程、已由 Linux 冻结，或暂停后屏幕或 Argus 会停止响应。",
-        "critical": "{name} 是系统关键进程，暂停该进程会使 Linux 停止响应，操作已阻止。"
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "即使以管理员权限执行，Linux 仍拒绝了此操作。该进程可能受系统或安全软件保护。",
       "accessDenied": "没有权限。"
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Linux 已向进程和系统自身承诺提供的内存。每个已提交的页面都需要物理内存或交换空间中的空间。",
-      "commitLimitDescription": "剩余 {left}；自 Linux 启动以来，已提交内存的峰值为 {peak}",
       "commitLimitSplit": "物理内存 {memory} 加交换空间 {file}",
       "committedPageFile": "交换空间 {value}",
       "pageFileUsage": "交换空间：使用中 {used}（峰值 {peak}），共 {size}",
       "pageFileDescription": "有多个交换空间时，峰值为各交换空间峰值之和"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Linux 引擎"
-      },
-      "activityHint": "统计口径与 GPU 引擎利用率不同。"
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "进程所属的 Linux 会话编号。"
-      },
-      "userName": {
-        "title": "运行此进程的 Linux 账户。"
-      },
-      "type": {
-        "title": "进程的分类：应用、后台进程或系统进程。"
-      }
-    },
-    "basePriorityBetween": "Linux 设置的基本优先级，介于{below}与{above}之间。",
-    "basePriorityCustom": "Linux 为此进程设置的基本优先级。",
-    "cores": {
-      "note": {
-        "all": "不限制核心，由 Linux 在全部核心上调度。"
-      }
-    },
-    "appMark": {
-      "suspended": "应用：已被 Linux 挂起"
-    },
-    "visibility": {
-      "processHint": "隐藏 Linux 系统组件及额外隐藏名单中的进程，保留始终显示名单。仅影响列表显示。"
-    },
-    "section": {
-      "windows": "系统进程"
-    },
-    "type": {
-      "windows": "系统进程"
-    },
     "featured": {
       "description": "逐项添加需要关注的程序。进程的文件名包含所填文字即视为关注，不区分大小写，如 argus 包括 argus 与 argus-helperd。",
       "entryHint": "程序文件名或其中一部分，多项以 | 分隔，如 argus|code"
@@ -65,47 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "Linux 拒绝了对服务“{name}”的更改。该服务可能受系统或安全软件保护。",
       "accessDenied": "没有权限更改服务“{name}”。"
-    },
-    "cause": {
-      "accessDeniedPrivileged": "Linux 拒绝了此操作。该服务可能受系统或安全软件保护。"
     },
     "manageHint": "更改系统服务时，系统会要求授权；用户服务无需授权。"
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "按下组合键后若没有反应，该组合可能已被 Linux 或其他程序占用。"
-      },
-      "error": {
-        "taken": "{shortcut} 已被 Linux 或其他程序（包括另一个正在运行的 Argus）占用，请选择其他组合键。"
-      },
-      "issue": {
-        "reserved": "{shortcut} 用于 Linux 或大多数程序的常用操作。"
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "页面和弹窗的过渡、滑动的选中标记，以及图标的动效。默认跟随 系统的动画设置。"
-      }
-    },
-    "about": {
-      "tagline": "快速、现代、信息丰富的 Linux 任务管理器。",
-      "diagnostics": {
-        "windows": "Linux 版本"
-      }
-    },
-    "theme": {
-      "system": "与系统一致"
-    },
-    "typeGroups": {
-      "desc": "在“应用”和“列表”视图中按应用、后台进程和系统进程分组。自动模式仅在按名称排序时分组。"
-    },
     "startup": {
-      "autostart": {
-        "title": "登录时启动"
-      },
       "closeToTray": {
         "desc": "关闭窗口后 Argus 留在后台；桌面监视器、历史记录和规则继续工作。",
         "off": "关闭窗口会退出 Argus；桌面监视器、历史记录和规则随之停止。"
@@ -126,9 +46,6 @@
           "memoryDetailDesc": "已提交、缓存、压缩",
           "sensorsDesc": "CPU 温度、风扇转速与各设备的温度"
         }
-      },
-      "minimized": {
-        "desc": "窗口最小化时生效。间隔越长，后台开销越低，但新进程规则与历史采样会相应延后。"
       }
     },
     "privilege": {
@@ -139,15 +56,9 @@
       "repair": {
         "body": "修复会重新安装服务文件，并授权当前账户使用服务。需要管理员权限。"
       }
-    },
-    "shortcuts": {
-      "clear": "取消选择；进程列表有搜索条件时先清空搜索。无可取消的内容时，将窗口最小化。"
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "{shortcut} 已被 Linux 或其他程序（包括另一个正在运行的 Argus）占用，可在设置中更换组合键。"
-    },
     "privilege": {
       "body": "Argus 默认以标准权限运行，部分系统进程的信息无法读取，也无法结束或调整。可选的特权服务在后台以 root 身份运行，安装后可以：",
       "risk": "服务只检查账户：以此账户运行的任何程序都能使用它，且操作不再另行授权。请仅在个人账户上安装。",
@@ -171,21 +82,16 @@
     "toggle": {
       "error": {
         "accessDenied": "没有权限更改启动项 {name}。",
-        "taskAccessDenied": "没有权限更改计划任务 {name}。",
-        "taskAccessDeniedElevated": "没有权限更改计划任务 {name}，以管理员身份运行时同样被拒绝。"
+        "taskAccessDenied": "没有权限更改计划任务 {name}。"
       }
     },
     "delete": {
       "error": {
         "accessDenied": "没有权限删除启动项 {name}。",
-        "taskAccessDenied": "没有权限删除计划任务 {name}。",
-        "taskAccessDeniedElevated": "没有权限删除计划任务 {name}，以管理员身份运行时同样被拒绝。"
+        "taskAccessDenied": "没有权限删除计划任务 {name}。"
       }
     },
     "search": "搜索名称或命令"
-  },
-  "common": {
-    "languageSystem": "与系统一致"
   },
   "components": {
     "tray": {
@@ -208,22 +114,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "无法在文件管理器中打开历史记录文件夹。"
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "此进程负责运行桌面，结束它会关闭整个会话，因此已阻止该操作。"
     }
   },
   "tasks": {
-    "placeholder": "firefox 或程序路径",
-    "error": {
-      "cancelled": "已取消授权，任务未启动。",
-      "accessDenied": "启动被拒绝，请检查访问权限。",
-      "os": "未能启动此任务。"
-    }
+    "placeholder": "firefox 或程序路径"
   }
 }

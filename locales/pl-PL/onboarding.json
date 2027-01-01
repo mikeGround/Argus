@@ -21,7 +21,7 @@
     "autostartHint": "Uruchamia się po cichu w zasobniku systemowym, bez okna.",
     "hotkey": "Naciśnij {hotkey} w dowolnej chwili, aby pokazać lub ukryć Argusa; skrót można zmienić w Ustawieniach.",
     "hotkeyOff": "Skrót pokazywania i ukrywania programu Argus jest wyłączony. Można go ponownie włączyć w Ustawieniach.",
-    "hotkeyTaken": "Kombinacja {shortcut} jest używana przez Windows lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację w Ustawieniach.",
+    "hotkeyTaken": "Kombinacja {shortcut} jest używana przez system lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację w Ustawieniach.",
     "hotkeyProblem": "{problem} Skrót można zmienić w Ustawieniach."
   },
   "components": {

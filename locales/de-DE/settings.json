@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Design",
-    "system": "Wie Windows",
+    "system": "Wie das System",
     "light": "Hell",
     "dark": "Dunkel",
     "notSaved": "Das Design wurde geändert, konnte aber nicht gespeichert werden; beim nächsten Start verwendet Argus möglicherweise wieder das vorherige Design. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Bei Windows-Anmeldung starten",
+      "title": "Beim Anmelden starten",
       "desc": "Startet im Infobereich.",
       "portableNote": "Die portable Version trägt den Pfad dieser Datei in den Autostart ein; vor dem Verschieben oder Löschen zuerst deaktivieren.",
       "error": "Die Starteinstellung konnte nicht geändert werden: {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Details der Auswahl kopieren",
     "endTable": "Prozesse: Auswahl beenden, mit Bestätigung",
     "endDirect": "Prozesse: Auswahl ohne Bestätigung beenden",
-    "clear": "Auswahl löschen; löschen Sie zuerst die Prozesssuche, falls eine aktiv ist. Gibt es nichts zu löschen, wird das Fenster auf die Taskleiste minimiert.",
+    "clear": "Auswahl löschen; löschen Sie zuerst die Prozesssuche, falls eine aktiv ist. Gibt es nichts zu löschen, wird das Fenster minimiert.",
     "scrollSideways": "Mit dem Zeiger über einer Liste waagerecht zu den übrigen Spalten scrollen",
     "history": "Wenn das Verlaufsdiagramm den Fokus hat",
     "time": "Wählen Sie den vorherigen / nächsten Zeitpunkt aus",
@@ -173,18 +173,18 @@
       "order": "Halten Sie zuerst die Modifikatoren (Strg, Alt, Umschalt oder Win) gedrückt und drücken Sie dann die andere Taste.",
       "multipleKeys": "Eine globale Tastenkombination kann nur eine gewöhnliche Taste enthalten.",
       "lockKey": "Feststelltaste, Num-Taste und Scroll-Taste sind nicht Teil einer Kombination und werden ignoriert.",
-      "maybeTaken": "Wenn nach dem Drücken einer Kombination nichts passiert, wird sie möglicherweise von Windows oder einer anderen App verwendet."
+      "maybeTaken": "Wenn nach dem Drücken einer Kombination nichts passiert, wird sie möglicherweise vom System oder einer anderen App verwendet."
     },
     "warning": {
       "common": "{shortcut} hat in vielen Apps eine eigene Verwendung. Als globale Tastenkombination funktioniert es dort nicht mehr.",
       "inApp": "{shortcut} wechselt Seiten oder sucht in Argus. Als globale Tastenkombination wird dies nicht mehr der Fall sein.",
       "imeSwitch": "Strg+Leertaste wechselt normalerweise die Eingabemethode. Als globale Tastenkombination wird dies nicht mehr der Fall sein.",
       "numpad": "Ziffern und Dezimaltrennzeichen auf dem Ziffernblock lösen die Tastenkombination nur bei eingeschalteter Num-Taste aus.",
-      "printScreen": "{shortcut} kann mit dem Windows-Screenshot oder einer Screenshot-App in Konflikt stehen."
+      "printScreen": "{shortcut} kann mit der Screenshot-Funktion des Systems oder einer Screenshot-App in Konflikt stehen."
     },
     "error": {
       "invalid": "{shortcut} kann nicht als Tastenkombination verwendet werden: {reason}",
-      "taken": "{shortcut} wird von Windows oder einem anderen Programm verwendet, möglicherweise einer weiteren Argus-Instanz. Wählen Sie eine andere Kombination.",
+      "taken": "{shortcut} wird vom System oder einem anderen Programm verwendet, möglicherweise einer weiteren Argus-Instanz. Wählen Sie eine andere Kombination.",
       "failed": "{shortcut} konnte nicht registriert werden (Fehler {code}).",
       "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Die Tastenkombination bleibt unverändert."
     },
@@ -194,7 +194,7 @@
       "unsupported": "{key} kann nicht für eine globale Tastenkombination verwendet werden.",
       "lockKey": "Feststelltaste, Num-Taste und Scroll-Taste können nicht Teil einer Kombination sein.",
       "needsModifier": "Eine Kombination erfordert Strg, Alt oder Win (außer F13–F24 und Umschalt+F1–F11). Andere Nur-Shift-Kombinationen würden das Tippen in jeder App beeinträchtigen.",
-      "reserved": "{shortcut} wird von Windows oder den meisten Apps verwendet.",
+      "reserved": "{shortcut} wird vom System oder den meisten Apps verwendet.",
       "taskManager": "Strg+Umschalt+Esc öffnet Task-Manager. Um Argus zu öffnen, aktivieren Sie „Task-Manager ersetzen“ unter Einstellungen → Berechtigungen.",
       "editing": "{shortcut} wird zum Kopieren, Einfügen und anderen Bearbeitungen verwendet."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Oberflächenanimationen",
-      "desc": "Seiten- und Dialogübergänge, die verschiebbare Auswahlmarkierung und Symbolanimationen. Folgt standardmäßig der Windows-Einstellung für Animationseffekte."
+      "desc": "Seiten- und Dialogübergänge, die verschiebbare Auswahlmarkierung und Symbolanimationen. Folgt standardmäßig der Animationseinstellung des Systems."
     },
     "chart": {
       "title": "Diagrammanimationen",
@@ -325,7 +325,7 @@
     "intervalDesc": "Kürzere Intervalle ergeben feinere Diagramme, führen aber dazu, dass Argus selbst mehr Ressourcen verbraucht.",
     "minimized": {
       "title": "Intervall bei minimiertem Fenster",
-      "desc": "Gilt, solange das Fenster in die Taskleiste minimiert ist. Ein längeres Intervall senkt die Hintergrundlast, verzögert aber Regeln für neue Prozesse und die Verlaufsaufzeichnung entsprechend."
+      "desc": "Gilt, solange das Fenster minimiert ist. Ein längeres Intervall senkt die Hintergrundlast, verzögert aber Regeln für neue Prozesse und die Verlaufsaufzeichnung entsprechend."
     },
     "tray": {
       "title": "Intervall im Infobereich",
@@ -613,7 +613,7 @@
     }
   },
   "about": {
-    "tagline": "Ein schneller, moderner und informativer Task-Manager für Windows.",
+    "tagline": "Ein schneller, moderner und informativer Task-Manager.",
     "admin": "Wird als Administrator ausgeführt.",
     "service": "Wird als Standardbenutzer ausgeführt. Der privilegierte Dienst ist verbunden und führt Aktionen aus, die Administratorrechte erfordern.",
     "helper": "Administratorrechte über den privilegierten Dienst: Er ist verbunden, liest Daten, die Root-Rechte erfordern, und führt Aktionen an Systemprozessen aus.",
@@ -676,7 +676,7 @@
       "copy": "Diagnoseinformationen kopieren",
       "unknown": "Unbekannt",
       "version": "Vollständige Argus-Version",
-      "windows": "Windows-Version",
+      "windows": "Systemversion",
       "build": "Build-Typ",
       "installation": "Installation",
       "installed": "Installierte Version",
@@ -690,7 +690,7 @@
       "board": "Mainboard und BIOS",
       "display": "Auflösung des aktuellen Bildschirms",
       "window": "Clientbereich des Fensters",
-      "systemScale": "Windows-Skalierung",
+      "systemScale": "Systemskalierung",
       "fontSize": "Schriftgröße",
       "language": "Oberflächensprache",
       "refresh": "Aktualisierungsintervall im Vordergrund",
@@ -1015,7 +1015,7 @@
   },
   "typeGroups": {
     "title": "Prozesse nach Typ gruppieren",
-    "desc": "In den Ansichten „Apps“ und „Liste“ werden Prozesse in Apps, Hintergrundprozesse und Windows-Prozesse gruppiert. Der automatische Modus gruppiert nur, wenn nach Namen sortiert wird.",
+    "desc": "Gruppiert in den Ansichten „Apps“ und „Liste“ nach Apps, Hintergrundprozessen und Systemprozessen. Automatisch gruppiert nur bei Sortierung nach Namen.",
     "auto": "Automatisch",
     "on": "Immer gruppieren",
     "off": "Nie gruppieren"

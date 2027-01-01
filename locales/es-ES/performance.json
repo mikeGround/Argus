@@ -254,7 +254,7 @@
     "eCore": "Núcleo E",
     "lpCore": "Núcleo LP E",
     "baseSourceCpuid": "Fuente: frecuencia nominal CPUID",
-    "baseSourceWindows": "Fuente: frecuencia nominal indicada por la interfaz de energía de Windows",
+    "baseSourceWindows": "Fuente: frecuencia nominal indicada por la interfaz de energía del sistema",
     "limits": {
       "thermal": "Límite térmico",
       "prochot": "Señal PROCHOT",
@@ -314,10 +314,10 @@
     "committed": "Confirmada",
     "committedPageFile": "Archivo de paginación {value}",
     "committedValue": "Confirmada {value}",
-    "committedDescription": "Memoria que Windows ha prometido a los procesos y a sí mismo. Cada página confirmada necesita espacio en la RAM o en el archivo de paginación.",
+    "committedDescription": "Memoria que el sistema ha prometido a los procesos y a sí mismo. Cada página confirmada necesita espacio en la RAM o en el disco.",
     "commitLimitValue": "Límite de confirmación {value}",
     "commitLimitSplit": "Memoria física {memory} más archivo de paginación {file}",
-    "commitLimitDescription": "Quedan {left}; máximo de memoria confirmada desde que se inició Windows: {peak}",
+    "commitLimitDescription": "Quedan {left}; máximo de memoria confirmada desde el inicio del sistema: {peak}",
     "pageFileUsage": "Archivo de paginación: {used} en uso (máximo {peak}), {size} asignados",
     "pageFileDescription": "Con varios archivos de paginación, el máximo es la suma de los máximos de cada archivo",
     "cached": "En caché",
@@ -604,10 +604,10 @@
   "gpu": {
     "utilizationHint": "Toma el motor más ocupado junto con las lecturas de procesos y controladores.",
     "utilSource": {
-      "windows": "Motores Windows",
+      "windows": "Motores del sistema",
       "process": "Motores de proceso",
       "nvml": "Núcleo de GPU de NVIDIA",
-      "linux": "Motores Linux"
+      "linux": "Motores del sistema"
     },
     "engineUtilization": "Utilización del motor",
     "dedicatedMemory": "Memoria dedicada de GPU",
@@ -631,7 +631,7 @@
     "sharedMemoryClockHint": "Calculada desde el controlador de memoria; la tasa DDR equivale aproximadamente al doble.",
     "gtActivity": "Actividad GT",
     "mediaActivity": "Actividad de los medios",
-    "activityHint": "Se mide de forma distinta al uso de motores de Windows.",
+    "activityHint": "Se mide de forma distinta al uso de los motores de la GPU.",
     "minCoreClock": "Frecuencia mínima",
     "referenceClock": "Reloj de referencia",
     "performanceLimits": "Límites de rendimiento",

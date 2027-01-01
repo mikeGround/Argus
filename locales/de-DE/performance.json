@@ -250,7 +250,7 @@
     "eCore": "E-Kern",
     "lpCore": "LP-E-Kern",
     "baseSourceCpuid": "Quelle: CPUID Nennfrequenz",
-    "baseSourceWindows": "Quelle: Nennfrequenz der Windows-Energieschnittstelle",
+    "baseSourceWindows": "Quelle: Nennfrequenz der Energieschnittstelle des Systems",
     "limits": {
       "thermal": "Thermische Grenze",
       "prochot": "PROCHOT-Signal",
@@ -310,10 +310,10 @@
     "committed": "Zugesichert",
     "committedPageFile": "Auslagerungsdatei {value}",
     "committedValue": "Zugesichert {value}",
-    "committedDescription": "Speicher, den Windows Prozessen und sich selbst zugesichert hat. Jede zugesicherte Seite braucht Platz im RAM oder in der Auslagerungsdatei.",
+    "committedDescription": "Speicher, den das System Prozessen und sich selbst zugesichert hat. Jede zugesicherte Seite braucht Platz im RAM oder auf dem Datenträger.",
     "commitLimitValue": "Zusicherungsgrenze {value}",
     "commitLimitSplit": "Physischer Speicher {memory} plus Auslagerungsdatei {file}",
-    "commitLimitDescription": "{left} frei; höchste Zusicherung seit dem Start von Windows: {peak}",
+    "commitLimitDescription": "{left} frei; höchste Zusicherung seit dem Systemstart: {peak}",
     "pageFileUsage": "Auslagerungsdatei: {used} belegt (Höchstwert {peak}), {size} zugeteilt",
     "pageFileDescription": "Bei mehreren Auslagerungsdateien ist der Höchstwert die Summe der Höchstwerte aller Dateien",
     "cached": "Im Cache",
@@ -599,10 +599,10 @@
   "gpu": {
     "utilizationHint": "Basiert auf der am stärksten ausgelasteten Engine sowie Prozess- und Treiberwerten.",
     "utilSource": {
-      "windows": "Windows-Engines",
+      "windows": "System-Engines",
       "process": "Prozess-Engine-Zähler",
       "nvml": "NVIDIA-GPU-Kern",
-      "linux": "Linux-Engines"
+      "linux": "System-Engines"
     },
     "engineUtilization": "Engine-Auslastung",
     "dedicatedMemory": "Dedizierter GPU-Speicher",
@@ -626,7 +626,7 @@
     "sharedMemoryClockHint": "Aus der Speichercontroller-Konfiguration berechnet; die DDR-Rate ist etwa doppelt so hoch.",
     "gtActivity": "GT-Aktivität",
     "mediaActivity": "Medienaktivität",
-    "activityHint": "Andere Messgrundlage als die Windows-Engine-Auslastung.",
+    "activityHint": "Andere Messgrundlage als die Auslastung der GPU-Engines.",
     "minCoreClock": "Min. Betriebstakt",
     "referenceClock": "Basistakt",
     "performanceLimits": "Leistungsgrenzen",

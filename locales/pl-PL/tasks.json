@@ -5,10 +5,10 @@
   "placeholder": "explorer.exe lub ścieżka aplikacji",
   "browse": "Przeglądaj…",
   "administrator": "Uruchom jako administrator",
-  "administratorHint": "Przed uruchomieniem wymagana jest autoryzacja Windows.",
+  "administratorHint": "Przed uruchomieniem wymagana jest autoryzacja.",
   "run": "Uruchom",
   "running": "Uruchamianie…",
-  "waiting": "Oczekiwanie, aż Windows zakończy uruchamianie zadania lub poprosi o autoryzację.",
+  "waiting": "Oczekiwanie, aż system zakończy uruchamianie zadania lub poprosi o autoryzację.",
   "started": "Przesłano nowe zadanie.",
   "code": "Kod błędu: {code}",
   "explorer": {
@@ -32,16 +32,16 @@
   "error": {
     "invalid": "Wpisz prawidłową nazwę aplikacji, ścieżkę lub polecenie, maksymalnie 8192 znaki.",
     "emptyUser": "Wpisz prawidłową nazwę docelowego użytkownika (np. DOMENA\\Użytkownik lub konto lokalne).",
-    "cancelled": "Autoryzacja Windows została anulowana. Zadanie nie zostało uruchomione.",
+    "cancelled": "Autoryzacja została anulowana. Zadanie nie zostało uruchomione.",
     "notFound": "Nie znaleziono aplikacji lub ścieżki. Sprawdź wpis lub wybierz „Przeglądaj”.",
-    "accessDenied": "Windows odmówił uruchomienia. Sprawdź uprawnienia dostępu.",
+    "accessDenied": "Odmówiono uruchomienia. Sprawdź uprawnienia dostępu.",
     "logonFailed": "Nazwa użytkownika lub hasło są nieprawidłowe albo konto nie może logować się interaktywnie.",
     "identityUnavailable": "Nie udało się uzyskać tokenu wybranej tożsamości systemowej. Upewnij się, że jej usługa Windows nie jest wyłączona.",
     "standardUnavailable": "Nie udało się przygotować środowiska uruchamiania ze standardowymi uprawnieniami.",
     "elevationRequired": "Ta aplikacja wymaga uprawnień administratora. Wybierz „Uruchom jako administrator” i spróbuj ponownie.",
     "noAssociation": "Z tym elementem nie jest skojarzona żadna aplikacja.",
     "busy": "Inne żądanie uruchomienia jest nadal w toku. Spróbuj ponownie za chwilę.",
-    "os": "Windows nie mógł uruchomić tego zadania."
+    "os": "Nie udało się uruchomić tego zadania."
   },
   "identity": {
     "label": "Uruchom jako",

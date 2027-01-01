@@ -6,7 +6,7 @@
     "done": "Zakończono {name}.",
     "failed": "Nie udało się zakończyć {name}. {error}",
     "error": {
-      "critical": "To krytyczny proces systemowy. Jego zakończenie spowodowałoby awarię Windows, więc działanie zostało zablokowane.",
+      "critical": "To krytyczny proces systemowy. Jego zakończenie spowodowałoby awarię systemu, więc działanie zostało zablokowane.",
       "criticalityUnknown": "Argus nie mógł sprawdzić, czy to krytyczny proces systemowy, więc działanie zostało zablokowane."
     }
   },
@@ -116,8 +116,8 @@
     },
     "confirm": "Wstrzymaj",
     "error": {
-      "refused": "To proces systemowy, proces zamrożony przez Windows albo taki, którego wstrzymanie sprawiłoby, że ekran lub Argus przestaną odpowiadać.",
-      "critical": "{name} to krytyczny proces systemowy. Jego wstrzymanie sprawiłoby, że Windows przestanie odpowiadać, więc działanie zostało zablokowane.",
+      "refused": "To proces systemowy, proces zamrożony przez system albo taki, którego wstrzymanie sprawiłoby, że ekran lub Argus przestaną odpowiadać.",
+      "critical": "{name} to krytyczny proces systemowy. Jego wstrzymanie sprawiłoby, że system przestanie odpowiadać, więc działanie zostało zablokowane.",
       "stillSuspended": "{name} może być nadal wstrzymany: nie udało się wznowić części wątków lub odczytać ich stanu. Spróbuj ponownie."
     },
     "on": {
@@ -297,7 +297,7 @@
   },
   "error": {
     "accessDenied": "Odmowa dostępu. Włącz usługę uprzywilejowaną w Ustawieniach lub uruchom Argusa jako administrator.",
-    "accessDeniedPrivileged": "Windows odmówił wykonania operacji, mimo uprawnień administratora. Proces może być chroniony przez Windows lub oprogramowanie zabezpieczające.",
+    "accessDeniedPrivileged": "System odmówił wykonania operacji, mimo uprawnień administratora. Proces może być chroniony przez system lub oprogramowanie zabezpieczające.",
     "serviceOutdated": "Odmowa dostępu. Wersja usługi uprzywilejowanej jest niezgodna; zaktualizuj usługę i spróbuj ponownie.",
     "refused": "Argus nie zezwala na tę operację na tym procesie.",
     "notFound": "Proces już się zakończył.",

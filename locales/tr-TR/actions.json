@@ -6,7 +6,7 @@
     "done": "{name} sonlandırıldı.",
     "failed": "{name} sonlandırılamadı. {error}",
     "error": {
-      "critical": "Bu, kritik bir sistem işlemi. Sonlandırılması Windows'un çökmesine yol açacağından eylem engellendi.",
+      "critical": "Bu, kritik bir sistem işlemi. Sonlandırılması sistemin çökmesine yol açacağından eylem engellendi.",
       "criticalityUnknown": "Argus bunun kritik bir sistem işlemi olup olmadığını denetleyemediği için eylem engellendi."
     }
   },
@@ -94,8 +94,8 @@
     },
     "confirm": "Askıya al",
     "error": {
-      "refused": "Bu bir sistem işlemi, Windows tarafından dondurulmuş bir işlem ya da askıya alınması ekranın veya Argus'un yanıt vermemesine yol açacak bir işlem.",
-      "critical": "{name} kritik bir sistem işlemi. Askıya alınması Windows'un yanıt vermemesine yol açacağından eylem engellendi.",
+      "refused": "Bu bir sistem işlemi, sistem tarafından dondurulmuş bir işlem ya da askıya alınması ekranın veya Argus'un yanıt vermemesine yol açacak bir işlem.",
+      "critical": "{name} kritik bir sistem işlemi. Askıya alınması sistemin yanıt vermemesine yol açacağından eylem engellendi.",
       "stillSuspended": "{name} hâlâ askıda olabilir: bazı iş parçacıkları sürdürülemedi ya da durumları okunamadı. Tekrar deneyin."
     },
     "on": {
@@ -249,7 +249,7 @@
   },
   "error": {
     "accessDenied": "Erişim reddedildi. Ayarlar'dan ayrıcalıklı hizmeti açın ya da Argus'u yönetici olarak çalıştırın.",
-    "accessDeniedPrivileged": "Windows, yönetici haklarıyla bile işlemi reddetti. Bu işlem Windows veya güvenlik yazılımı tarafından korunuyor olabilir.",
+    "accessDeniedPrivileged": "Sistem, yönetici haklarıyla bile işlemi reddetti. Bu işlem sistem veya güvenlik yazılımı tarafından korunuyor olabilir.",
     "serviceOutdated": "Erişim reddedildi. Ayrıcalıklı hizmet sürümü uyumsuz; hizmeti güncelleyip tekrar deneyin.",
     "refused": "Argus bu işlem üzerinde bu işleme izin vermiyor.",
     "notFound": "İşlem zaten sonlanmış.",

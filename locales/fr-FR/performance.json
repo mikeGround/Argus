@@ -254,7 +254,7 @@
     "eCore": "Cœur E",
     "lpCore": "Cœur LP E",
     "baseSourceCpuid": "Source : fréquence nominale CPUID",
-    "baseSourceWindows": "Source : fréquence nominale rapportée par les informations de puissance Windows",
+    "baseSourceWindows": "Source : fréquence nominale rapportée par les informations d’alimentation du système",
     "limits": {
       "thermal": "Limite thermique",
       "prochot": "Signal PROCHOT",
@@ -314,10 +314,10 @@
     "committed": "Validée",
     "committedPageFile": "Fichier d’échange {value}",
     "committedValue": "Validée {value}",
-    "committedDescription": "Mémoire que Windows a promise aux processus et à lui-même. Chaque page validée a besoin de place dans la RAM ou dans le fichier d’échange.",
+    "committedDescription": "Mémoire que le système a promise aux processus et à lui-même. Chaque page validée a besoin de place dans la RAM ou sur le disque.",
     "commitLimitValue": "Limite de validation {value}",
     "commitLimitSplit": "Mémoire physique {memory} plus fichier d’échange {file}",
-    "commitLimitDescription": "Reste {left} ; pic de mémoire validée depuis le démarrage de Windows : {peak}",
+    "commitLimitDescription": "Reste {left} ; pic de mémoire validée depuis le démarrage du système : {peak}",
     "pageFileUsage": "Fichier d’échange : {used} utilisés (pic {peak}), {size} alloués",
     "pageFileDescription": "Avec plusieurs fichiers d’échange, le pic est la somme des pics de chaque fichier",
     "cached": "En cache",
@@ -604,10 +604,10 @@
   "gpu": {
     "utilizationHint": "Utilise le moteur le plus actif ainsi que les relevés des processus et pilotes.",
     "utilSource": {
-      "windows": "Moteurs Windows",
+      "windows": "Moteurs du système",
       "process": "Moteurs de processus",
       "nvml": "Cœur GPU NVIDIA",
-      "linux": "Moteurs Linux"
+      "linux": "Moteurs du système"
     },
     "engineUtilization": "Utilisation du moteur",
     "dedicatedMemory": "Mémoire GPU dédiée",
@@ -631,7 +631,7 @@
     "sharedMemoryClockHint": "Calculée d’après le contrôleur mémoire ; le débit DDR vaut environ le double.",
     "gtActivity": "Activité GT",
     "mediaActivity": "Activité multimédia",
-    "activityHint": "Mesuré différemment de l’utilisation des moteurs Windows.",
+    "activityHint": "Mesuré différemment de l’utilisation des moteurs du GPU.",
     "minCoreClock": "Horloge de fonctionnement min.",
     "referenceClock": "Horloge de référence",
     "performanceLimits": "Limites de performances",

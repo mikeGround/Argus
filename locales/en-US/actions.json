@@ -6,7 +6,7 @@
     "done": "Ended {name}.",
     "failed": "Couldn't end {name}. {error}",
     "error": {
-      "critical": "This is a critical system process. Ending it would crash Windows, so the action was blocked.",
+      "critical": "This is a critical system process. Ending it would crash the system, so the action was blocked.",
       "criticalityUnknown": "Argus couldn't check whether this is a critical system process, so the action was blocked."
     }
   },
@@ -94,8 +94,8 @@
     },
     "confirm": "Suspend",
     "error": {
-      "refused": "It is a system process, frozen by Windows, or one whose suspension would stop the screen or Argus from responding.",
-      "critical": "{name} is a critical system process. Suspending it would make Windows stop responding, so the action was blocked.",
+      "refused": "It is a system process, frozen by the system, or one whose suspension would stop the screen or Argus from responding.",
+      "critical": "{name} is a critical system process. Suspending it would make the system stop responding, so the action was blocked.",
       "stillSuspended": "{name} may still be suspended: some threads couldn't be resumed, or their state couldn't be read. Try again."
     },
     "on": {
@@ -249,7 +249,7 @@
   },
   "error": {
     "accessDenied": "Access denied. Turn on the privileged service in Settings, or run Argus as administrator.",
-    "accessDeniedPrivileged": "Windows denied the operation, even with administrator rights. Windows or security software may protect this process.",
+    "accessDeniedPrivileged": "The system denied the operation, even with administrator rights. The system or security software may protect this process.",
     "serviceOutdated": "Access denied. The privileged service version is incompatible; update the service and try again.",
     "refused": "Argus doesn't allow this operation on this process.",
     "notFound": "The process has already exited.",

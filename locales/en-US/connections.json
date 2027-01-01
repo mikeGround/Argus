@@ -56,7 +56,7 @@
   "close": {
     "failed": "Couldn't close the connection {local} → {remote}. {error}",
     "error": {
-      "accessDeniedPrivileged": "Windows denied the operation, even with administrator rights.",
+      "accessDeniedPrivileged": "The system denied the operation, even with administrator rights.",
       "accessDenied": "Access denied. Turn on the privileged service in Settings, or run Argus as administrator.",
       "notFound": "The connection has already closed."
     }

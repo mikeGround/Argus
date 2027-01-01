@@ -38,7 +38,7 @@
     "battery": "Battery",
     "temperature": "Temperature"
   },
-  "languageSystem": "Same as Windows",
+  "languageSystem": "Same as system",
   "keys": {
     "space": "Space"
   },

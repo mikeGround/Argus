@@ -21,7 +21,7 @@
     "autostartHint": "Si avvia silenziosamente nell'area di notifica, senza aprire finestre.",
     "hotkey": "Premere {hotkey} in qualsiasi momento per mostrare o nascondere Argus; è possibile modificarlo nelle Impostazioni.",
     "hotkeyOff": "La scorciatoia per mostrare o nascondere Argus è disattivata. Può essere riattivata nelle Impostazioni.",
-    "hotkeyTaken": "{shortcut} è in uso da Windows o da un'altra app (forse un'altra istanza di Argus in esecuzione). Scegliere una combinazione diversa nelle Impostazioni.",
+    "hotkeyTaken": "{shortcut} è in uso dal sistema o da un'altra app (forse un'altra istanza di Argus in esecuzione). Scegliere una combinazione diversa nelle Impostazioni.",
     "hotkeyProblem": "{problem} La scorciatoia può essere modificata nelle Impostazioni."
   },
   "components": {

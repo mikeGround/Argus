@@ -73,7 +73,7 @@
     "notFound": "Le service {name} est introuvable.",
     "refused": "Argus ne peut pas modifier le service {name}.",
     "serviceOutdated": "Impossible de modifier le service {name} : accès refusé. La version du service privilégié n’est pas compatible ; mettez le service à jour et réessayez.",
-    "accessDeniedPrivileged": "Windows a refusé la modification du service « {name} ». Ce service est peut-être protégé par Windows ou par un logiciel de sécurité."
+    "accessDeniedPrivileged": "Le système a refusé la modification du service « {name} ». Ce service est peut-être protégé par le système ou par un logiciel de sécurité."
   },
   "failed": {
     "start": "Impossible de démarrer le service {name} : {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "Le service est introuvable.",
     "refused": "Argus n’autorise pas cette opération sur le service.",
-    "accessDeniedPrivileged": "Windows a refusé l’opération. Ce service est peut-être protégé par Windows ou par un logiciel de sécurité."
+    "accessDeniedPrivileged": "Le système a refusé l’opération. Ce service est peut-être protégé par le système ou par un logiciel de sécurité."
   }
 }

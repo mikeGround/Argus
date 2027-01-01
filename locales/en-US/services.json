@@ -73,7 +73,7 @@
     "notFound": "Service {name} wasn't found.",
     "refused": "Argus can't change service {name}.",
     "serviceOutdated": "Couldn't change service {name}: access denied. The privileged service version is incompatible; update the service and try again.",
-    "accessDeniedPrivileged": "Windows denied the change to service “{name}”. Windows or security software may protect this service."
+    "accessDeniedPrivileged": "The system denied the change to service “{name}”. The system or security software may protect this service."
   },
   "failed": {
     "start": "Couldn't start service {name}: {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "The service wasn't found.",
     "refused": "Argus doesn't allow this operation on the service.",
-    "accessDeniedPrivileged": "Windows denied the operation. Windows or security software may protect this service."
+    "accessDeniedPrivileged": "The system denied the operation. The system or security software may protect this service."
   }
 }

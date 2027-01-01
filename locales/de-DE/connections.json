@@ -56,7 +56,7 @@
   "close": {
     "failed": "Die Verbindung {local} → {remote} konnte nicht geschlossen werden. {error}",
     "error": {
-      "accessDeniedPrivileged": "Windows hat den Vorgang auch mit Administratorrechten abgelehnt.",
+      "accessDeniedPrivileged": "Das System hat den Vorgang auch mit Administratorrechten abgelehnt.",
       "accessDenied": "Zugriff verweigert. Aktivieren Sie den privilegierten Dienst in den Einstellungen oder führen Sie Argus als Administrator aus.",
       "notFound": "Die Verbindung wurde bereits geschlossen."
     }

@@ -6,7 +6,7 @@
     "done": "{name} wurde beendet.",
     "failed": "{name} konnte nicht beendet werden. {error}",
     "error": {
-      "critical": "Es handelt sich um einen kritischen Systemprozess. Das Beenden würde Windows zum Absturz bringen; die Aktion wurde blockiert.",
+      "critical": "Es handelt sich um einen kritischen Systemprozess. Das Beenden würde das System zum Absturz bringen; die Aktion wurde blockiert.",
       "criticalityUnknown": "Argus konnte nicht prüfen, ob es sich um einen kritischen Systemprozess handelt; die Aktion wurde blockiert."
     }
   },
@@ -94,8 +94,8 @@
     },
     "confirm": "Anhalten",
     "error": {
-      "refused": "Es handelt sich um einen Systemprozess, Windows hat ihn eingefroren, oder beim Anhalten würden der Bildschirm oder Argus nicht mehr reagieren.",
-      "critical": "{name} ist ein kritischer Systemprozess. Das Anhalten würde Windows einfrieren; die Aktion wurde blockiert.",
+      "refused": "Es handelt sich um einen Systemprozess, das System hat ihn eingefroren, oder beim Anhalten würden der Bildschirm oder Argus nicht mehr reagieren.",
+      "critical": "{name} ist ein kritischer Systemprozess. Das Anhalten würde das System einfrieren; die Aktion wurde blockiert.",
       "stillSuspended": "{name} ist möglicherweise noch angehalten: Einige Threads konnten nicht fortgesetzt oder ihr Zustand nicht gelesen werden. Versuchen Sie es erneut."
     },
     "on": {
@@ -249,7 +249,7 @@
   },
   "error": {
     "accessDenied": "Zugriff verweigert. Aktivieren Sie den privilegierten Dienst in den Einstellungen oder führen Sie Argus als Administrator aus.",
-    "accessDeniedPrivileged": "Windows hat den Vorgang auch mit Administratorrechten abgelehnt. Möglicherweise schützt Windows oder eine Sicherheitssoftware diesen Prozess.",
+    "accessDeniedPrivileged": "Das System hat den Vorgang auch mit Administratorrechten abgelehnt. Möglicherweise schützt das System oder eine Sicherheitssoftware diesen Prozess.",
     "serviceOutdated": "Zugriff verweigert. Die Version des privilegierten Dienstes ist nicht kompatibel; aktualisieren Sie den Dienst und versuchen Sie es erneut.",
     "refused": "Argus lässt diesen Vorgang für diesen Prozess nicht zu.",
     "notFound": "Der Prozess wurde bereits beendet.",

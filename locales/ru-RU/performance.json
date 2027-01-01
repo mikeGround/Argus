@@ -258,7 +258,7 @@
     "eCore": "E-ядро",
     "lpCore": "LP E-ядро",
     "baseSourceCpuid": "Источник: номинальная частота CPUID.",
-    "baseSourceWindows": "Источник: номинальная частота из данных Windows об электропитании",
+    "baseSourceWindows": "Источник: номинальная частота из данных системы об электропитании",
     "limits": {
       "thermal": "Температурный предел",
       "prochot": "Сигнал PROCHOT",
@@ -318,10 +318,10 @@
     "committed": "Выделено",
     "committedPageFile": "Файл подкачки {value}",
     "committedValue": "Выделено {value}",
-    "committedDescription": "Память, которую Windows пообещала процессам и себе. Каждой выделенной странице нужно место в ОЗУ или в файле подкачки.",
+    "committedDescription": "Память, которую система пообещала процессам и себе. Каждой выделенной странице нужно место в ОЗУ или на диске.",
     "commitLimitValue": "Предел выделения {value}",
     "commitLimitSplit": "Физическая память {memory} плюс файл подкачки {file}",
-    "commitLimitDescription": "Осталось {left}; пик выделенной памяти с запуска Windows: {peak}",
+    "commitLimitDescription": "Осталось {left}; пик выделенной памяти с запуска системы: {peak}",
     "pageFileUsage": "Файл подкачки: используется {used} (пик {peak}), текущий размер {size}",
     "pageFileDescription": "Если файлов подкачки несколько, пик равен сумме пиков всех файлов",
     "cached": "Кэшировано",
@@ -609,10 +609,10 @@
   "gpu": {
     "utilizationHint": "Берётся по наиболее загруженному движку с учётом показаний процессов и драйвера.",
     "utilSource": {
-      "windows": "Механизмы Windows",
+      "windows": "Движки системы",
       "process": "Механизмы процессов",
       "nvml": "Ядро GPU NVIDIA",
-      "linux": "Движки Linux"
+      "linux": "Движки системы"
     },
     "engineUtilization": "Использование механизма",
     "dedicatedMemory": "Выделенная память GPU",
@@ -636,7 +636,7 @@
     "sharedMemoryClockHint": "Рассчитано по настройкам контроллера памяти; скорость DDR примерно вдвое выше.",
     "gtActivity": "Активность GT",
     "mediaActivity": "Активность мультимедиа",
-    "activityHint": "Методика подсчёта отличается от загрузки движков Windows.",
+    "activityHint": "Методика подсчёта отличается от загрузки движков GPU.",
     "minCoreClock": "Минимальная частота работы",
     "referenceClock": "Опорная частота",
     "performanceLimits": "Ограничения производительности",

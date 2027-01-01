@@ -56,7 +56,7 @@
   "close": {
     "failed": "Impossible de fermer la connexion {local} → {remote}. {error}",
     "error": {
-      "accessDeniedPrivileged": "Windows a refusé l’opération, même avec les droits d’administrateur.",
+      "accessDeniedPrivileged": "Le système a refusé l’opération, même avec les droits d’administrateur.",
       "accessDenied": "Accès refusé. Activez le service privilégié dans les paramètres ou exécutez Argus en tant qu’administrateur.",
       "notFound": "La connexion est déjà fermée."
     }

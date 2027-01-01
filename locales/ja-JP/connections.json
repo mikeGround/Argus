@@ -56,7 +56,7 @@
   "close": {
     "failed": "接続 {local} → {remote} を閉じられませんでした。{error}",
     "error": {
-      "accessDeniedPrivileged": "管理者権限で実行しても、Windows はこの操作を拒否しました。",
+      "accessDeniedPrivileged": "管理者権限で実行しても、システムはこの操作を拒否しました。",
       "accessDenied": "アクセスが拒否されました。設定で特権サービスを有効にするか、Argus を管理者として実行してください。",
       "notFound": "この接続はすでに閉じています。"
     }

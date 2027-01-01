@@ -14,7 +14,7 @@
   "visibility": {
     "toggle": "Masquer les processus système",
     "show": "Afficher les processus système",
-    "processHint": "Masquez les composants et les processus Windows sur la liste de masquage supplémentaire, en conservant la liste toujours affichée. Modifie uniquement la liste affichée.",
+    "processHint": "Masque les composants du système et les processus de la liste de masquage supplémentaire, en conservant ceux de la liste toujours affichée. Modifie uniquement la liste affichée.",
     "networkHint": "Masquer les connexions appartenant aux processus système et les entrées sans processus propriétaire (PID 0). Modifie uniquement la liste affichée.",
     "edit": "Modifier les règles de masquage",
     "description": "Les pages Processus et Connexions partagent ces règles. Chacune conserve son propre réglage d’affichage.",
@@ -155,7 +155,7 @@
     },
     "sessionId": {
       "label": "ID de session",
-      "title": "Session Windows qui contient le processus."
+      "title": "Session qui contient le processus."
     },
     "createTime": {
       "label": "Heure de démarrage",
@@ -375,7 +375,7 @@
     },
     "type": {
       "label": "Type",
-      "title": "Classement du Gestionnaire des tâches : application, processus en arrière-plan ou processus Windows."
+      "title": "Classification : application, processus en arrière-plan ou processus système."
     },
     "signature": {
       "label": "Signature numérique",
@@ -396,7 +396,7 @@
     },
     "userName": {
       "label": "Nom d’utilisateur",
-      "title": "Compte Windows sous lequel le processus s’exécute."
+      "title": "Compte sous lequel le processus s’exécute."
     },
     "npuEngine": {
       "title": "Le moteur NPU le plus chargé du processus.",
@@ -421,7 +421,7 @@
   "section": {
     "apps": "Applications",
     "background": "Processus en arrière-plan",
-    "windows": "Processus Windows",
+    "windows": "Processus système",
     "entries": {
       "one": "{count} élément",
       "many": "{count} éléments",
@@ -561,8 +561,8 @@
     "virtualAliases": "mémoire virtuelle octets virtuels réservation d’adresses",
     "npuUnavailable": "Aucun NPU détecté. Les colonnes NPU sélectionnées sont masquées."
   },
-  "basePriorityBetween": "Priorité de base définie par Windows, entre {below} et {above}.",
-  "basePriorityCustom": "Priorité de base définie par Windows pour ce processus.",
+  "basePriorityBetween": "Priorité de base définie par le système, entre {below} et {above}.",
+  "basePriorityCustom": "Priorité de base définie par le système pour ce processus.",
   "leak": {
     "kind": {
       "handles": "Fuite de handles",
@@ -634,7 +634,7 @@
   "type": {
     "apps": "Application",
     "background": "Processus en arrière-plan",
-    "windows": "Processus Windows"
+    "windows": "Processus système"
   },
   "appMark": {
     "windows": {
@@ -642,7 +642,7 @@
       "many": "Application : {count} fenêtres dans la barre des tâches",
       "other": "Application : {count} fenêtres dans la barre des tâches"
     },
-    "suspended": "Application : suspendue par Windows"
+    "suspended": "Application : suspendue par le système"
   },
   "featured": {
     "title": "Processus suivis",
@@ -737,7 +737,7 @@
     "hint": "Glissez pour en choisir plusieurs ; Alt : un thread",
     "hintCores": "Glissez pour en choisir plusieurs",
     "note": {
-      "all": "Aucune limite : Windows utilise tous les cœurs.",
+      "all": "Aucune limite : le système utilise tous les cœurs.",
       "sets": "S’exécute normalement uniquement sur les cœurs choisis, jusqu’à la fin du processus.",
       "affinity": "Les threads que le programme a lui-même liés passent sur les cœurs choisis ; rétablir la valeur par défaut ne restaure pas leurs liaisons.",
       "group": "L’affinité du CPU se limite à un seul groupe de processeurs. Une fois définie, le processus ne peut utiliser les autres groupes qu’après son redémarrage.",

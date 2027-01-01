@@ -14,7 +14,7 @@
   "visibility": {
     "toggle": "Nascondi processi di sistema",
     "show": "Mostra processi di sistema",
-    "processHint": "Nasconde i componenti di Windows e i processi nell'elenco di esclusione aggiuntivo, mantenendo quelli in «Mostra sempre». Modifica solo l'elenco visualizzato.",
+    "processHint": "Nasconde i componenti del sistema e i processi nell'elenco di esclusione aggiuntivo, mantenendo quelli in «Mostra sempre». Modifica solo l'elenco visualizzato.",
     "networkHint": "Nasconde le connessioni appartenenti ai processi di sistema e le voci senza processo proprietario (PID 0). Modifica solo l'elenco visualizzato.",
     "edit": "Modifica regole di occultamento",
     "description": "Processi e Connessioni condividono queste regole. Ogni pagina ha il proprio interruttore di visibilità.",
@@ -155,7 +155,7 @@
     },
     "sessionId": {
       "label": "ID sessione",
-      "title": "Sessione di Windows che contiene il processo."
+      "title": "Sessione che contiene il processo."
     },
     "createTime": {
       "label": "Ora di avvio",
@@ -375,7 +375,7 @@
     },
     "type": {
       "label": "Tipo",
-      "title": "Classificazione di Gestione attività: app, processo in background o processo di Windows."
+      "title": "Classificazione: app, processo in background o processo di sistema."
     },
     "signature": {
       "label": "Firma digitale",
@@ -396,7 +396,7 @@
     },
     "userName": {
       "label": "Nome utente",
-      "title": "Account Windows con cui viene eseguito il processo."
+      "title": "Account con cui viene eseguito il processo."
     },
     "npuEngine": {
       "title": "Il motore NPU più occupato del processo.",
@@ -421,7 +421,7 @@
   "section": {
     "apps": "App",
     "background": "Processi in background",
-    "windows": "Processi di Windows",
+    "windows": "Processi di sistema",
     "entries": {
       "one": "{count} voce",
       "many": "{count} voci",
@@ -561,8 +561,8 @@
     "virtualAliases": "memoria virtuale byte virtuali riserva indirizzi",
     "npuUnavailable": "Nessuna NPU rilevata. Le colonne NPU selezionate sono nascoste."
   },
-  "basePriorityBetween": "Priorità di base impostata da Windows, tra {below} e {above}.",
-  "basePriorityCustom": "Priorità di base impostata da Windows per questo processo.",
+  "basePriorityBetween": "Priorità di base impostata dal sistema, tra {below} e {above}.",
+  "basePriorityCustom": "Priorità di base impostata dal sistema per questo processo.",
   "leak": {
     "kind": {
       "handles": "Perdita di handle",
@@ -634,7 +634,7 @@
   "type": {
     "apps": "App",
     "background": "Processo in background",
-    "windows": "Processo di Windows"
+    "windows": "Processo di sistema"
   },
   "appMark": {
     "windows": {
@@ -642,7 +642,7 @@
       "many": "App: {count} di finestre sulla barra delle applicazioni",
       "other": "App: {count} finestre sulla barra delle applicazioni"
     },
-    "suspended": "App: sospesa da Windows"
+    "suspended": "App: sospesa dal sistema"
   },
   "featured": {
     "title": "Processi in evidenza",
@@ -737,7 +737,7 @@
     "hint": "Trascinare per sceglierne vari; Alt: un thread",
     "hintCores": "Trascinare per sceglierne vari",
     "note": {
-      "all": "Nessun limite: Windows usa tutti i core.",
+      "all": "Nessun limite: il sistema usa tutti i core.",
       "sets": "Di norma viene eseguito solo sui core scelti. Vale fino al termine del processo.",
       "affinity": "I thread vincolati dal programma stesso passano ai core scelti e il ripristino dell'impostazione predefinita non ne ristabilisce i vincoli.",
       "group": "L'affinità CPU resta all'interno di un solo gruppo di processori. Una volta impostata, il processo non può usare altri gruppi finché non viene riavviato.",

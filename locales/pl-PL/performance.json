@@ -258,7 +258,7 @@
     "eCore": "Rdzeń E",
     "lpCore": "Rdzeń LP E",
     "baseSourceCpuid": "Źródło: częstotliwość nominalna CPUID",
-    "baseSourceWindows": "Źródło: częstotliwość nominalna z informacji o zasilaniu Windows",
+    "baseSourceWindows": "Źródło: częstotliwość nominalna z informacji o zasilaniu systemu",
     "limits": {
       "thermal": "Limit termiczny",
       "prochot": "Sygnał PROCHOT",
@@ -318,10 +318,10 @@
     "committed": "Zadeklarowana",
     "committedPageFile": "Plik stronicowania {value}",
     "committedValue": "Zadeklarowana {value}",
-    "committedDescription": "Pamięć, którą Windows przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub w pliku stronicowania.",
+    "committedDescription": "Pamięć, którą system przyrzekł procesom i sobie. Każda zadeklarowana strona wymaga miejsca w pamięci RAM lub na dysku.",
     "commitLimitValue": "Limit deklaracji {value}",
     "commitLimitSplit": "Pamięć fizyczna {memory} plus plik stronicowania {file}",
-    "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia Windows to {peak}",
+    "commitLimitDescription": "Pozostało {left}; najwyższa wartość od uruchomienia systemu to {peak}",
     "pageFileUsage": "Plik stronicowania: używane {used} (szczyt {peak}), przydzielone {size}",
     "pageFileDescription": "Przy kilku plikach stronicowania szczyt jest sumą szczytów poszczególnych plików",
     "cached": "W pamięci podręcznej",
@@ -604,10 +604,10 @@
   "gpu": {
     "utilizationHint": "Używa najbardziej obciążonego silnika oraz odczytów procesów i sterownika.",
     "utilSource": {
-      "windows": "Silniki Windows",
+      "windows": "Silniki systemowe",
       "process": "Silniki procesów",
       "nvml": "Rdzeń GPU NVIDIA",
-      "linux": "Silniki Linux"
+      "linux": "Silniki systemowe"
     },
     "engineUtilization": "Wykorzystanie silnika",
     "dedicatedMemory": "Dedykowana pamięć GPU",
@@ -631,7 +631,7 @@
     "sharedMemoryClockHint": "Obliczony z ustawień kontrolera pamięci; szybkość transferu DDR to mniej więcej dwukrotność tego zegara.",
     "gtActivity": "Aktywność GT",
     "mediaActivity": "Aktywność multimediów",
-    "activityHint": "Mierzona inaczej niż wykorzystanie silników Windows.",
+    "activityHint": "Mierzona inaczej niż wykorzystanie silników GPU.",
     "minCoreClock": "Minimalny zegar roboczy",
     "referenceClock": "Zegar referencyjny",
     "performanceLimits": "Limity wydajności",

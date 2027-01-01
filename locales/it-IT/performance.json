@@ -254,7 +254,7 @@
     "eCore": "E-core",
     "lpCore": "LP E-core",
     "baseSourceCpuid": "Origine: frequenza nominale CPUID",
-    "baseSourceWindows": "Origine: frequenza nominale segnalata dalle informazioni sull'alimentazione di Windows",
+    "baseSourceWindows": "Origine: frequenza nominale segnalata dalle informazioni sull'alimentazione del sistema",
     "limits": {
       "thermal": "Limite termico",
       "prochot": "Segnale PROCHOT",
@@ -314,10 +314,10 @@
     "committed": "Vincolata",
     "committedPageFile": "File di paging {value}",
     "committedValue": "Vincolata {value}",
-    "committedDescription": "Memoria che Windows ha promesso ai processi e a se stesso. Ogni pagina vincolata richiede spazio nella RAM o nel file di paging.",
+    "committedDescription": "Memoria che il sistema ha promesso ai processi e a sé stesso. Ogni pagina vincolata richiede spazio nella RAM o su disco.",
     "commitLimitValue": "Limite memoria vincolata {value}",
     "commitLimitSplit": "Memoria fisica {memory} più file di paging {file}",
-    "commitLimitDescription": "Restano {left}; picco di memoria vincolata dall'avvio di Windows: {peak}",
+    "commitLimitDescription": "Restano {left}; picco di memoria vincolata dall'avvio del sistema: {peak}",
     "pageFileUsage": "File di paging: {used} in uso (picco {peak}), {size} allocati",
     "pageFileDescription": "Con più file di paging, il picco è la somma dei picchi dei singoli file",
     "cached": "In cache",
@@ -604,10 +604,10 @@
   "gpu": {
     "utilizationHint": "Utilizza il motore più occupato insieme alle letture di processi e driver.",
     "utilSource": {
-      "windows": "Motori Windows",
+      "windows": "Motori del sistema",
       "process": "Motori processo",
       "nvml": "Core GPU NVIDIA",
-      "linux": "Motori Linux"
+      "linux": "Motori del sistema"
     },
     "engineUtilization": "Utilizzo motore",
     "dedicatedMemory": "Memoria GPU dedicata",
@@ -631,7 +631,7 @@
     "sharedMemoryClockHint": "Calcolata dalle impostazioni del controller di memoria; la velocità di trasferimento DDR è circa il doppio.",
     "gtActivity": "Attività GT",
     "mediaActivity": "Attività multimediale",
-    "activityHint": "Misurata diversamente dall'utilizzo dei motori di Windows.",
+    "activityHint": "Misurata diversamente dall'utilizzo dei motori della GPU.",
     "minCoreClock": "Frequenza operativa min",
     "referenceClock": "Frequenza di riferimento",
     "performanceLimits": "Limiti di prestazioni",

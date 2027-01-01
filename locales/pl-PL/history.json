@@ -326,7 +326,7 @@
     "standardRights": "Argus działający ze standardowymi uprawnieniami nie może zapisywać w tym folderze, więc po uruchomieniu ze standardowymi uprawnieniami historia nie byłaby zapisywana. Wybierz inny folder.",
     "move": "Nie udało się przenieść historii. Sprawdź, czy w miejscu docelowym nie ma plików o tych samych nazwach, oraz uprawnienia obu folderów.",
     "save": "Nie udało się zapisać ustawień historii.",
-    "open": "Nie udało się otworzyć folderu historii w Eksploratorze plików.",
+    "open": "Nie udało się otworzyć folderu historii w menedżerze plików.",
     "clear": "Nie udało się wyczyścić historii. Sprawdź uprawnienia folderu i czy jego pliki nie są używane."
   },
   "picker": {

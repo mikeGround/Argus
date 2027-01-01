@@ -73,7 +73,7 @@
     "notFound": "Dienst {name} wurde nicht gefunden.",
     "refused": "Argus kann den Dienst {name} nicht ändern.",
     "serviceOutdated": "Dienst {name} konnte nicht geändert werden: Zugriff verweigert. Die Version des privilegierten Dienstes ist nicht kompatibel; aktualisieren Sie den Dienst und versuchen Sie es erneut.",
-    "accessDeniedPrivileged": "Windows hat die Änderung am Dienst „{name}“ abgelehnt. Möglicherweise schützt Windows oder eine Sicherheitssoftware diesen Dienst."
+    "accessDeniedPrivileged": "Das System hat die Änderung am Dienst „{name}“ abgelehnt. Möglicherweise schützt das System oder eine Sicherheitssoftware diesen Dienst."
   },
   "failed": {
     "start": "Dienst {name} konnte nicht gestartet werden: {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "Der Dienst wurde nicht gefunden.",
     "refused": "Argus lässt diesen Vorgang für den Dienst nicht zu.",
-    "accessDeniedPrivileged": "Windows hat den Vorgang abgelehnt. Möglicherweise schützt Windows oder eine Sicherheitssoftware diesen Dienst."
+    "accessDeniedPrivileged": "Das System hat den Vorgang abgelehnt. Möglicherweise schützt das System oder eine Sicherheitssoftware diesen Dienst."
   }
 }

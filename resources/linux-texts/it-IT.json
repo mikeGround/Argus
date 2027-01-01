@@ -1,68 +1,18 @@
 {
   "actions": {
-    "end": {
-      "error": {
-        "critical": "È un processo critico di sistema. Terminarlo causerebbe l'arresto anomalo di Linux, quindi l'azione è stata bloccata."
-      }
-    },
-    "suspend": {
-      "error": {
-        "refused": "È un processo di sistema, congelato da Linux, oppure la sua sospensione impedirebbe allo schermo o ad Argus di rispondere.",
-        "critical": "{name} è un processo critico di sistema. Sospenderlo farebbe smettere di rispondere Linux, quindi l'azione è stata bloccata."
-      }
-    },
     "error": {
-      "accessDeniedPrivileged": "Linux ha negato l'operazione, anche con i diritti di amministratore. Linux o un software di sicurezza potrebbe proteggere questo processo.",
       "accessDenied": "Accesso negato."
     }
   },
   "performance": {
     "memory": {
-      "committedDescription": "Memoria che Linux ha promesso ai processi e a se stesso. Ogni pagina vincolata richiede spazio nella RAM o nello spazio di swap.",
-      "commitLimitDescription": "Restano {left}; picco di memoria vincolata dall'avvio di Linux: {peak}",
       "commitLimitSplit": "Memoria fisica {memory} più spazio di swap {file}",
       "committedPageFile": "Spazio di swap {value}",
       "pageFileUsage": "Spazio di swap: {used} in uso (picco {peak}), {size} in totale",
       "pageFileDescription": "Con più spazi di swap, il picco è la somma dei picchi di ciascuno"
-    },
-    "gpu": {
-      "utilSource": {
-        "windows": "Motori Linux"
-      },
-      "activityHint": "Misurata diversamente dall'utilizzo dei motori della GPU."
     }
   },
   "processes": {
-    "column": {
-      "sessionId": {
-        "title": "Sessione di Linux che contiene il processo."
-      },
-      "userName": {
-        "title": "Account Linux con cui viene eseguito il processo."
-      },
-      "type": {
-        "title": "Classificazione: app, processo in background o processo di sistema."
-      }
-    },
-    "basePriorityBetween": "Priorità di base impostata da Linux, tra {below} e {above}.",
-    "basePriorityCustom": "Priorità di base impostata da Linux per questo processo.",
-    "cores": {
-      "note": {
-        "all": "Nessun limite: Linux usa tutti i core."
-      }
-    },
-    "appMark": {
-      "suspended": "App: sospesa da Linux"
-    },
-    "visibility": {
-      "processHint": "Nasconde i componenti di Linux e i processi nell'elenco di esclusione aggiuntivo, mantenendo quelli in «Mostra sempre». Modifica solo l'elenco visualizzato."
-    },
-    "section": {
-      "windows": "Processi di sistema"
-    },
-    "type": {
-      "windows": "Processo di sistema"
-    },
     "featured": {
       "description": "Aggiungere uno alla volta i programmi da tenere d'occhio. Un processo è in evidenza quando il nome del file contiene una voce, senza distinzione tra maiuscole e minuscole: argus include argus e argus-helperd.",
       "entryHint": "Nome file o parte di esso; separare più voci con |, ad esempio argus|code"
@@ -70,51 +20,12 @@
   },
   "services": {
     "error": {
-      "accessDeniedPrivileged": "Linux ha negato la modifica al servizio «{name}». Linux o un software di sicurezza potrebbe proteggere questo servizio.",
       "accessDenied": "Autorizzazione negata per il servizio «{name}»."
-    },
-    "cause": {
-      "accessDeniedPrivileged": "Linux ha negato l'operazione. Linux o un software di sicurezza potrebbe proteggere questo servizio."
     },
     "manageHint": "Il sistema chiede l’autorizzazione per modificare i servizi di sistema; i servizi utente non la richiedono."
   },
   "settings": {
-    "hotkey": {
-      "hint": {
-        "maybeTaken": "Se non accade nulla dopo aver premuto una combinazione, Linux o un'altra app potrebbe già utilizzarla."
-      },
-      "warning": {
-        "printScreen": "{shortcut} potrebbe entrare in conflitto con lo strumento di cattura di Linux o un'app per schermate."
-      },
-      "error": {
-        "taken": "{shortcut} è in uso da Linux o da un'altra app (forse un'altra istanza di Argus in esecuzione). Scegliere una combinazione diversa."
-      },
-      "issue": {
-        "reserved": "{shortcut} è riservato da Linux o utilizzato dalla maggior parte delle app."
-      }
-    },
-    "motion": {
-      "ui": {
-        "desc": "Transizioni di pagine e finestre di dialogo, indicatore di selezione scorrevole e movimento delle icone. Segue l'impostazione delle animazioni del sistema per impostazione predefinita."
-      }
-    },
-    "about": {
-      "tagline": "Un gestore attività per Linux veloce, moderno e ricco di informazioni.",
-      "diagnostics": {
-        "windows": "Versione di Linux",
-        "systemScale": "Ridimensionamento Linux"
-      }
-    },
-    "theme": {
-      "system": "Come il sistema"
-    },
-    "typeGroups": {
-      "desc": "Nelle viste App ed Elenco raggruppa i processi in app, processi in background e processi di sistema. La modalità automatica raggruppa solo con l’ordinamento per nome."
-    },
     "startup": {
-      "autostart": {
-        "title": "Avvia all’accesso"
-      },
       "closeToTray": {
         "desc": "Chiudendo la finestra Argus resta in background; monitor desktop, cronologia e regole continuano a funzionare.",
         "off": "Chiudendo la finestra si esce da Argus; monitor desktop, cronologia e regole si fermano."
@@ -135,9 +46,6 @@
           "memoryDetailDesc": "Vincolata, in cache, compressa",
           "sensorsDesc": "Temperatura CPU, velocità delle ventole e temperature dei dispositivi"
         }
-      },
-      "minimized": {
-        "desc": "Si applica mentre la finestra è ridotta a icona. Intervalli più lunghi riducono il carico in background, mentre le regole per i nuovi processi e il campionamento della cronologia rallentano di conseguenza."
       }
     },
     "privilege": {
@@ -148,15 +56,9 @@
       "repair": {
         "body": "La riparazione reinstalla i file del servizio e autorizza l'account corrente. Richiede l'autorizzazione di un amministratore."
       }
-    },
-    "shortcuts": {
-      "clear": "Annulla la selezione; cancella prima la ricerca dei processi se è attiva. Se non c'è nulla da annullare, riduci a icona la finestra."
     }
   },
   "onboarding": {
-    "background": {
-      "hotkeyTaken": "{shortcut} è in uso da Linux o da un'altra app (forse un'altra istanza di Argus in esecuzione). Scegliere una combinazione diversa nelle Impostazioni."
-    },
     "privilege": {
       "body": "Per impostazione predefinita, Argus viene eseguito come utente standard, quindi non può leggere informazioni su alcuni processi di sistema né terminarli o modificarli. Il servizio privilegiato opzionale viene eseguito in background come root. Con esso, Argus può:",
       "risk": "Il servizio controlla solo l'account: qualsiasi programma eseguito con questo account può usarlo, senza ulteriori approvazioni. Installalo solo su un account personale.",
@@ -180,21 +82,16 @@
     "toggle": {
       "error": {
         "accessDenied": "Accesso negato: impossibile modificare l'elemento di avvio {name}.",
-        "taskAccessDenied": "Accesso negato: impossibile modificare l'attività pianificata {name}.",
-        "taskAccessDeniedElevated": "Accesso negato: impossibile modificare l'attività pianificata {name}, anche con Argus eseguito come amministratore."
+        "taskAccessDenied": "Accesso negato: impossibile modificare l'attività pianificata {name}."
       }
     },
     "delete": {
       "error": {
         "accessDenied": "Accesso negato: impossibile eliminare l'app di avvio {name}.",
-        "taskAccessDenied": "Accesso negato: impossibile eliminare l'attività pianificata {name}.",
-        "taskAccessDeniedElevated": "Accesso negato: impossibile eliminare l'attività pianificata {name}, anche con Argus eseguito come amministratore."
+        "taskAccessDenied": "Accesso negato: impossibile eliminare l'attività pianificata {name}."
       }
     },
     "search": "Cerca nome o comando"
-  },
-  "common": {
-    "languageSystem": "Come il sistema"
   },
   "components": {
     "tray": {
@@ -217,22 +114,12 @@
       }
     }
   },
-  "history": {
-    "error": {
-      "open": "Impossibile aprire la cartella della cronologia nel gestore di file."
-    }
-  },
   "native": {
     "host": {
       "desktopShellTerminate": "Questo processo gestisce il desktop. Terminarlo chiuderebbe l'intera sessione, quindi l'azione è stata bloccata."
     }
   },
   "tasks": {
-    "placeholder": "firefox o il percorso di un programma",
-    "error": {
-      "cancelled": "L'autorizzazione è stata annullata. L'attività non è stata avviata.",
-      "accessDenied": "L'avvio è stato negato. Verificare le autorizzazioni di accesso.",
-      "os": "Impossibile avviare questa attività."
-    }
+    "placeholder": "firefox o il percorso di un programma"
   }
 }

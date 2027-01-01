@@ -49,7 +49,7 @@
   },
   "theme": {
     "title": "Motyw",
-    "system": "Taki jak w systemie Windows",
+    "system": "Tak jak w systemie",
     "light": "Jasny",
     "dark": "Ciemny",
     "notSaved": "Motyw został zmieniony, ale nie udało się go zapisać; przy następnym uruchomieniu Argus może wrócić do poprzedniego motywu. {error}"
@@ -62,7 +62,7 @@
   },
   "startup": {
     "autostart": {
-      "title": "Uruchamiaj po zalogowaniu do Windows",
+      "title": "Uruchamiaj po zalogowaniu",
       "desc": "Uruchamia się po cichu w zasobniku systemowym.",
       "portableNote": "Wersja przenośna zapisuje w autostarcie ścieżkę tego pliku programu; wyłącz tę opcję przed jego przeniesieniem lub usunięciem.",
       "error": "Nie udało się zmienić ustawienia autostartu: {error}"
@@ -115,7 +115,7 @@
     "copyDetails": "Kopiuj szczegóły zaznaczenia",
     "endTable": "Procesy: zakończ zaznaczenie, z potwierdzeniem",
     "endDirect": "Procesy: zakończ zaznaczenie bez potwierdzenia",
-    "clear": "Wyczyść zaznaczenie; jeśli aktywne jest wyszukiwanie procesów, najpierw je wyczyść. Gdy nie ma nic do wyczyszczenia, minimalizuje okno na pasek zadań.",
+    "clear": "Wyczyść zaznaczenie; jeśli aktywne jest wyszukiwanie procesów, najpierw je wyczyść. Gdy nie ma nic do wyczyszczenia, minimalizuje okno.",
     "scrollSideways": "Gdy wskaźnik jest nad listą, przewijaj w bok do innych kolumn",
     "history": "Gdy wykres historii ma fokus",
     "time": "Zaznacz poprzedni / następny moment",
@@ -173,18 +173,18 @@
       "order": "Najpierw przytrzymaj modyfikatory (Ctrl, Alt, Shift lub Win), a potem naciśnij drugi klawisz.",
       "multipleKeys": "Skrót globalny może mieć tylko jeden zwykły klawisz.",
       "lockKey": "Caps Lock, Num Lock i Scroll Lock nie są częścią kombinacji i są ignorowane.",
-      "maybeTaken": "Jeśli po naciśnięciu kombinacji nic się nie dzieje, może jej używać Windows lub inna aplikacja."
+      "maybeTaken": "Jeśli po naciśnięciu kombinacji nic się nie dzieje, może jej używać system lub inna aplikacja."
     },
     "warning": {
       "common": "{shortcut} ma własne zastosowanie w wielu aplikacjach. Jako skrót globalny przestanie tam działać.",
       "inApp": "{shortcut} przełącza strony lub wyszukuje w programie Argus. Jako skrót globalny nie będzie już tego robić.",
       "imeSwitch": "Ctrl+Space zwykle przełącza metodę wprowadzania. Jako skrót globalny nie będzie już tego robić.",
       "numpad": "Cyfry i przecinek klawiatury numerycznej wywołują skrót tylko przy włączonym Num Lock.",
-      "printScreen": "{shortcut} może kolidować ze zrzutem ekranu Windows lub aplikacją do zrzutów ekranu."
+      "printScreen": "{shortcut} może kolidować ze zrzutem ekranu systemu lub aplikacją do zrzutów ekranu."
     },
     "error": {
       "invalid": "Nie można użyć {shortcut} jako skrótu: {reason}",
-      "taken": "Kombinacja {shortcut} jest używana przez Windows lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację.",
+      "taken": "Kombinacja {shortcut} jest używana przez system lub inną aplikację (może przez inną działającą kopię programu Argus). Wybierz inną kombinację.",
       "failed": "Nie udało się zarejestrować {shortcut} (błąd {code}).",
       "saveFailed": "Nie udało się zapisać ustawienia. Skrót się nie zmienił."
     },
@@ -194,7 +194,7 @@
       "unsupported": "Klawisza {key} nie można użyć w skrócie globalnym.",
       "lockKey": "Caps Lock, Num Lock i Scroll Lock nie mogą być częścią kombinacji.",
       "needsModifier": "Kombinacja wymaga Ctrl, Alt lub Win (z wyjątkiem F13–F24 i Shift+F1–F11). Inne kombinacje z samym Shift przeszkadzałyby w pisaniu we wszystkich aplikacjach.",
-      "reserved": "{shortcut} jest używany przez Windows lub większość aplikacji.",
+      "reserved": "{shortcut} jest używany przez system lub większość aplikacji.",
       "taskManager": "Ctrl+Shift+Esc otwiera Menedżera zadań. Aby otwierał Argusa, włącz „Zastąp Menedżera zadań” w „Ustawienia → Uprawnienia”.",
       "editing": "{shortcut} służy do kopiowania, wklejania i innych operacji edycji."
     }
@@ -292,7 +292,7 @@
     },
     "ui": {
       "title": "Animacje interfejsu",
-      "desc": "Przejścia stron i okien dialogowych, przesuwany znacznik zaznaczenia i ruch ikon. Domyślnie zgodne z ustawieniem efektów animacji Windows."
+      "desc": "Przejścia stron i okien dialogowych, przesuwany znacznik zaznaczenia i ruch ikon. Domyślnie zgodne z ustawieniem animacji w systemie."
     },
     "chart": {
       "title": "Animacje wykresów",
@@ -325,7 +325,7 @@
     "intervalDesc": "Krótsze interwały dają dokładniejsze wykresy, ale sam Argus zużywa wtedy więcej zasobów.",
     "minimized": {
       "title": "Częstotliwość odświeżania po zminimalizowaniu",
-      "desc": "Działa, gdy okno jest zminimalizowane do paska zadań. Dłuższe interwały zmniejszają obciążenie w tle, a reguły dla nowych procesów i próbkowanie historii odpowiednio zwalniają."
+      "desc": "Działa, gdy okno jest zminimalizowane. Dłuższe interwały zmniejszają obciążenie w tle, a reguły dla nowych procesów i próbkowanie historii odpowiednio zwalniają."
     },
     "tray": {
       "title": "Częstotliwość odświeżania w zasobniku",
@@ -631,7 +631,7 @@
     }
   },
   "about": {
-    "tagline": "Szybki, nowoczesny i bogaty w informacje menedżer zadań dla Windows.",
+    "tagline": "Szybki, nowoczesny i bogaty w informacje menedżer zadań.",
     "admin": "Działa jako administrator.",
     "service": "Działa jako zwykły użytkownik. Usługa uprzywilejowana jest połączona i wykonuje działania wymagające uprawnień administratora.",
     "helper": "Uprawnienia administratora przez usługę uprzywilejowaną: jest połączona, odczytuje dane wymagające roota i wykonuje działania na procesach systemu.",
@@ -694,7 +694,7 @@
       "copy": "Kopiuj informacje diagnostyczne",
       "unknown": "Nieznane",
       "version": "Pełna wersja programu Argus",
-      "windows": "Wersja Windows",
+      "windows": "Wersja systemu",
       "build": "Typ kompilacji",
       "installation": "Instalacja",
       "installed": "Wersja zainstalowana",
@@ -708,7 +708,7 @@
       "board": "Płyta główna i BIOS",
       "display": "Bieżąca rozdzielczość ekranu",
       "window": "Obszar klienta okna",
-      "systemScale": "Skalowanie Windows",
+      "systemScale": "Skalowanie systemu",
       "fontSize": "Rozmiar czcionki",
       "language": "Język interfejsu",
       "refresh": "Interwał odświeżania na pierwszym planie",
@@ -1035,7 +1035,7 @@
   },
   "typeGroups": {
     "title": "Grupuj procesy według typu",
-    "desc": "W widokach Aplikacje i Lista grupuje procesy na aplikacje, procesy w tle i procesy Windows. Tryb automatyczny grupuje tylko przy sortowaniu według nazwy.",
+    "desc": "W widokach Aplikacje i Lista grupuje procesy na aplikacje, procesy w tle i procesy systemowe. Tryb automatyczny grupuje tylko przy sortowaniu według nazwy.",
     "auto": "Automatycznie",
     "on": "Zawsze grupuj",
     "off": "Nigdy nie grupuj"

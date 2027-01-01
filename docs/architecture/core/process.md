@@ -271,7 +271,7 @@ Windows 组件结合系统组件目录与版本资源识别。Windows 目录下 
 
 三类分组沿用系统任务管理器的规则（Windows 11 26100 上对照 `TaskManagerDataLayer.dll` 与 `Taskmgr.exe` 实现）。分组默认仅在按名称排序时显示，选择**始终分组**后按其他列排序也显示（`model::TypeGrouping`）。进程行在分类与聚合上区分三项标记：
 
-- `windows_core`：**Windows 进程**分组，由 `process/category.rs` 判断。满足内核伪进程、核心系统路径，或非打包进程的关键标记（`IsProcessCritical`）即置位。
+- `windows_core`：**系统进程**分组，由 `process/category.rs` 判断。满足内核伪进程、核心系统路径，或非打包进程的关键标记（`IsProcessCritical`）即置位。
 - `non_aggregatable`：固定不可聚合隔离（对应原生 `AggregateEntitiesByFixedRules`）。覆盖内核伪进程、核心系统路径与 `System32\WerFault.exe`，不含运行时 `IsProcessCritical`；与 `windows_core` 相同时省略序列化以兼容旧快照。
 - `windows_process`：系统目录内具有 Windows 组件版本信息的程序与内核伪进程，范围更大，供**隐藏系统进程**、泄漏检测与自动化接口使用。
 
@@ -281,7 +281,7 @@ Windows 组件结合系统组件目录与版本资源识别。Windows 目录下 
 
 界面按一行的全部成员决定分类（`model::SectionKind::of`）。任一成员拥有任务栏窗口（含最小化后仍在切换器中的挂起 UWP 应用）或属于 `pwahelper.exe`（`ProcessRow::in_apps`），整行归入**应用**。预启动或已关闭且不在任务栏上的挂起 UWP 应用留在**后台进程**。
 
-除 WebView2 外的成员全部为 `windows_core` 时归入 **Windows 进程**，其余为**后台进程**。历史页的实时分类使用同一组标记。进程表的**类型**列（`Row::column_text`）与图标下方的应用标示（`Row::app_mark`）按同一规则逐行判断，不依赖排序列与分组标题。
+除 WebView2 外的成员全部为 `windows_core` 时归入**系统进程**，其余为**后台进程**。历史页的实时分类使用同一组标记。进程表的**类型**列（`Row::column_text`）与图标下方的应用标示（`Row::app_mark`）按同一规则逐行判断，不依赖排序列与分组标题。
 
 ### 按应用聚合
 

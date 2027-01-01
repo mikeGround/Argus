@@ -73,7 +73,7 @@
     "notFound": "Servizio {name} non trovato.",
     "refused": "Argus non può modificare il servizio {name}.",
     "serviceOutdated": "Impossibile modificare il servizio {name}: accesso negato. La versione del servizio privilegiato non è compatibile; aggiornare il servizio e riprovare.",
-    "accessDeniedPrivileged": "Windows ha negato la modifica al servizio «{name}». Windows o un software di sicurezza potrebbe proteggere questo servizio."
+    "accessDeniedPrivileged": "Il sistema ha negato la modifica al servizio «{name}». Il sistema o un software di sicurezza potrebbe proteggere questo servizio."
   },
   "failed": {
     "start": "Impossibile avviare il servizio {name}: {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "Servizio non trovato.",
     "refused": "Argus non consente questa operazione sul servizio.",
-    "accessDeniedPrivileged": "Windows ha negato l'operazione. Windows o un software di sicurezza potrebbe proteggere questo servizio."
+    "accessDeniedPrivileged": "Il sistema ha negato l'operazione. Il sistema o un software di sicurezza potrebbe proteggere questo servizio."
   }
 }

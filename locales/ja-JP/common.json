@@ -38,7 +38,7 @@
     "battery": "バッテリー",
     "temperature": "温度"
   },
-  "languageSystem": "Windows に合わせる",
+  "languageSystem": "システムに合わせる",
   "keys": {
     "space": "スペース"
   },

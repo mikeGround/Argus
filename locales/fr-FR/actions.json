@@ -6,7 +6,7 @@
     "done": "{name} a été terminé.",
     "failed": "Impossible de terminer {name}. {error}",
     "error": {
-      "critical": "Il s’agit d’un processus système critique. Son arrêt ferait planter Windows ; l’opération a été bloquée.",
+      "critical": "Il s’agit d’un processus système critique. Son arrêt ferait planter le système ; l’opération a été bloquée.",
       "criticalityUnknown": "Argus n’a pas pu vérifier s’il s’agit d’un processus système critique ; l’opération a été bloquée."
     }
   },
@@ -105,8 +105,8 @@
     },
     "confirm": "Suspendre",
     "error": {
-      "refused": "Il s’agit d’un processus système, d’un processus gelé par Windows, ou d’un processus dont la suspension empêcherait l’écran ou Argus de répondre.",
-      "critical": "{name} est un processus système critique. Le suspendre bloquerait Windows ; l’opération a été bloquée.",
+      "refused": "Il s’agit d’un processus système, d’un processus gelé par le système, ou d’un processus dont la suspension empêcherait l’écran ou Argus de répondre.",
+      "critical": "{name} est un processus système critique. Le suspendre bloquerait le système ; l’opération a été bloquée.",
       "stillSuspended": "{name} est peut-être encore suspendu : certains threads n’ont pas pu être repris ou leur état n’a pas pu être lu. Réessayez."
     },
     "on": {
@@ -273,7 +273,7 @@
   },
   "error": {
     "accessDenied": "Accès refusé. Activez le service privilégié dans les paramètres ou exécutez Argus en tant qu’administrateur.",
-    "accessDeniedPrivileged": "Windows a refusé l’opération, même avec les droits d’administrateur. Ce processus est peut-être protégé par Windows ou par un logiciel de sécurité.",
+    "accessDeniedPrivileged": "Le système a refusé l’opération, même avec les droits d’administrateur. Ce processus est peut-être protégé par le système ou par un logiciel de sécurité.",
     "serviceOutdated": "Accès refusé. La version du service privilégié est incompatible ; mettez le service à jour et réessayez.",
     "refused": "Argus n’autorise pas cette opération sur ce processus.",
     "notFound": "Le processus est déjà terminé.",

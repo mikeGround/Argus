@@ -73,7 +73,7 @@
     "notFound": "{name} hizmeti bulunamadı.",
     "refused": "Argus, {name} hizmetini değiştiremez.",
     "serviceOutdated": "{name} hizmeti değiştirilemedi: erişim reddedildi. Ayrıcalıklı hizmet sürümü uyumsuz; hizmeti güncelleyip tekrar deneyin.",
-    "accessDeniedPrivileged": "Windows, “{name}” hizmetindeki değişikliği reddetti. Bu hizmet Windows veya güvenlik yazılımı tarafından korunuyor olabilir."
+    "accessDeniedPrivileged": "Sistem, “{name}” hizmetindeki değişikliği reddetti. Bu hizmet sistem veya güvenlik yazılımı tarafından korunuyor olabilir."
   },
   "failed": {
     "start": "{name} hizmeti başlatılamadı: {error}",
@@ -84,6 +84,6 @@
   "cause": {
     "notFound": "Hizmet bulunamadı.",
     "refused": "Argus, hizmet üzerinde bu işleme izin vermiyor.",
-    "accessDeniedPrivileged": "Windows işlemi reddetti. Bu hizmet Windows veya güvenlik yazılımı tarafından korunuyor olabilir."
+    "accessDeniedPrivileged": "Sistem, işlemi reddetti. Bu hizmet sistem veya güvenlik yazılımı tarafından korunuyor olabilir."
   }
 }
