@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Damit kann Argus Prozesse anderer Benutzer anzeigen und verwalten sowie die Prozessorleistung und Angaben zu den Speichermodulen lesen.",
       "install": {
-        "body": "Der Dienst startet mit dem System und läuft als root. Argus kann damit ohne weitere Genehmigung:\n· Prozesse aller Benutzer beenden, anhalten oder fortsetzen und ihre Priorität, E/A-Priorität und Prozessorkerne ändern;\n· Programmpfad, Datenträgeraktivität, Netzwerkverbindungen, geöffnete Dateien und GPU-Nutzung der Prozesse anderer Benutzer anzeigen;\n· die Prozessorleistung und Angaben zu den Speichermodulen lesen.\n\nDer Dienst prüft nur das Konto: Jedes Programm, das unter diesem Konto läuft, kann ihn verwenden, nicht nur Argus. Installieren Sie ihn nur in einem persönlichen Konto. Die Installation erfordert die Genehmigung eines Administrators. In den Einstellungen können Sie ihn deinstallieren."
+        "body": "Der Dienst startet mit dem System und läuft als root. Argus kann damit ohne weitere Genehmigung:\n· Prozesse aller Benutzer beenden, anhalten oder fortsetzen und ihre Priorität, E/A-Priorität und Prozessorkerne ändern;\n· beliebige TCP-Verbindungen schließen;\n· Programmpfad, Datenträgeraktivität, Netzwerkverbindungen, geöffnete Dateien, geladene Bibliotheken und GPU-Nutzung der Prozesse anderer Benutzer anzeigen;\n· die Prozessorleistung und Angaben zu den Speichermodulen lesen.\n\nDer Dienst prüft nur das Konto: Jedes Programm, das unter diesem Konto läuft, kann ihn verwenden, nicht nur Argus. Installieren Sie ihn nur in einem persönlichen Konto. Die Installation erfordert die Genehmigung eines Administrators. In den Einstellungen können Sie ihn deinstallieren."
       },
       "repair": {
         "body": "Die Reparatur installiert die Dienstdateien neu und autorisiert das aktuelle Konto. Dafür sind Administratorrechte erforderlich."
@@ -210,7 +210,12 @@
     }
   },
   "connections": {
-    "unowned": "Unbekannter Prozess"
+    "unowned": "Unbekannter Prozess",
+    "close": {
+      "error": {
+        "accessDenied": "Dafür ist der privilegierte Dienst erforderlich. Installieren oder aktualisieren Sie ihn unter Einstellungen → Berechtigungen."
+      }
+    }
   },
   "history": {
     "error": {

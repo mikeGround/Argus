@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Consente ad Argus di vedere e gestire i processi di altri utenti e di leggere la potenza del processore e i dati dei moduli di memoria.",
       "install": {
-        "body": "Il servizio si avvia con il sistema e viene eseguito come root. Consente ad Argus, senza ulteriori approvazioni, di:\n· terminare, sospendere o riprendere i processi di qualsiasi utente e modificarne la priorità, la priorità di I/O e i core del processore;\n· vedere il percorso del programma, l'attività del disco, le connessioni di rete, i file aperti e l'uso della GPU dei processi di altri utenti;\n· leggere la potenza del processore e i dati dei moduli di memoria.\n\nIl servizio controlla solo l'account: qualsiasi programma eseguito con questo account può usarlo, non solo Argus. Installalo solo su un account personale. L'installazione richiede l'approvazione di un amministratore. Puoi disinstallarlo nelle Impostazioni."
+        "body": "Il servizio si avvia con il sistema e viene eseguito come root. Consente ad Argus, senza ulteriori approvazioni, di:\n· terminare, sospendere o riprendere i processi di qualsiasi utente e modificarne la priorità, la priorità di I/O e i core del processore;\n· chiudere qualsiasi connessione TCP;\n· vedere il percorso del programma, l'attività del disco, le connessioni di rete, i file aperti, le librerie caricate e l'uso della GPU dei processi di altri utenti;\n· leggere la potenza del processore e i dati dei moduli di memoria.\n\nIl servizio controlla solo l'account: qualsiasi programma eseguito con questo account può usarlo, non solo Argus. Installalo solo su un account personale. L'installazione richiede l'approvazione di un amministratore. Puoi disinstallarlo nelle Impostazioni."
       },
       "repair": {
         "body": "La riparazione reinstalla i file del servizio e autorizza l'account corrente. Richiede l'autorizzazione di un amministratore."
@@ -210,7 +210,12 @@
     }
   },
   "connections": {
-    "unowned": "Processo sconosciuto"
+    "unowned": "Processo sconosciuto",
+    "close": {
+      "error": {
+        "accessDenied": "Questa operazione richiede il servizio privilegiato. Installalo o aggiornalo in Impostazioni → Autorizzazioni."
+      }
+    }
   },
   "history": {
     "error": {

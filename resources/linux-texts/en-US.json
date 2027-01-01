@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Lets Argus see and manage other users' processes, and read processor power and memory module information.",
       "install": {
-        "body": "The service starts with the system and runs as root. It lets Argus, without further approval:\n· end, suspend or resume any user's processes and change their priority, I/O priority and processor cores;\n· see the program path, disk activity, network connections, open files and GPU use of other users' processes;\n· read processor power and memory module information.\n\nThe service checks only the account: any program running under this account can use it, not just Argus. Install it only on a personal account. Installation requires administrator approval. You can uninstall it in Settings."
+        "body": "The service starts with the system and runs as root. It lets Argus, without further approval:\n· end, suspend or resume any user's processes and change their priority, I/O priority and processor cores;\n· close any TCP connection;\n· see the program path, disk activity, network connections, open files, loaded libraries and GPU use of other users' processes;\n· read processor power and memory module information.\n\nThe service checks only the account: any program running under this account can use it, not just Argus. Install it only on a personal account. Installation requires administrator approval. You can uninstall it in Settings."
       },
       "repair": {
         "body": "Repair reinstalls the service files and authorizes the current account. Requires administrator permission."
@@ -210,7 +210,12 @@
     }
   },
   "connections": {
-    "unowned": "Unknown process"
+    "unowned": "Unknown process",
+    "close": {
+      "error": {
+        "accessDenied": "This needs the privileged service. Install or update it in Settings → Permissions."
+      }
+    }
   },
   "history": {
     "error": {

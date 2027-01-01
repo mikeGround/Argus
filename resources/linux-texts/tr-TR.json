@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Argus'un diğer kullanıcıların işlemlerini görmesini ve yönetmesini, işlemci gücünü ve bellek modülü bilgilerini okumasını sağlar.",
       "install": {
-        "body": "Hizmet sistemle birlikte başlar ve root olarak çalışır. Argus'un ek onay olmadan şunları yapmasını sağlar:\n· herhangi bir kullanıcının işlemlerini sonlandırma, askıya alma veya sürdürme ve önceliklerini, G/Ç önceliklerini ve işlemci çekirdeklerini değiştirme;\n· diğer kullanıcıların işlemlerinin program yolunu, disk etkinliğini, ağ bağlantılarını, açık dosyalarını ve GPU kullanımını görme;\n· işlemci gücünü ve bellek modülü bilgilerini okuma.\n\nHizmet yalnızca hesabı denetler: yalnızca Argus değil, bu hesapla çalışan her program onu kullanabilir. Yalnızca kişisel bir hesaba yükleyin. Yükleme yönetici onayı gerektirir. Ayarlar'dan kaldırabilirsiniz."
+        "body": "Hizmet sistemle birlikte başlar ve root olarak çalışır. Argus'un ek onay olmadan şunları yapmasını sağlar:\n· herhangi bir kullanıcının işlemlerini sonlandırma, askıya alma veya sürdürme ve önceliklerini, G/Ç önceliklerini ve işlemci çekirdeklerini değiştirme;\n· herhangi bir TCP bağlantısını kapatma;\n· diğer kullanıcıların işlemlerinin program yolunu, disk etkinliğini, ağ bağlantılarını, açık dosyalarını, yüklü kitaplıklarını ve GPU kullanımını görme;\n· işlemci gücünü ve bellek modülü bilgilerini okuma.\n\nHizmet yalnızca hesabı denetler: yalnızca Argus değil, bu hesapla çalışan her program onu kullanabilir. Yalnızca kişisel bir hesaba yükleyin. Yükleme yönetici onayı gerektirir. Ayarlar'dan kaldırabilirsiniz."
       },
       "repair": {
         "body": "Onarma, hizmet dosyalarını yeniden yükler ve geçerli hesaba yetki verir. Yönetici izni gerektirir."
@@ -210,7 +210,12 @@
     }
   },
   "connections": {
-    "unowned": "Bilinmeyen işlem"
+    "unowned": "Bilinmeyen işlem",
+    "close": {
+      "error": {
+        "accessDenied": "Bu işlem için ayrıcalıklı hizmet gerekir. Ayarlar → İzinler bölümünden yükleyin veya güncelleyin."
+      }
+    }
   },
   "history": {
     "error": {

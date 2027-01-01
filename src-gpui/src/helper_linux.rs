@@ -12,14 +12,16 @@
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
+use std::net::IpAddr;
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use argus_core::actions::PrivilegedChange;
+use argus_core::actions::{ActionError, PrivilegedChange};
 use argus_core::handles::HelperHolders;
 use argus_core::hardware::{EnergyReading, EnergyZone};
+use argus_core::inspector::{Descriptors, HelperInspection};
 use argus_helper_linux::{
     BINARY_NAME, INSTALL_BIN, MAX_FILES, PROTOCOL_VERSION, SOCKET_PATH, UNIT_NAME,
 };
@@ -225,6 +227,48 @@ fn sockets_hook(inodes: &[u64]) -> HashMap<u64, u32> {
     listed::<(u64, u32)>(reply, "owners").into_iter().collect()
 }
 
+fn close_reply(reply: Option<Value>) -> Result<(), ActionError> {
+    // Absent, or too old to know the request.
+    let reply = reply.ok_or(ActionError::AccessDenied)?;
+    if reply.get("ok").and_then(Value::as_bool) == Some(true) {
+        return Ok(());
+    }
+    match reply.get("error").and_then(Value::as_str) {
+        Some("stale") => Err(ActionError::NotFound),
+        Some(_) => Err(ActionError::AccessDenied),
+        None => Err(ActionError::Failed),
+    }
+}
+
+fn close_tcp_hook(local: (IpAddr, u16), remote: (IpAddr, u16)) -> Result<(), ActionError> {
+    let message = json!({
+        "op": "closeConnection",
+        "local": local.0,
+        "localPort": local.1,
+        "remote": remote.0,
+        "remotePort": remote.1,
+    });
+    let result = close_reply(request_over(&SEARCHES, &message));
+    log::info!("privileged helper: close a connection: {result:?}");
+    result
+}
+
+fn inspect_request(pid: u32, start: u64, what: &str) -> Option<Value> {
+    let message = json!({ "op": "inspect", "pid": pid, "start": start, "what": what });
+    request_over(&SEARCHES, &message)
+}
+
+fn descriptors_hook(pid: u32, start: u64) -> Option<Descriptors> {
+    let mut reply = inspect_request(pid, start, "descriptors")?;
+    let files = serde_json::from_value(reply.get_mut("files")?.take()).ok()?;
+    Some((files, reply.get("truncated")?.as_bool()?))
+}
+
+fn maps_hook(pid: u32, start: u64) -> Option<String> {
+    let reply = inspect_request(pid, start, "modules")?;
+    Some(reply.get("maps")?.as_str()?.to_owned())
+}
+
 fn energy(reply: &Value) -> Option<EnergyReading> {
     let zones = reply.get("zones")?.as_array()?.iter().map(|zone| {
         let text = |key: &str| Some(zone.get(key)?.as_str()?.to_owned());
@@ -267,6 +311,11 @@ pub fn startup() -> bool {
     argus_core::hardware::set_dmi_table_fn(dmi_hook);
     argus_core::hardware::set_energy_fn(energy_hook);
     argus_core::socket_owners::set_socket_owners_fn(sockets_hook);
+    argus_core::connections::set_close_tcp_fn(close_tcp_hook);
+    argus_core::inspector::set_helper_inspection(HelperInspection {
+        descriptors: descriptors_hook,
+        maps: maps_hook,
+    });
     match ping() {
         Some((version, build)) => {
             log::info!("privileged helper: connected; protocol={version}; build={build}");
@@ -486,8 +535,8 @@ pub fn manage(
 
 #[cfg(test)]
 mod tests {
-    use super::{Program, change_request, energy, holders, listed};
-    use argus_core::actions::PrivilegedChange;
+    use super::{Program, change_request, close_reply, energy, holders, listed};
+    use argus_core::actions::{ActionError, PrivilegedChange};
     use serde_json::json;
 
     #[test]
@@ -509,6 +558,19 @@ mod tests {
         let found = holders(rows).unwrap();
         assert_eq!(found.rows, [(4, "/a".to_owned(), 2)]);
         assert_eq!((found.checked, found.denied), (9, 1));
+    }
+
+    #[test]
+    fn a_connection_that_stays_open_says_why() {
+        let told = |reply| close_reply(Some(reply));
+        assert!(told(json!({"ok":true})).is_ok());
+        let gone = told(json!({"ok":false,"error":"stale"}));
+        assert!(matches!(gone, Err(ActionError::NotFound)));
+        let unknown = told(json!({"ok":false,"error":"invalid"}));
+        assert!(matches!(unknown, Err(ActionError::AccessDenied)));
+        assert!(matches!(close_reply(None), Err(ActionError::AccessDenied)));
+        let failed = told(json!({"ok":false,"errno":95}));
+        assert!(matches!(failed, Err(ActionError::Failed)));
     }
 
     #[test]

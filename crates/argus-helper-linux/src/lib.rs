@@ -32,6 +32,14 @@
 //! - `{"op":"graphicsUsage","files":[[pid,fd]...]}` ->
 //!   `{"ok":true,"rows":[[pid,"drm-driver: ..."]...]}`: the `drm-` lines of
 //!   their `/proc/<pid>/fdinfo/<fd>`.
+//! - `{"op":"inspect","pid":u32,"start":u64,"what":"descriptors"|"modules"}` ->
+//!   `{"ok":true,"files":[[fd,"/a/b",access]...],"truncated":bool}`: what each
+//!   open file of the process leads to and how it was opened (0 to read, 1 to
+//!   write, 2 both, null unknown); or `{"ok":true,"maps":"..."}`: the lines of
+//!   `/proc/<pid>/maps` that name a file. `start` is checked as below.
+//! - `{"op":"closeConnection","local":"192.0.2.1","localPort":u16,
+//!   "remote":"198.51.100.2","remotePort":u16}` -> `{"ok":true}`: closes this
+//!   established TCP connection, or answers `stale` when there is none.
 //! - `{"op":"ioPriority","pid":u32,"start":u64,"value":i32}` and
 //!   `{"op":"cores","pid":u32,"start":u64,"words":[u64...]}`: answered and
 //!   checked as `signal` and `nice` below. The value is an `ioprio` Argus
@@ -68,6 +76,8 @@ pub const MAX_FILES: usize = 16_384;
 /// reply tells of.
 pub const MAX_PATHS: usize = 32;
 pub const MAX_HOLDERS: usize = 128;
+/// The most open files, or lines of `maps`, one `inspect` reply tells of.
+pub const MAX_INSPECTED: usize = 20_000;
 /// The affinity of 8192 processors, the most a kernel is built for.
 pub const MAX_CORE_WORDS: usize = 128;
 /// The most sockets one `sockets` request may name.

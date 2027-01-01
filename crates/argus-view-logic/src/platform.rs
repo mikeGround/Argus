@@ -29,8 +29,9 @@ pub const MEMORY_DUMPS: bool = WINDOWS;
 pub const MEMORY_TRIMMING: bool = WINDOWS;
 /// The kernel's paged and non-paged memory pools.
 pub const KERNEL_POOLS: bool = WINDOWS;
-/// Closing one TCP connection: Linux leaves that to root.
-pub const CLOSE_CONNECTION: bool = WINDOWS;
+/// Closing TCP connections over IPv6 as well: Windows closes only those over
+/// IPv4.
+pub const CLOSE_IPV6: bool = !WINDOWS;
 /// The windows of a program with their titles: the desktops on Wayland show
 /// no program another's.
 pub const WINDOW_TITLES: bool = WINDOWS;

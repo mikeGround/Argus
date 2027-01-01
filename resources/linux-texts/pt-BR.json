@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Permite que o Argus veja e gerencie processos de outros usuários e leia a potência do processador e as informações dos módulos de memória.",
       "install": {
-        "body": "O serviço inicia com o sistema e é executado como root. Ele permite que o Argus, sem outras aprovações:\n· finalize, suspenda ou retome processos de qualquer usuário e altere a prioridade, a prioridade de E/S e os núcleos do processador deles;\n· veja o caminho do programa, a atividade de disco, as conexões de rede, os arquivos abertos e o uso de GPU dos processos de outros usuários;\n· leia a potência do processador e as informações dos módulos de memória.\n\nO serviço verifica apenas a conta: qualquer programa executado nesta conta pode usá-lo, não só o Argus. Instale-o somente em uma conta pessoal. A instalação requer aprovação do administrador. Você pode desinstalá-lo nas Configurações."
+        "body": "O serviço inicia com o sistema e é executado como root. Ele permite que o Argus, sem outras aprovações:\n· finalize, suspenda ou retome processos de qualquer usuário e altere a prioridade, a prioridade de E/S e os núcleos do processador deles;\n· encerre qualquer conexão TCP;\n· veja o caminho do programa, a atividade de disco, as conexões de rede, os arquivos abertos, as bibliotecas carregadas e o uso de GPU dos processos de outros usuários;\n· leia a potência do processador e as informações dos módulos de memória.\n\nO serviço verifica apenas a conta: qualquer programa executado nesta conta pode usá-lo, não só o Argus. Instale-o somente em uma conta pessoal. A instalação requer aprovação do administrador. Você pode desinstalá-lo nas Configurações."
       },
       "repair": {
         "body": "O reparo reinstala os arquivos do serviço e autoriza a conta atual. Requer permissão de administrador."
@@ -210,7 +210,12 @@
     }
   },
   "connections": {
-    "unowned": "Processo desconhecido"
+    "unowned": "Processo desconhecido",
+    "close": {
+      "error": {
+        "accessDenied": "Esta operação precisa do serviço privilegiado. Instale-o ou atualize-o em Configurações → Permissões."
+      }
+    }
   },
   "history": {
     "error": {

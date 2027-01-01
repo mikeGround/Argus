@@ -98,7 +98,6 @@ The following features have no equivalent mechanism or reliable data source on L
 | --- | --- | --- |
 | Deleting services, and Automatic (Delayed Start) | Units belong to packages, and systemd has no delayed start type | Start, stop, enable and disable |
 | Opening the Services console | A Windows program | `systemctl` |
-| Closing a TCP connection | The kernel lets only root close another program's connection | End the process |
 | Kernel sensors (PawnIO), including reading motherboard monitoring chips directly and the notes on probes skipped after a crash | PawnIO is a Windows driver | Temperatures and [motherboard readings](#motherboard-readings) from hwmon, and RAPL power |
 | Core voltage as the processor reports it, memory timings and full SMU readings, including power and current limits | Not provided by hwmon | Vcore as the motherboard measures it, where the driver names it |
 | Argus's own reading of vendor-specific SATA drive health attributes, and ATA device statistics | Reading the drive directly needs root | Disk health from UDisks2 |
@@ -124,25 +123,27 @@ The shared memory in use needs `npu_memory_utilization` from Intel's NPU driver 
 - `get_process` has no signature, publisher, integrity level, window titles, efficiency mode or memory priority. `elevated` means that the process runs as root.
 - `handles` of `inspect_process` lists file descriptors with their number, type and how they were opened, and `modules` lists programs and libraries. Threads have a state, but no wait reason or start address.
 - `find_file_users` takes absolute paths on this computer, such as `/home/user/report.odt`, without `..`. Folders that autofs mounts by name, such as `/net`, are refused too, so that a query contacts no other computer.
-- `inspect_process` reads only processes of the current user, even with the privileged service. `find_file_users` and `list_connections` cover other users' processes once the service is installed.
+- With the privileged service, `inspect_process`, `find_file_users` and `list_connections` cover other users' processes. Without it, only the threads of those processes can be read.
 
 Argus and its clients talk over a Unix socket of the current user, which other ordinary users can't connect to.
 
 ## Privileged service
 
-The privileged service, `argus-helperd`, is optional and not installed by default. Without it, Argus can't read the program path, disk activity, network connections, open files and GPU use of other users' processes, or manage those processes. A search for the processes using a file then says how many it couldn't look into.
+The privileged service, `argus-helperd`, is optional and not installed by default. Without it, Argus can't read the program path, disk activity, network connections, open files, loaded libraries and GPU use of other users' processes, manage those processes, or close TCP connections. A search for the processes using a file then says how many it couldn't look into.
 
 Install or uninstall it in **Settings → Permissions**; polkit asks for administrator approval. The service then offers these operations:
 
 - Read the program path and I/O counters of other users' processes, and which process a socket belongs to.
 - Find which of other users' processes use a file or folder, and read what they use of AMD and Intel graphics.
+- List the files other users' processes have open and the libraries they have loaded: names only, not contents.
+- Close an established TCP connection of any process, over IPv4 or IPv6.
 - Read the processor's energy counters and memory module information.
 - Send processes the signals to end, suspend and resume, and change their priority, I/O priority and CPU affinity.
 
 > [!WARNING]
 > The service checks the account, not the program: anything running under that account can use these operations. Install it only on a personal account.
 
-The service runs no command and opens no path named in a request; it only compares such a path with those the kernel gives. It refuses to act on process 1, kernel threads and itself, and compares a process's start time before acting, so a reused PID isn't affected.
+The service runs no command and opens no path named in a request; it only compares such a path with those the kernel gives. It refuses to act on process 1, kernel threads and itself, and compares a process's start time before acting, so a reused PID isn't affected. Closing connections needs `CAP_NET_ADMIN` and the system's own network namespace; the systemd unit still keeps the service from opening IPv4 or IPv6 sockets.
 
 When the installed service is older than Argus, **Settings → Permissions** offers to update it. Until then, the older service keeps offering what it did before.
 

@@ -6,6 +6,8 @@
 //! approves each one in the desktop's own authentication dialog.
 
 #[cfg(target_os = "linux")]
+mod connections;
+#[cfg(target_os = "linux")]
 mod daemon;
 #[cfg(target_os = "linux")]
 mod energy;

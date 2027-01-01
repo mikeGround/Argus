@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Permet à Argus de voir et de gérer les processus des autres utilisateurs, et de lire la puissance du processeur et les informations des modules de mémoire.",
       "install": {
-        "body": "Le service démarre avec le système et s'exécute en tant que root. Il permet à Argus, sans autre autorisation :\n· de terminer, suspendre ou reprendre les processus de tout utilisateur et de modifier leur priorité, leur priorité d'E/S et leurs cœurs de processeur ;\n· de voir le chemin du programme, l'activité disque, les connexions réseau, les fichiers ouverts et l'utilisation du GPU des processus des autres utilisateurs ;\n· de lire la puissance du processeur et les informations des modules de mémoire.\n\nLe service ne vérifie que le compte : tout programme exécuté sous ce compte peut l'utiliser, pas seulement Argus. Installez-le uniquement sur un compte personnel. L'installation nécessite l'accord d'un administrateur. Vous pouvez le désinstaller dans les Paramètres."
+        "body": "Le service démarre avec le système et s'exécute en tant que root. Il permet à Argus, sans autre autorisation :\n· de terminer, suspendre ou reprendre les processus de tout utilisateur et de modifier leur priorité, leur priorité d'E/S et leurs cœurs de processeur ;\n· de fermer toute connexion TCP ;\n· de voir le chemin du programme, l'activité disque, les connexions réseau, les fichiers ouverts, les bibliothèques chargées et l'utilisation du GPU des processus des autres utilisateurs ;\n· de lire la puissance du processeur et les informations des modules de mémoire.\n\nLe service ne vérifie que le compte : tout programme exécuté sous ce compte peut l'utiliser, pas seulement Argus. Installez-le uniquement sur un compte personnel. L'installation nécessite l'accord d'un administrateur. Vous pouvez le désinstaller dans les Paramètres."
       },
       "repair": {
         "body": "La réparation réinstalle les fichiers du service et autorise le compte actuel. Elle nécessite l'autorisation d'un administrateur."
@@ -210,7 +210,12 @@
     }
   },
   "connections": {
-    "unowned": "Processus inconnu"
+    "unowned": "Processus inconnu",
+    "close": {
+      "error": {
+        "accessDenied": "Cette opération nécessite le service privilégié. Installez-le ou mettez-le à jour dans Paramètres → Autorisations."
+      }
+    }
   },
   "history": {
     "error": {

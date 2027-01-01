@@ -1,9 +1,11 @@
 //! What a process has open, loaded and running, from `/proc`. Nothing here
-//! can block, so it is read in place.
+//! can block, so it is read in place, or by the privileged helper where the
+//! kernel refuses this account.
 use super::{Entry, Kind, MAX_ENTRIES, Report, Request};
 use crate::actions::ActionError;
 use std::collections::BTreeMap;
 use std::io::ErrorKind;
+use std::sync::OnceLock;
 
 fn refused(error: std::io::Error) -> ActionError {
     match error.kind() {
@@ -52,22 +54,69 @@ fn access(info: &str) -> Option<u32> {
     Some(flags & libc::O_ACCMODE as u32)
 }
 
-fn descriptors(report: &mut Report, files: bool) -> Result<(), ActionError> {
-    let folder = format!("/proc/{}", report.request.pid);
+/// An open file: its number, what the kernel links it to, and how it was
+/// opened (`access`).
+pub type Descriptor = (u64, String, Option<u32>);
+/// The open files of a process, and whether some were left out.
+pub type Descriptors = (Vec<Descriptor>, bool);
+
+/// Reads what the kernel tells only root of other accounts' processes, for
+/// the PID that started at the given clock tick. None while the privileged
+/// helper is absent or refuses.
+#[derive(Clone, Copy)]
+pub struct HelperInspection {
+    pub descriptors: fn(u32, u64) -> Option<Descriptors>,
+    /// The lines of `maps` that name a file.
+    pub maps: fn(u32, u64) -> Option<String>,
+}
+static HELPER: OnceLock<HelperInspection> = OnceLock::new();
+
+/// Installs the reader. Only the first installation counts.
+pub fn set_helper_inspection(helper: HelperInspection) {
+    let _ = HELPER.set(helper);
+}
+
+/// What was read here, or what the helper reads where this account may not.
+fn or_helper<T>(
+    request: Request,
+    read: Result<T, ActionError>,
+    ask: impl FnOnce(&HelperInspection, u64) -> Option<T>,
+) -> Result<T, ActionError> {
+    let Err(ActionError::AccessDenied) = read else {
+        return read;
+    };
+    // The tick is another process's if the PID was reused, which `query` sees.
+    crate::procfs::start_ticks_of(request.pid)
+        .and_then(|start| ask(HELPER.get()?, start))
+        .ok_or(ActionError::AccessDenied)
+}
+
+fn open_files(pid: u32) -> Result<Descriptors, ActionError> {
+    let folder = format!("/proc/{pid}");
     let mut numbers: Vec<u64> = std::fs::read_dir(format!("{folder}/fd"))
         .map_err(refused)?
         .filter_map(|entry| entry.ok()?.file_name().to_str()?.parse().ok())
         .collect();
     numbers.sort_unstable();
-    for value in numbers {
-        // Closed meanwhile.
-        let Ok(target) = std::fs::read_link(format!("{folder}/fd/{value}")) else {
-            continue;
-        };
-        let target = target.to_string_lossy();
+    let files = numbers.into_iter().filter_map(|value| {
+        // None when it was closed meanwhile.
+        let target = std::fs::read_link(format!("{folder}/fd/{value}")).ok()?;
         let access = std::fs::read_to_string(format!("{folder}/fdinfo/{value}"))
             .ok()
             .and_then(|info| access(&info));
+        Some((value, target.to_string_lossy().into_owned(), access))
+    });
+    Ok((files.collect(), false))
+}
+
+fn descriptors(report: &mut Report, files: bool) -> Result<(), ActionError> {
+    let request = report.request;
+    let (mut open, truncated) = or_helper(request, open_files(request.pid), |helper, start| {
+        (helper.descriptors)(request.pid, start)
+    })?;
+    report.incomplete = truncated;
+    open.sort_unstable_by_key(|(value, ..)| *value);
+    for (value, target, access) in open {
         let (kind, name) = described(&target);
         let entry = if !files {
             Entry::Handle {
@@ -188,9 +237,12 @@ pub fn query(request: Request) -> Report {
         match request.kind {
             Kind::Handles => descriptors(&mut report, false),
             Kind::Files => descriptors(&mut report, true),
-            Kind::Modules => std::fs::read_to_string(format!("/proc/{}/maps", request.pid))
-                .map(|maps| report.entries = modules(&maps))
-                .map_err(refused),
+            Kind::Modules => or_helper(
+                request,
+                std::fs::read_to_string(format!("/proc/{}/maps", request.pid)).map_err(refused),
+                |helper, start| (helper.maps)(request.pid, start),
+            )
+            .map(|maps| report.entries = modules(&maps)),
             Kind::Threads => threads(&mut report),
         }
     };
@@ -246,6 +298,47 @@ mod tests {
                 switches: 6,
                 ..
             })
+        ));
+    }
+
+    #[test]
+    fn what_this_account_may_not_read_comes_from_the_helper() {
+        let request = |kind| Request {
+            pid: 1,
+            create_time: ProcessBirthMs::from_raw(crate::procfs::birth_ms_of(1).unwrap_or(0)),
+            kind,
+        };
+        // Root, and a container of this account, read the first process.
+        if std::fs::read_dir("/proc/1/fd").is_ok() || request(Kind::Files).create_time.0 == 0 {
+            return;
+        }
+        let denied = |kind| matches!(query(request(kind)).error, Some(ActionError::AccessDenied));
+        assert!(denied(Kind::Handles) && denied(Kind::Modules));
+        set_helper_inspection(HelperInspection {
+            descriptors: |pid, start| {
+                assert_eq!(crate::procfs::start_ticks_of(pid), Some(start));
+                let socket = (9, "socket:[82]".to_owned(), Some(2));
+                Some((vec![socket, (3, "/etc/hosts".to_owned(), None)], true))
+            },
+            maps: |_, _| Some("1000-2000 r-xp 00000000 08:01 5    /usr/lib/a.so".to_owned()),
+        });
+        let report = query(request(Kind::Handles));
+        assert!(report.incomplete && report.error.is_none());
+        assert!(matches!(
+            report.entries.as_slice(),
+            [
+                Entry::Handle { value: 3, .. },
+                Entry::Handle {
+                    value: 9,
+                    access: 2,
+                    ..
+                }
+            ]
+        ));
+        assert_eq!(query(request(Kind::Files)).entries.len(), 1);
+        assert!(matches!(
+            query(request(Kind::Modules)).entries.as_slice(),
+            [Entry::Module { base: 0x1000, .. }]
         ));
     }
 

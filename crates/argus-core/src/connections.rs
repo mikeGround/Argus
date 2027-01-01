@@ -301,7 +301,8 @@ pub use native::*;
 
 #[cfg(target_os = "linux")]
 mod native {
-    use std::net::{Ipv4Addr, Ipv6Addr};
+    use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+    use std::sync::OnceLock;
 
     use super::Connection;
     use crate::actions::ActionError;
@@ -410,15 +411,27 @@ mod native {
         }
     }
 
-    /// Resets a TCP connection.
-    /// The kernel closes sockets for root alone (`SOCK_DESTROY`).
+    /// Closes the TCP connection between two ends, which only root may do.
+    /// Installed by the host: the privileged helper does it.
+    pub type CloseTcpFn = fn((IpAddr, u16), (IpAddr, u16)) -> Result<(), ActionError>;
+    static CLOSE_TCP_FN: OnceLock<CloseTcpFn> = OnceLock::new();
+
+    /// Installs the way to the helper. Only the first installation counts.
+    pub fn set_close_tcp_fn(f: CloseTcpFn) {
+        let _ = CLOSE_TCP_FN.set(f);
+    }
+
+    /// Closes an established TCP connection of any process, over IPv4 or IPv6.
     pub fn close_tcp(
-        _local: &str,
-        _local_port: u16,
-        _remote: &str,
-        _remote_port: u16,
+        local: &str,
+        local_port: u16,
+        remote: &str,
+        remote_port: u16,
     ) -> Result<(), ActionError> {
-        Err(ActionError::UnsupportedPlatform)
+        let parse = |address: &str| address.parse().map_err(|_| ActionError::NotFound);
+        let ends = ((parse(local)?, local_port), (parse(remote)?, remote_port));
+        let close = CLOSE_TCP_FN.get().ok_or(ActionError::AccessDenied)?;
+        close(ends.0, ends.1)
     }
 }
 

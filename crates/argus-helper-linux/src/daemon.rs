@@ -14,7 +14,7 @@ use argus_helper_linux::{
 use serde_json::{Value, json};
 
 use crate::reply::{errno_failure, failure};
-use crate::{energy, files, flag, processes};
+use crate::{connections, energy, files, flag, processes};
 
 /// Connections served at once; more wait in the listen queue.
 const MAX_CONNECTIONS: usize = 16;
@@ -131,13 +131,14 @@ fn connection(stream: UnixStream) {
 
 fn answer(request: &Value) -> Value {
     let number = |key: &str| request.get(key).and_then(Value::as_i64);
+    let text = |key: &str| request.get(key).and_then(Value::as_str);
     let list = |key: &str, most: usize| {
         request
             .get(key)
             .and_then(Value::as_array)
             .filter(|values| values.len() <= most)
     };
-    match request.get("op").and_then(Value::as_str) {
+    match text("op") {
         Some("ping") => json!({
             "ok": true,
             "version": PROTOCOL_VERSION,
@@ -164,6 +165,20 @@ fn answer(request: &Value) -> Value {
             Some(files) => files::graphics_usage(files),
             _ => failure("invalid"),
         },
+        Some("inspect") => match (number("pid"), number("start"), text("what")) {
+            (Some(pid), Some(start), Some(what)) => files::inspect(pid, start, what),
+            _ => failure("invalid"),
+        },
+        Some("closeConnection") => {
+            let end = |address: &str, port: &str| {
+                let port = number(port).and_then(|port| u16::try_from(port).ok())?;
+                Some((text(address)?.parse().ok()?, port))
+            };
+            match (end("local", "localPort"), end("remote", "remotePort")) {
+                (Some(local), Some(remote)) => connections::close(local, remote),
+                _ => failure("invalid"),
+            }
+        }
         Some("energy") => energy::read(),
         Some("signal") => match (number("pid"), number("start"), number("signal")) {
             (Some(pid), Some(start), Some(signal)) => processes::signal(pid, start, signal),
@@ -218,6 +233,12 @@ mod tests {
             json!({"op":"graphicsUsage","files":vec![1; MAX_FILES + 1]}),
             json!({"op":"ioPriority","pid":2,"start":0}),
             json!({"op":"cores","pid":2,"start":0,"words":1}),
+            json!({"op":"inspect","pid":2,"start":0}),
+            json!({"op":"inspect","pid":2,"start":0,"what":"environ"}),
+            json!({"op":"closeConnection","local":"192.0.2.1","localPort":70000,
+                "remote":"192.0.2.2","remotePort":1}),
+            json!({"op":"closeConnection","local":"localhost","localPort":1,
+                "remote":"192.0.2.2","remotePort":1}),
             json!([]),
         ] {
             assert_eq!(answer(&request)["error"], "invalid");

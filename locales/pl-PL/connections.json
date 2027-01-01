@@ -56,7 +56,9 @@
   "close": {
     "failed": "Nie udało się zamknąć połączenia {local} → {remote}. {error}",
     "error": {
-      "accessDeniedPrivileged": "Windows odmówił wykonania operacji, mimo uprawnień administratora."
+      "accessDeniedPrivileged": "Windows odmówił wykonania operacji, mimo uprawnień administratora.",
+      "accessDenied": "Odmowa dostępu. Włącz usługę uprzywilejowaną w Ustawieniach lub uruchom Argusa jako administrator.",
+      "notFound": "Połączenie zostało już zamknięte."
     }
   }
 }

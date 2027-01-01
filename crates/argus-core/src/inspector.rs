@@ -94,4 +94,4 @@ pub use native::{scan, scan_after};
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "linux")]
-pub use linux::query;
+pub use linux::{Descriptor, Descriptors, HelperInspection, query, set_helper_inspection};

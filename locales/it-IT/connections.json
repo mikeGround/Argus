@@ -56,7 +56,9 @@
   "close": {
     "failed": "Impossibile chiudere la connessione {local} → {remote}. {error}",
     "error": {
-      "accessDeniedPrivileged": "Windows ha negato l'operazione, anche con i diritti di amministratore."
+      "accessDeniedPrivileged": "Windows ha negato l'operazione, anche con i diritti di amministratore.",
+      "accessDenied": "Accesso negato. Attivare il servizio privilegiato in Impostazioni o eseguire Argus come amministratore.",
+      "notFound": "La connessione è già stata chiusa."
     }
   }
 }

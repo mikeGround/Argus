@@ -10,6 +10,8 @@ use argus_helper_linux::{
 
 use crate::flag;
 
+/// The service shares the system's network, whose connections it closes, but
+/// may open no socket to it: only its own and the kernel's (netlink).
 fn unit_text() -> String {
     format!(
         "# Written by Argus; `{BINARY_NAME} uninstall` removes it.\n\
@@ -25,20 +27,19 @@ fn unit_text() -> String {
          RuntimeDirectory=argus-helper\n\
          RuntimeDirectoryMode=0755\n\
          UMask=0177\n\
-         CapabilityBoundingSet=CAP_KILL CAP_SYS_NICE CAP_SYS_PTRACE CAP_DAC_READ_SEARCH CAP_CHOWN\n\
+         CapabilityBoundingSet=CAP_KILL CAP_SYS_NICE CAP_SYS_PTRACE CAP_DAC_READ_SEARCH CAP_CHOWN CAP_NET_ADMIN\n\
          NoNewPrivileges=yes\n\
          ProtectSystem=strict\n\
          ProtectHome=yes\n\
          PrivateTmp=yes\n\
          PrivateDevices=yes\n\
-         PrivateNetwork=yes\n\
          ProtectClock=yes\n\
          ProtectHostname=yes\n\
          ProtectKernelLogs=yes\n\
          ProtectKernelTunables=yes\n\
          ProtectKernelModules=yes\n\
          ProtectControlGroups=yes\n\
-         RestrictAddressFamilies=AF_UNIX\n\
+         RestrictAddressFamilies=AF_UNIX AF_NETLINK\n\
          RestrictNamespaces=yes\n\
          RestrictRealtime=yes\n\
          RestrictSUIDSGID=yes\n\

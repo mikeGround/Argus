@@ -64,7 +64,7 @@ pub fn socket_owners(inodes: &[Value]) -> Value {
 }
 
 /// `(start ticks, flags)` from `/proc/<pid>/stat`.
-fn stat_of(pid: i64) -> Option<(u64, u64)> {
+pub(crate) fn stat_of(pid: i64) -> Option<(u64, u64)> {
     let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     // The command name may hold spaces and parentheses: fields start after
     // the last ')'. Field 3 (state) is the first after it.
