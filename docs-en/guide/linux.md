@@ -117,25 +117,28 @@ The shared memory in use needs `npu_memory_utilization` from Intel's NPU driver 
 
 ## Privileged service
 
-The privileged service, `argus-helperd`, is optional and not installed by default. Without it, Argus can't read the program path, disk activity and network connections of other users' processes, or manage those processes.
+The privileged service, `argus-helperd`, is optional and not installed by default. Without it, Argus can't read the program path, disk activity, network connections, open files and GPU use of other users' processes, or manage those processes. A search for the processes using a file then says how many it couldn't look into.
 
 Install or uninstall it in **Settings → Permissions**; polkit asks for administrator approval. The service then offers these operations:
 
 - Read the program path and I/O counters of other users' processes, and which process a socket belongs to.
+- Find which of other users' processes use a file or folder, and read what they use of AMD and Intel graphics.
 - Read the processor's energy counters and memory module information.
-- Send processes the signals to end, suspend and resume, and change their priority.
+- Send processes the signals to end, suspend and resume, and change their priority, I/O priority and CPU affinity.
 
 > [!WARNING]
 > The service checks the account, not the program: anything running under that account can use these operations. Install it only on a personal account.
 
-The service runs no command and opens no path named in a request. It refuses to act on process 1, kernel threads and itself, and compares a process's start time before acting, so a reused PID isn't affected.
+The service runs no command and opens no path named in a request; it only compares such a path with those the kernel gives. It refuses to act on process 1, kernel threads and itself, and compares a process's start time before acting, so a reused PID isn't affected.
+
+When the installed service is older than Argus, **Settings → Permissions** offers to update it. Until then, the older service keeps offering what it did before.
 
 ## Known limitations
 
 These come from the data sources or the desktop:
 
 - Network traffic per process covers TCP only. Connections opened and closed between two samples aren't counted.
-- GPU use of other users' processes can't be read on AMD and Intel graphics.
+- On AMD and Intel graphics, GPU use of other users' processes can't be read without the privileged service.
 - Disk health is as UDisks2 interprets it; some vendor attributes aren't shown.
 - Usually only root may read the processor's energy counters. Without the privileged service, power isn't shown.
 - On computers with several processors, temperatures per socket are shown for Intel processors only (the `coretemp` driver).

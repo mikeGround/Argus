@@ -308,107 +308,108 @@ pub use native::*;
 #[cfg(target_os = "linux")]
 mod native {
     use std::collections::BTreeMap;
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
 
     use super::{LockReport, Locker, MAX_FILES};
     use crate::actions::ActionError;
     use crate::handles::ScanEvent;
     use crate::identity::ProcessBirthMs;
 
-    /// The hits of `handles::scan`, by process. It sees the processes this
-    /// account may look into: its own, or all of them as root.
+    /// The hits of `handles::scan`, by process, with what it could not see:
+    /// other accounts' processes, unless the privileged helper looks there.
     pub fn find_lockers(paths: &[String]) -> Result<LockReport, ActionError> {
-        let mut files = Vec::new();
-        let mut truncated = false;
-        for p in paths {
-            let path = Path::new(p);
-            if !path.exists() {
-                return Err(ActionError::NotFound);
-            }
-            if path.is_dir() {
-                truncated |= walk(path, &mut files);
-            } else {
-                files.push(path.to_path_buf());
-            }
-            if files.len() >= MAX_FILES {
-                truncated = true;
-                files.truncate(MAX_FILES);
-                break;
-            }
-        }
-
-        // The scan takes absolute canonical paths; a file that
-        // vanishes between the walk and here counts as unchecked, as
-        // with the Restart Manager session split on Windows.
-        let mut expanded = Vec::with_capacity(files.len());
-        let mut unchecked = 0usize;
-        for file in &files {
-            match std::fs::canonicalize(file) {
-                Ok(canonical) => expanded.push(canonical.to_string_lossy().into_owned()),
-                Err(_) => unchecked += 1,
-            }
-        }
-        let files_checked = files.len() - unchecked;
-
-        let mut by_instance: BTreeMap<(u32, ProcessBirthMs), Locker> = BTreeMap::new();
-        if !expanded.is_empty() {
-            crate::handles::scan(&expanded, None, |event| {
-                match event {
-                    ScanEvent::Found(hit) => {
-                        by_instance
-                            .entry((hit.pid, hit.create_time))
-                            .or_insert_with(|| Locker {
-                                pid: hit.pid,
-                                create_time: hit.create_time,
-                                app_name: hit.name,
-                                service: None,
-                                kind: "other".into(),
-                                handle_count: 0,
-                                handle_path: None,
-                            });
-                    }
-                    ScanEvent::Done(summary) => truncated |= summary.truncated,
-                    _ => {}
-                }
-                true
+        let mut wanted = Vec::with_capacity(paths.len());
+        let mut files_checked = 0;
+        for path in paths {
+            let path = std::fs::canonicalize(path).map_err(|error| match error.kind() {
+                std::io::ErrorKind::PermissionDenied => ActionError::AccessDenied,
+                _ => ActionError::NotFound,
             })?;
+            files_checked += if path.is_dir() { count(&path) } else { 1 };
+            wanted.push(path.to_string_lossy().into_owned());
         }
+        let mut by_instance: BTreeMap<(u32, ProcessBirthMs), Locker> = BTreeMap::new();
+        let mut handles = None;
+        // A folder is looked for as such, with all there is below it.
+        crate::handles::scan(&wanted, None, |event| {
+            match event {
+                ScanEvent::Found(hit) => {
+                    let locker = by_instance
+                        .entry((hit.pid, hit.create_time))
+                        .or_insert_with(|| Locker {
+                            pid: hit.pid,
+                            create_time: hit.create_time,
+                            app_name: hit.name,
+                            service: None,
+                            kind: "other".into(),
+                            handle_count: 0,
+                            handle_path: Some(hit.path),
+                        });
+                    locker.handle_count += hit.count;
+                }
+                ScanEvent::Done(summary) => handles = Some(summary),
+                _ => {}
+            }
+            true
+        })?;
         Ok(LockReport {
             lockers: by_instance.into_values().collect(),
             files_checked,
-            unchecked,
-            truncated,
-            handles: None,
-            restart_error: None,
+            handles,
+            ..Default::default()
         })
     }
 
-    /// Collects files under `dir` (not following links). Returns
-    /// true when capped.
-    fn walk(dir: &Path, files: &mut Vec<PathBuf>) -> bool {
+    /// How many files `dir` holds, not following links, up to the most that
+    /// are counted. The scan does not depend on it.
+    fn count(dir: &Path) -> usize {
+        let mut files = 0;
         let mut stack = vec![dir.to_path_buf()];
-        while let Some(d) = stack.pop() {
-            let Ok(read) = std::fs::read_dir(&d) else {
-                continue;
-            };
-            for entry in read.flatten() {
-                let Ok(kind) = entry.file_type() else {
-                    continue;
-                };
-                if kind.is_symlink() {
-                    continue;
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                match entry.file_type() {
+                    Ok(kind) if kind.is_dir() => stack.push(entry.path()),
+                    Ok(kind) if !kind.is_symlink() => files += 1,
+                    _ => {}
                 }
-                if kind.is_dir() {
-                    stack.push(entry.path());
-                } else {
-                    files.push(entry.path());
-                    if files.len() >= MAX_FILES {
-                        return true;
-                    }
+                if files >= MAX_FILES {
+                    return files;
                 }
             }
         }
-        false
+        files
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn a_folder_of_many_files_is_searched_whole() {
+            let folder = std::env::temp_dir().join(format!("argus-lock-{}", std::process::id()));
+            std::fs::create_dir_all(folder.join("below")).unwrap();
+            // More than the paths one scan takes.
+            for index in 0..40 {
+                std::fs::write(folder.join(format!("{index}")), "").unwrap();
+            }
+            let held = folder.join("below/held");
+            let file = std::fs::File::create(&held).unwrap();
+            let report = find_lockers(&[folder.to_string_lossy().into_owned()]).unwrap();
+            drop(file);
+            std::fs::remove_dir_all(&folder).unwrap();
+            let me = |locker: &&Locker| locker.pid == std::process::id();
+            let locker = report.lockers.iter().find(me).unwrap();
+            assert_eq!(locker.handle_count, 1);
+            assert!(
+                locker
+                    .handle_path
+                    .as_deref()
+                    .unwrap()
+                    .ends_with("below/held")
+            );
+            assert_eq!(report.files_checked, 41);
+            assert!(report.handles.unwrap().available);
+        }
     }
 }
 

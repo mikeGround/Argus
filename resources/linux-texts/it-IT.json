@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Consente ad Argus di vedere e gestire i processi di altri utenti e di leggere la potenza del processore e i dati dei moduli di memoria.",
       "install": {
-        "body": "Il servizio si avvia con il sistema e viene eseguito come root. Consente ad Argus, senza ulteriori approvazioni, di:\n· terminare, sospendere o riprendere i processi di qualsiasi utente e modificarne la priorità;\n· vedere il percorso del programma, l'attività del disco e le connessioni di rete dei processi di altri utenti;\n· leggere la potenza del processore e i dati dei moduli di memoria.\n\nIl servizio controlla solo l'account: qualsiasi programma eseguito con questo account può usarlo, non solo Argus. Installalo solo su un account personale. L'installazione richiede l'approvazione di un amministratore. Puoi disinstallarlo nelle Impostazioni."
+        "body": "Il servizio si avvia con il sistema e viene eseguito come root. Consente ad Argus, senza ulteriori approvazioni, di:\n· terminare, sospendere o riprendere i processi di qualsiasi utente e modificarne la priorità, la priorità di I/O e i core del processore;\n· vedere il percorso del programma, l'attività del disco, le connessioni di rete, i file aperti e l'uso della GPU dei processi di altri utenti;\n· leggere la potenza del processore e i dati dei moduli di memoria.\n\nIl servizio controlla solo l'account: qualsiasi programma eseguito con questo account può usarlo, non solo Argus. Installalo solo su un account personale. L'installazione richiede l'approvazione di un amministratore. Puoi disinstallarlo nelle Impostazioni."
       },
       "repair": {
         "body": "La riparazione reinstalla i file del servizio e autorizza l'account corrente. Richiede l'autorizzazione di un amministratore."
@@ -161,8 +161,8 @@
       "body": "Per impostazione predefinita, Argus viene eseguito come utente standard, quindi non può leggere informazioni su alcuni processi di sistema né terminarli o modificarli. Il servizio privilegiato opzionale viene eseguito in background come root. Con esso, Argus può:",
       "risk": "Il servizio controlla solo l'account: qualsiasi programma eseguito con questo account può usarlo, senza ulteriori approvazioni. Installalo solo su un account personale.",
       "features": {
-        "tune": "Aumentare la priorità dei processi e modificare quella dei processi di altri utenti",
-        "inspect": "Vedere il percorso del programma e l'attività di disco e rete dei processi di altri utenti, la potenza del processore e i moduli di memoria"
+        "tune": "Aumentare la priorità dei processi e modificare priorità, priorità di I/O e core dei processi di altri utenti",
+        "inspect": "Vedere il percorso del programma, l'attività di disco e rete, i file aperti e l'uso della GPU dei processi di altri utenti, la potenza del processore e i moduli di memoria"
       }
     },
     "components": {

@@ -19,6 +19,7 @@ mod power;
 mod sensors;
 pub use cpu::cpu_info;
 pub(crate) use cpu::{cpu_list, processor_place};
+pub use gpu::{HelperGraphics, set_helper_graphics};
 pub use power::{EnergyFn, EnergyReading, EnergyZone, set_energy_fn};
 
 /// The modules arrive once the privileged helper is installed.

@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Permite que Argus vea y gestione los procesos de otros usuarios, y lea el consumo del procesador y los datos de los módulos de memoria.",
       "install": {
-        "body": "El servicio se inicia con el sistema y se ejecuta como root. Permite que Argus, sin más autorizaciones:\n· finalice, suspenda o reanude procesos de cualquier usuario y cambie su prioridad;\n· vea la ruta del programa, la actividad de disco y las conexiones de red de los procesos de otros usuarios;\n· lea el consumo del procesador y los datos de los módulos de memoria.\n\nEl servicio solo comprueba la cuenta: puede usarlo cualquier programa que se ejecute con esta cuenta, no solo Argus. Instálalo únicamente en una cuenta personal. La instalación requiere la aprobación de un administrador. Puedes desinstalarlo en Configuración."
+        "body": "El servicio se inicia con el sistema y se ejecuta como root. Permite que Argus, sin más autorizaciones:\n· finalice, suspenda o reanude procesos de cualquier usuario y cambie su prioridad, su prioridad de E/S y sus núcleos del procesador;\n· vea la ruta del programa, la actividad de disco, las conexiones de red, los archivos abiertos y el uso de GPU de los procesos de otros usuarios;\n· lea el consumo del procesador y los datos de los módulos de memoria.\n\nEl servicio solo comprueba la cuenta: puede usarlo cualquier programa que se ejecute con esta cuenta, no solo Argus. Instálalo únicamente en una cuenta personal. La instalación requiere la aprobación de un administrador. Puedes desinstalarlo en Configuración."
       },
       "repair": {
         "body": "La reparación reinstala los archivos del servicio y autoriza la cuenta actual. Requiere permiso de administrador."
@@ -161,8 +161,8 @@
       "body": "Argus se ejecuta de forma predeterminada con permisos estándar y tiene restricciones para consultar, finalizar o modificar ciertos procesos del sistema. El servicio privilegiado opcional se ejecuta en segundo plano como root y permite:",
       "risk": "El servicio solo comprueba la cuenta: cualquier programa que se ejecute con esta cuenta puede usarlo, sin más autorizaciones. Instálalo únicamente en una cuenta personal.",
       "features": {
-        "tune": "Aumentar la prioridad de los procesos y cambiar la de los procesos de otros usuarios",
-        "inspect": "Ver la ruta del programa y la actividad de disco y red de los procesos de otros usuarios, el consumo del procesador y los módulos de memoria"
+        "tune": "Aumentar la prioridad de los procesos y cambiar la prioridad, la prioridad de E/S y los núcleos de los procesos de otros usuarios",
+        "inspect": "Ver la ruta del programa, la actividad de disco y red, los archivos abiertos y el uso de GPU de los procesos de otros usuarios, el consumo del procesador y los módulos de memoria"
       }
     },
     "components": {

@@ -696,11 +696,11 @@ pub fn set_cores(
             _ => None,
         },
         || {
-            #[cfg(windows)]
+            #[cfg(any(windows, unix))]
             {
                 actions::set_cores(pid, create_time, change)
             }
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, unix)))]
             {
                 let _ = (pid, create_time);
                 unsupported()
@@ -1977,6 +1977,32 @@ mod tests {
             assert!(!saved.sensor_setup_pending);
             assert_eq!(saved.kernel_sensors, resume);
         }
+    }
+
+    /// Linux has no service route for it: the change is made here.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cores_are_set_without_a_service() {
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .unwrap();
+        let birth = actions::process_birth_ms(child.id()).unwrap();
+        let change = CoreChange {
+            sets: None,
+            affinity: Some(Default::default()),
+        };
+        let result = set_cores(
+            false,
+            &Sampler::inactive(),
+            &Routes(PrivilegedRoute::Absent),
+            child.id(),
+            birth.raw(),
+            &change,
+        );
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(result.unwrap().is_free());
     }
 
     /// A process action denied with administrator rights in hand, elevated

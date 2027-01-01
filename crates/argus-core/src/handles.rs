@@ -728,6 +728,7 @@ mod native {
     use std::collections::{HashMap, HashSet};
     use std::os::unix::fs::MetadataExt;
     use std::path::{Path, PathBuf};
+    use std::sync::OnceLock;
     use std::time::{Duration, Instant};
 
     use super::{
@@ -753,6 +754,27 @@ mod native {
             }
         }
         Ok(())
+    }
+
+    /// What the privileged helper found in the processes it was asked about.
+    #[derive(Clone, Debug, Default)]
+    pub struct HelperHolders {
+        /// Process, the first path it has open, and how many.
+        pub rows: Vec<(u32, String, usize)>,
+        pub checked: usize,
+        pub denied: usize,
+        pub truncated: bool,
+    }
+
+    /// Finds which of the given processes have one of the paths, or anything
+    /// below it, open. Answers nothing while the helper is absent.
+    pub type HelperHoldersFn = fn(&[u32], &[String]) -> Option<HelperHolders>;
+
+    static HELPER: OnceLock<HelperHoldersFn> = OnceLock::new();
+
+    /// Installs the privileged search. Only the first installation counts.
+    pub fn set_helper_holders_fn(find: HelperHoldersFn) {
+        let _ = HELPER.set(find);
     }
 
     fn map_io(error: &std::io::Error) -> ActionError {
@@ -842,7 +864,8 @@ mod native {
     }
 
     /// Reads the `/proc/<pid>/fd` links of every process this account may
-    /// look into, within the time and count the Windows scan keeps to.
+    /// look into, within the time and count the Windows scan keeps to, and has
+    /// the privileged helper, when installed, look into the others.
     pub fn scan(
         paths: &[String],
         after: Option<Cursor>,
@@ -857,6 +880,7 @@ mod native {
         };
         let mut identities: HashMap<u32, (ProcessBirthMs, String)> = HashMap::new();
         let mut hit_pids: HashSet<u32> = HashSet::new();
+        let mut denied: Vec<u32> = Vec::new();
         let over_budget = |summary: &HandleSummary| {
             start.elapsed() > Duration::from_secs(12)
                 || summary.checked + summary.skipped >= MAX_HANDLES
@@ -886,6 +910,7 @@ mod native {
                 Ok(read) => read,
                 Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
                     summary.denied_processes += 1;
+                    denied.push(pid);
                     continue;
                 }
                 Err(_) => continue,
@@ -959,13 +984,39 @@ mod native {
                 }
             }
         }
+        if !denied.is_empty()
+            && let Some(find) = HELPER.get()
+        {
+            let wanted: Vec<String> = targets
+                .iter()
+                .map(|target| target.canonical.to_string_lossy().into_owned())
+                .collect();
+            if let Some(found) = find(&denied, &wanted) {
+                summary.via_service = true;
+                summary.checked += found.checked;
+                summary.denied_processes = found.denied;
+                summary.truncated |= found.truncated;
+                for (pid, path, count) in found.rows {
+                    let (create_time, name) = identity(pid, &mut identities);
+                    if !emit(ScanEvent::Found(HandleLocker {
+                        pid,
+                        create_time,
+                        name: name.chars().take(256).collect(),
+                        path: path.chars().take(1024).collect(),
+                        count,
+                    })) {
+                        return Ok(());
+                    }
+                }
+            }
+        }
         emit(ScanEvent::Done(summary));
         Ok(())
     }
 }
 
 #[cfg(target_os = "linux")]
-pub use native::{scan, validate_paths};
+pub use native::{HelperHolders, HelperHoldersFn, scan, set_helper_holders_fn, validate_paths};
 
 #[cfg(test)]
 #[cfg(windows)]

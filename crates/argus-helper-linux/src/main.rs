@@ -10,6 +10,8 @@ mod daemon;
 #[cfg(target_os = "linux")]
 mod energy;
 #[cfg(target_os = "linux")]
+mod files;
+#[cfg(target_os = "linux")]
 mod processes;
 #[cfg(target_os = "linux")]
 mod reply;

@@ -35,7 +35,11 @@ pub(crate) fn start_ticks_of(pid: u32) -> Option<u64> {
 /// `btime` plus the start ticks converted at `USER_HZ`. Shared by the
 /// actions and handle-scan Linux sections.
 pub(crate) fn birth_ms_of(pid: u32) -> Option<i64> {
-    let starttime = start_ticks_of(pid)?;
+    birth_ms_from_boot(start_ticks_of(pid)?)
+}
+
+/// Birth time (Unix ms) of a process that started at these ticks.
+pub(crate) fn birth_ms_from_boot(starttime: u64) -> Option<i64> {
     let btime = boot_time_secs();
     if btime == 0 {
         return None;

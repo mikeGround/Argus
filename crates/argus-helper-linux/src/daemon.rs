@@ -8,12 +8,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use argus_helper_linux::{
-    BINARY_NAME, CONFIG_PATH, MAX_INODES, MAX_PIDS, MAX_REQUEST, PROTOCOL_VERSION, SOCKET_PATH,
+    BINARY_NAME, CONFIG_PATH, MAX_CORE_WORDS, MAX_FILES, MAX_INODES, MAX_PATHS, MAX_PIDS,
+    MAX_REQUEST, PROTOCOL_VERSION, SOCKET_PATH,
 };
 use serde_json::{Value, json};
 
 use crate::reply::{errno_failure, failure};
-use crate::{energy, flag, processes};
+use crate::{energy, files, flag, processes};
 
 /// Connections served at once; more wait in the listen queue.
 const MAX_CONNECTIONS: usize = 16;
@@ -130,6 +131,12 @@ fn connection(stream: UnixStream) {
 
 fn answer(request: &Value) -> Value {
     let number = |key: &str| request.get(key).and_then(Value::as_i64);
+    let list = |key: &str, most: usize| {
+        request
+            .get(key)
+            .and_then(Value::as_array)
+            .filter(|values| values.len() <= most)
+    };
     match request.get("op").and_then(Value::as_str) {
         Some("ping") => json!({
             "ok": true,
@@ -137,12 +144,24 @@ fn answer(request: &Value) -> Value {
             "build": env!("CARGO_PKG_VERSION"),
         }),
         Some("dmi") => dmi(),
-        Some("proc") => match request.get("pids").and_then(Value::as_array) {
-            Some(pids) if pids.len() <= MAX_PIDS => processes::read(pids),
+        Some("proc") => match list("pids", MAX_PIDS) {
+            Some(pids) => processes::read(pids),
             _ => failure("invalid"),
         },
-        Some("sockets") => match request.get("inodes").and_then(Value::as_array) {
-            Some(inodes) if inodes.len() <= MAX_INODES => processes::socket_owners(inodes),
+        Some("sockets") => match list("inodes", MAX_INODES) {
+            Some(inodes) => processes::socket_owners(inodes),
+            _ => failure("invalid"),
+        },
+        Some("holders") => match (list("pids", MAX_PIDS), list("paths", MAX_PATHS)) {
+            (Some(pids), Some(paths)) => files::holders(pids, paths),
+            _ => failure("invalid"),
+        },
+        Some("graphics") => match list("pids", MAX_PIDS) {
+            Some(pids) => files::graphics(pids),
+            _ => failure("invalid"),
+        },
+        Some("graphicsUsage") => match list("files", MAX_FILES) {
+            Some(files) => files::graphics_usage(files),
             _ => failure("invalid"),
         },
         Some("energy") => energy::read(),
@@ -152,6 +171,18 @@ fn answer(request: &Value) -> Value {
         },
         Some("nice") => match (number("pid"), number("start"), number("nice")) {
             (Some(pid), Some(start), Some(nice)) => processes::renice(pid, start, nice),
+            _ => failure("invalid"),
+        },
+        Some("ioPriority") => match (number("pid"), number("start"), number("value")) {
+            (Some(pid), Some(start), Some(value)) => processes::set_io_priority(pid, start, value),
+            _ => failure("invalid"),
+        },
+        Some("cores") => match (
+            number("pid"),
+            number("start"),
+            list("words", MAX_CORE_WORDS),
+        ) {
+            (Some(pid), Some(start), Some(words)) => processes::set_cores(pid, start, words),
             _ => failure("invalid"),
         },
         _ => failure("invalid"),
@@ -183,6 +214,10 @@ mod tests {
             json!({"op":"nice","pid":2}),
             json!({"op":"proc","pids":vec![1; MAX_PIDS + 1]}),
             json!({"op":"sockets","inodes":"all"}),
+            json!({"op":"holders","pids":[1],"paths":"/"}),
+            json!({"op":"graphicsUsage","files":vec![1; MAX_FILES + 1]}),
+            json!({"op":"ioPriority","pid":2,"start":0}),
+            json!({"op":"cores","pid":2,"start":0,"words":1}),
             json!([]),
         ] {
             assert_eq!(answer(&request)["error"], "invalid");

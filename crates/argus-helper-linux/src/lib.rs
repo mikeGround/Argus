@@ -4,10 +4,11 @@
 //! The daemon runs as root under systemd and answers newline-delimited JSON
 //! requests on a Unix socket that only the installing account (and root)
 //! may open. It never runs a command or opens a path a request names: the
-//! operations are fixed, and their arguments are numbers it checks.
+//! operations are fixed, and their arguments are numbers it checks, or paths
+//! it only compares with those the kernel tells.
 //!
 //! Requests and replies (one JSON object per line):
-//! - `{"op":"ping"}` -> `{"ok":true,"version":2,"build":"0.10.0"}`
+//! - `{"op":"ping"}` -> `{"ok":true,"version":3,"build":"0.10.0"}`
 //! - `{"op":"dmi"}` -> `{"ok":true,"hex":"..."}`: the SMBIOS structure table
 //!   from `/sys/firmware/dmi/tables/DMI`, which only root may read. The
 //!   host parses it; the daemon only copies the bytes.
@@ -22,6 +23,19 @@
 //!   "name":"package-0","millijoules":u64,"range":u64}...]}`: the processor's
 //!   energy counters, at which value they start over, and when they were read.
 //!   They are read at most every half a second.
+//! - `{"op":"holders","pids":[u32...],"paths":["/a/b"...]}` ->
+//!   `{"ok":true,"rows":[{"pid":u32,"path":"/a/b/c","count":u64}...],"checked":u64,
+//!   "denied":u64,"truncated":bool}`: which of these processes have one of the
+//!   paths, or anything below it, open.
+//! - `{"op":"graphics","pids":[u32...]}` -> `{"ok":true,"files":[[pid,fd]...]}`:
+//!   the files below `/dev/dri` that these processes have open.
+//! - `{"op":"graphicsUsage","files":[[pid,fd]...]}` ->
+//!   `{"ok":true,"rows":[[pid,"drm-driver: ..."]...]}`: the `drm-` lines of
+//!   their `/proc/<pid>/fdinfo/<fd>`.
+//! - `{"op":"ioPriority","pid":u32,"start":u64,"value":i32}` and
+//!   `{"op":"cores","pid":u32,"start":u64,"words":[u64...]}`: answered and
+//!   checked as `signal` and `nice` below. The value is an `ioprio` Argus
+//!   offers; the words are the affinity, 64 processors to each.
 //! - `{"op":"signal","pid":u32,"start":u64,"signal":i32}` and
 //!   `{"op":"nice","pid":u32,"start":u64,"nice":i32}` -> `{"ok":true}`, or
 //!   `{"ok":false,"errno":i32}` / `{"ok":false,"error":"refused"|"stale"|"invalid"}`.
@@ -43,10 +57,18 @@ pub const INSTALL_BIN: &str = "/usr/local/libexec/argus-helperd";
 pub const CONFIG_PATH: &str = "/etc/argus-helper.conf";
 /// The daemon's file name next to the Argus executable.
 pub const BINARY_NAME: &str = "argus-helperd";
-pub const PROTOCOL_VERSION: u64 = 2;
+pub const PROTOCOL_VERSION: u64 = 3;
 /// The longest request line the daemon reads.
 pub const MAX_REQUEST: usize = 1 << 20;
 /// The most pids one `proc` request may name.
 pub const MAX_PIDS: usize = 65_536;
+/// The most open files one `graphicsUsage` request may name.
+pub const MAX_FILES: usize = 16_384;
+/// The most paths one `holders` request may name, and the most processes its
+/// reply tells of.
+pub const MAX_PATHS: usize = 32;
+pub const MAX_HOLDERS: usize = 128;
+/// The affinity of 8192 processors, the most a kernel is built for.
+pub const MAX_CORE_WORDS: usize = 128;
 /// The most sockets one `sockets` request may name.
 pub const MAX_INODES: usize = 65_536;

@@ -143,7 +143,7 @@
     "privilege": {
       "desc": "Permite que o Argus veja e gerencie processos de outros usuários e leia a potência do processador e as informações dos módulos de memória.",
       "install": {
-        "body": "O serviço inicia com o sistema e é executado como root. Ele permite que o Argus, sem outras aprovações:\n· finalize, suspenda ou retome processos de qualquer usuário e altere a prioridade deles;\n· veja o caminho do programa, a atividade de disco e as conexões de rede dos processos de outros usuários;\n· leia a potência do processador e as informações dos módulos de memória.\n\nO serviço verifica apenas a conta: qualquer programa executado nesta conta pode usá-lo, não só o Argus. Instale-o somente em uma conta pessoal. A instalação requer aprovação do administrador. Você pode desinstalá-lo nas Configurações."
+        "body": "O serviço inicia com o sistema e é executado como root. Ele permite que o Argus, sem outras aprovações:\n· finalize, suspenda ou retome processos de qualquer usuário e altere a prioridade, a prioridade de E/S e os núcleos do processador deles;\n· veja o caminho do programa, a atividade de disco, as conexões de rede, os arquivos abertos e o uso de GPU dos processos de outros usuários;\n· leia a potência do processador e as informações dos módulos de memória.\n\nO serviço verifica apenas a conta: qualquer programa executado nesta conta pode usá-lo, não só o Argus. Instale-o somente em uma conta pessoal. A instalação requer aprovação do administrador. Você pode desinstalá-lo nas Configurações."
       },
       "repair": {
         "body": "O reparo reinstala os arquivos do serviço e autoriza a conta atual. Requer permissão de administrador."
@@ -161,8 +161,8 @@
       "body": "Por padrão, o Argus é executado com permissões padrão, não podendo ler detalhes de alguns processos do sistema nem finalizá-los ou ajustá-los. O serviço privilegiado opcional é executado em segundo plano como root e permite:",
       "risk": "O serviço verifica apenas a conta: qualquer programa executado nesta conta pode usá-lo, sem outras aprovações. Instale-o somente em uma conta pessoal.",
       "features": {
-        "tune": "Aumentar a prioridade de processos e alterar a dos processos de outros usuários",
-        "inspect": "Ver o caminho do programa e a atividade de disco e rede dos processos de outros usuários, a potência do processador e os módulos de memória"
+        "tune": "Aumentar a prioridade de processos e alterar a prioridade, a prioridade de E/S e os núcleos dos processos de outros usuários",
+        "inspect": "Ver o caminho do programa, a atividade de disco e rede, os arquivos abertos e o uso de GPU dos processos de outros usuários, a potência do processador e os módulos de memória"
       }
     },
     "components": {

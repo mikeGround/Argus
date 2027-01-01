@@ -17,8 +17,12 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use argus_core::actions::PrivilegedChange;
+use argus_core::handles::HelperHolders;
 use argus_core::hardware::{EnergyReading, EnergyZone};
-use argus_helper_linux::{BINARY_NAME, INSTALL_BIN, PROTOCOL_VERSION, SOCKET_PATH, UNIT_NAME};
+use argus_helper_linux::{
+    BINARY_NAME, INSTALL_BIN, MAX_FILES, PROTOCOL_VERSION, SOCKET_PATH, UNIT_NAME,
+};
 use serde_json::{Value, json};
 
 use crate::service_state::{RepairAction, ServiceIssue, ServiceState, ServiceStatus};
@@ -43,7 +47,8 @@ impl Link {
 }
 
 static LINK: Mutex<Link> = Link::new();
-/// Finding sockets takes the helper a while; the sampler does not wait for it.
+/// Searching through open files takes the helper a while; the sampler does not
+/// wait for it.
 static SEARCHES: Mutex<Link> = Link::new();
 
 fn connect() -> std::io::Result<BufReader<UnixStream>> {
@@ -115,14 +120,6 @@ fn succeeded(reply: Option<Value>) -> bool {
     reply.is_some_and(|reply| reply.get("ok").and_then(Value::as_bool) == Some(true))
 }
 
-/// The start time in clock ticks (`/proc/<pid>/stat` field 22), which the
-/// helper checks so a reused pid is never touched.
-fn start_ticks(pid: u32) -> Option<u64> {
-    let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
-    let rest = &text[text.rfind(')')? + 1..];
-    rest.split_whitespace().nth(22 - 3)?.parse().ok()
-}
-
 fn process_hook(pids: &[u32]) -> Vec<argus_core::collector::HelperProcess> {
     let Some(reply) = request(&json!({ "op": "proc", "pids": pids })) else {
         return Vec::new();
@@ -142,36 +139,90 @@ fn process_hook(pids: &[u32]) -> Vec<argus_core::collector::HelperProcess> {
         .collect()
 }
 
-fn signal_hook(pid: u32, signal: i32) -> bool {
-    let Some(start) = start_ticks(pid) else {
-        return false;
-    };
-    let done = succeeded(request(
-        &json!({ "op": "signal", "pid": pid, "start": start, "signal": signal }),
-    ));
-    log::info!("privileged helper: signal {signal} to pid {pid}: done={done}");
+/// The request for a change to the process that started at `start`, which the
+/// helper checks so a reused pid is never touched.
+fn change_request(pid: u32, start: u64, change: &PrivilegedChange) -> Value {
+    match change {
+        PrivilegedChange::Signal(signal) => {
+            json!({ "op": "signal", "pid": pid, "start": start, "signal": signal })
+        }
+        PrivilegedChange::Nice(nice) => {
+            json!({ "op": "nice", "pid": pid, "start": start, "nice": nice })
+        }
+        PrivilegedChange::IoPriority(value) => {
+            json!({ "op": "ioPriority", "pid": pid, "start": start, "value": value })
+        }
+        PrivilegedChange::Cores(words) => {
+            json!({ "op": "cores", "pid": pid, "start": start, "words": words })
+        }
+    }
+}
+
+fn change_hook(pid: u32, start: u64, change: &PrivilegedChange) -> bool {
+    let done = succeeded(request(&change_request(pid, start, change)));
+    log::info!("privileged helper: {change:?} for pid {pid}: done={done}");
     done
 }
 
-fn setpriority_hook(pid: u32, nice: i64) -> bool {
-    let Some(start) = start_ticks(pid) else {
-        return false;
-    };
-    let done = succeeded(request(
-        &json!({ "op": "nice", "pid": pid, "start": start, "nice": nice }),
-    ));
-    log::info!("privileged helper: nice {nice} for pid {pid}: done={done}");
-    done
+fn holders(reply: Value) -> Option<HelperHolders> {
+    #[derive(serde::Deserialize)]
+    struct Row {
+        pid: u32,
+        path: String,
+        count: usize,
+    }
+    #[derive(serde::Deserialize)]
+    struct Reply {
+        rows: Vec<Row>,
+        checked: usize,
+        denied: usize,
+        truncated: bool,
+    }
+    let reply: Reply = serde_json::from_value(reply).ok()?;
+    Some(HelperHolders {
+        rows: reply
+            .rows
+            .into_iter()
+            .map(|row| (row.pid, row.path, row.count))
+            .collect(),
+        checked: reply.checked,
+        denied: reply.denied,
+        truncated: reply.truncated,
+    })
+}
+
+fn holders_hook(pids: &[u32], paths: &[String]) -> Option<HelperHolders> {
+    let message = json!({ "op": "holders", "pids": pids, "paths": paths });
+    holders(request_over(&SEARCHES, &message)?)
+}
+
+/// The list under `key`, and an empty one from a helper that does not know
+/// the request.
+fn listed<T: serde::de::DeserializeOwned>(reply: Option<Value>, key: &str) -> Vec<T> {
+    reply
+        .and_then(|mut reply| serde_json::from_value(reply.get_mut(key)?.take()).ok())
+        .unwrap_or_default()
+}
+
+fn graphics_hook(pids: &[u32]) -> Vec<(u32, u32)> {
+    let mut files = listed(
+        request_over(&SEARCHES, &json!({ "op": "graphics", "pids": pids })),
+        "files",
+    );
+    files.truncate(MAX_FILES);
+    files
+}
+
+fn graphics_usage_hook(files: &[(u32, u32)]) -> Vec<(u32, String)> {
+    listed(
+        request(&json!({ "op": "graphicsUsage", "files": files })),
+        "rows",
+    )
 }
 
 fn sockets_hook(inodes: &[u64]) -> HashMap<u64, u32> {
-    request_over(&SEARCHES, &json!({ "op": "sockets", "inodes": inodes }))
-        .and_then(|reply| {
-            serde_json::from_value::<Vec<(u64, u32)>>(reply.get("owners")?.clone()).ok()
-        })
-        .unwrap_or_default()
-        .into_iter()
-        .collect()
+    let reply = request_over(&SEARCHES, &json!({ "op": "sockets", "inodes": inodes }));
+    listed::<(u64, u32)>(reply, "owners").into_iter().collect()
 }
 
 fn energy(reply: &Value) -> Option<EnergyReading> {
@@ -207,8 +258,12 @@ fn dmi_hook() -> Option<Vec<u8>> {
 /// Installs the helper hooks and reports whether the helper answers now.
 pub fn startup() -> bool {
     argus_core::collector::set_helper_process_fn(process_hook);
-    argus_core::actions::set_privilege_signal_hook(signal_hook);
-    argus_core::actions::set_privilege_setpriority_hook(setpriority_hook);
+    argus_core::actions::set_privileged_change_fn(change_hook);
+    argus_core::handles::set_helper_holders_fn(holders_hook);
+    argus_core::hardware::set_helper_graphics(argus_core::hardware::HelperGraphics {
+        files: graphics_hook,
+        usage: graphics_usage_hook,
+    });
     argus_core::hardware::set_dmi_table_fn(dmi_hook);
     argus_core::hardware::set_energy_fn(energy_hook);
     argus_core::socket_owners::set_socket_owners_fn(sockets_hook);
@@ -431,8 +486,30 @@ pub fn manage(
 
 #[cfg(test)]
 mod tests {
-    use super::{Program, energy};
+    use super::{Program, change_request, energy, holders, listed};
+    use argus_core::actions::PrivilegedChange;
     use serde_json::json;
+
+    #[test]
+    fn a_change_names_the_instance_and_what_to_set() {
+        let request = change_request(7, 90, &PrivilegedChange::Cores(vec![5, 1]));
+        let expected = json!({"op":"cores","pid":7,"start":90,"words":[5,1]});
+        assert_eq!(request, expected);
+        let request = change_request(7, 90, &PrivilegedChange::IoPriority(3 << 13));
+        assert_eq!(request["value"], 24576);
+    }
+
+    #[test]
+    fn a_helper_that_does_not_know_a_request_has_found_nothing() {
+        let unknown = json!({"ok":false,"error":"invalid"});
+        assert!(holders(unknown.clone()).is_none());
+        assert!(listed::<(u32, u32)>(Some(unknown), "files").is_empty());
+        let rows = json!({"ok":true,"rows":[{"pid":4,"path":"/a","count":2}],
+            "checked":9,"denied":1,"truncated":false});
+        let found = holders(rows).unwrap();
+        assert_eq!(found.rows, [(4, "/a".to_owned(), 2)]);
+        assert_eq!((found.checked, found.denied), (9, 1));
+    }
 
     #[test]
     fn an_energy_reply_is_read_whole_or_not_at_all() {

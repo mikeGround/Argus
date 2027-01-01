@@ -11,6 +11,7 @@ use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 mod fdinfo;
+pub use fdinfo::{HelperGraphics, set_helper_graphics};
 mod nvml;
 
 use super::{device_display_name, driver_version, parse_hex, read, read_u64};

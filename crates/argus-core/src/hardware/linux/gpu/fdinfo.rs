@@ -1,8 +1,10 @@
 //! What each process uses of a GPU, as the kernel's open DRM files tell it
 //! (`/proc/<pid>/fdinfo`, "DRM client usage stats"): amdgpu, i915, xe,
-//! nouveau and others. Only the account's own processes can be read.
+//! nouveau and others. Other accounts' processes are read through the
+//! privileged helper, when it is installed.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 /// The engines of the model, by the names drivers give theirs.
@@ -20,6 +22,25 @@ fn engine(name: &str) -> Option<usize> {
         "video-enhance" | "enc" | "enc_1" | "vecs" => Some(4),
         _ => None,
     }
+}
+
+/// A process and the number of a file it has open.
+type OpenFile = (u32, u32);
+
+/// How the privileged helper reads the processes this account may not. Both
+/// answer nothing while it is absent.
+pub struct HelperGraphics {
+    /// The DRM files the given processes have open, by process and number.
+    pub files: fn(&[u32]) -> Vec<OpenFile>,
+    /// What `fdinfo` tells of each of these files, by process.
+    pub usage: fn(&[OpenFile]) -> Vec<(u32, String)>,
+}
+
+static HELPER: OnceLock<HelperGraphics> = OnceLock::new();
+
+/// Installs the privileged readers. Only the first installation counts.
+pub fn set_helper_graphics(helper: HelperGraphics) {
+    let _ = HELPER.set(helper);
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -124,13 +145,17 @@ pub(super) struct ClientUsage {
 pub(super) struct Clients {
     /// Process and file number of each open DRM file.
     files: Vec<(u32, String)>,
+    /// The same of the processes only the helper may read.
+    foreign: Vec<OpenFile>,
     scanned: Option<Instant>,
     previous: HashMap<(u32, String, u64), Client>,
     previous_at: Option<Instant>,
 }
 
-fn drm_files() -> Vec<(u32, String)> {
+/// The open DRM files, and the processes that may not be looked into.
+fn drm_files() -> (Vec<(u32, String)>, Vec<u32>) {
     let mut files = Vec::new();
+    let mut denied = Vec::new();
     for process in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
         let Some(pid) = process
             .file_name()
@@ -139,17 +164,22 @@ fn drm_files() -> Vec<(u32, String)> {
         else {
             continue;
         };
-        for file in std::fs::read_dir(process.path().join("fd"))
-            .into_iter()
-            .flatten()
-            .flatten()
-        {
+        let open = match std::fs::read_dir(process.path().join("fd")) {
+            Ok(open) => open,
+            Err(error) => {
+                if error.kind() == std::io::ErrorKind::PermissionDenied {
+                    denied.push(pid);
+                }
+                continue;
+            }
+        };
+        for file in open.flatten() {
             if std::fs::read_link(file.path()).is_ok_and(|to| to.starts_with("/dev/dri")) {
                 files.push((pid, file.file_name().to_string_lossy().into_owned()));
             }
         }
     }
-    files
+    (files, denied)
 }
 
 impl Clients {
@@ -158,7 +188,12 @@ impl Clients {
             .scanned
             .is_none_or(|at| now.duration_since(at) >= SCAN_EVERY)
         {
-            self.files = drm_files();
+            let (files, denied) = drm_files();
+            self.files = files;
+            self.foreign = match HELPER.get() {
+                Some(helper) if !denied.is_empty() => (helper.files)(&denied),
+                _ => Vec::new(),
+            };
             self.scanned = Some(now);
         }
         let secs = self
@@ -169,17 +204,22 @@ impl Clients {
         let mut out: Vec<ClientUsage> = Vec::new();
         // A client's file can be open more than once, in more than one process.
         let mut seen = HashSet::new();
-        for (pid, file) in &self.files {
-            let Some(client) = std::fs::read_to_string(format!("/proc/{pid}/fdinfo/{file}"))
-                .ok()
-                .and_then(|text| parse(&text))
-            else {
+        let own = self.files.iter().filter_map(|(pid, file)| {
+            let text = std::fs::read_to_string(format!("/proc/{pid}/fdinfo/{file}")).ok()?;
+            Some((*pid, text))
+        });
+        let foreign = match HELPER.get() {
+            Some(helper) if !self.foreign.is_empty() => (helper.usage)(&self.foreign),
+            _ => Vec::new(),
+        };
+        for (pid, text) in own.chain(foreign) {
+            let Some(client) = parse(&text) else {
                 continue;
             };
             if !seen.insert((client.address.clone(), client.id)) {
                 continue;
             }
-            let key = (*pid, client.address.clone(), client.id);
+            let key = (pid, client.address.clone(), client.id);
             let engines = self
                 .previous
                 .get(&key)
@@ -189,7 +229,7 @@ impl Clients {
                 });
             match out
                 .iter_mut()
-                .find(|usage| usage.pid == *pid && usage.address == client.address)
+                .find(|usage| usage.pid == pid && usage.address == client.address)
             {
                 Some(whole) => {
                     for (sum, value) in whole.engines.iter_mut().zip(engines) {
@@ -199,7 +239,7 @@ impl Clients {
                     whole.shared += client.shared;
                 }
                 None => out.push(ClientUsage {
-                    pid: *pid,
+                    pid,
                     address: client.address.clone(),
                     engines,
                     dedicated: client.dedicated,

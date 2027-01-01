@@ -16,32 +16,26 @@ use crate::hardware::linux::{cpu_list, processor_place};
 use crate::identity::{BirthTime, ProcessBirthMs};
 use crate::process::{CoreChange, CoreLimits, IoPriority, MemoryPriority, Processors};
 
-/// Privileged `setpriority` route: asks the helper (as root) to
-/// set `nice` for `pid` and reports whether that succeeded. Installed by
-/// the host when the helper answers; unset keeps the direct syscall,
-/// which a standard user can only use to lower its own priorities.
-pub type PrivilegeSetpriorityFn = fn(u32, i64) -> bool;
-
-/// The privileged setpriority hook; see [`PrivilegeSetpriorityFn`].
-pub static PRIVILEGE_SETPRIORITY: std::sync::OnceLock<PrivilegeSetpriorityFn> =
-    std::sync::OnceLock::new();
-
-/// Installs the privileged setpriority hook. Only the first installation
-/// counts.
-pub fn set_privilege_setpriority_hook(f: PrivilegeSetpriorityFn) {
-    let _ = PRIVILEGE_SETPRIORITY.set(f);
+/// A change to a process that this account was refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PrivilegedChange {
+    Signal(i32),
+    Nice(i32),
+    /// The kernel's `ioprio` value.
+    IoPriority(i32),
+    /// The affinity, 64 processors to a word.
+    Cores(Vec<u64>),
 }
 
-/// Privileged signal route on Linux: asks the helper (as root) to send
-/// `signal` to `pid` and reports whether it did. Installed by the host;
-/// used only after the direct `kill` was refused for permission.
-pub type PrivilegeSignalFn = fn(u32, i32) -> bool;
+/// Asks the privileged helper to make a change to the process `pid` that
+/// started at the given clock ticks, and reports whether it did.
+pub type PrivilegedChangeFn = fn(u32, u64, &PrivilegedChange) -> bool;
 
-static PRIVILEGE_SIGNAL: std::sync::OnceLock<PrivilegeSignalFn> = std::sync::OnceLock::new();
+static PRIVILEGED_CHANGE: std::sync::OnceLock<PrivilegedChangeFn> = std::sync::OnceLock::new();
 
-/// Installs the privileged signal hook. Only the first installation counts.
-pub fn set_privilege_signal_hook(f: PrivilegeSignalFn) {
-    let _ = PRIVILEGE_SIGNAL.set(f);
+/// Installs the way to the helper. Only the first installation counts.
+pub fn set_privileged_change_fn(f: PrivilegedChangeFn) {
+    let _ = PRIVILEGED_CHANGE.set(f);
 }
 
 impl Priority {
@@ -106,6 +100,8 @@ pub fn process_birth_ms(pid: u32) -> Result<ProcessBirthMs, ActionError> {
 /// A process instance that was checked to be the one asked for.
 struct Target {
     pid: u32,
+    /// When it started, in clock ticks: how the helper knows the instance.
+    start: u64,
     /// Absent on kernels before 5.3, where signals go by pid.
     fd: Option<OwnedFd>,
 }
@@ -122,11 +118,22 @@ impl Target {
             None
         };
         // After the pidfd is held: from here on it is this instance or none.
-        if policy.matches(process_birth_ms(pid)?) {
-            Ok(Self { pid, fd })
+        let start = crate::procfs::start_ticks_of(pid).ok_or(ActionError::NotFound)?;
+        let birth = crate::procfs::birth_ms_from_boot(start).ok_or(ActionError::NotFound)?;
+        if policy.matches(ProcessBirthMs::from_raw(birth)) {
+            Ok(Self { pid, start, fd })
         } else {
             Err(ActionError::NotFound)
         }
+    }
+
+    /// Another user's process, or more than this account may give its own:
+    /// the helper, when installed, may make the change.
+    fn privileged(&self, errno: libc::c_int, change: &PrivilegedChange) -> bool {
+        matches!(errno, libc::EPERM | libc::EACCES)
+            && PRIVILEGED_CHANGE
+                .get()
+                .is_some_and(|ask| ask(self.pid, self.start, change))
     }
 
     fn signal(&self, signal: libc::c_int) -> Result<(), ActionError> {
@@ -146,17 +153,30 @@ impl Target {
             return Ok(());
         }
         let errno = linux_last_errno();
-        // Another user's process: the helper, when installed, may send it.
-        if errno == libc::EPERM
-            && let Some(send) = PRIVILEGE_SIGNAL.get()
-            && send(self.pid, signal)
-        {
+        if self.privileged(errno, &PrivilegedChange::Signal(signal)) {
             return Ok(());
         }
         crate::diagnostics::warn(
             "process action signal",
             format!("errno={errno}; pid={}; signal={signal}", self.pid),
         );
+        Err(linux_from_errno(errno))
+    }
+
+    /// Runs `set` on every thread, or has the helper make the same `change`.
+    fn change_tasks(
+        &self,
+        what: &'static str,
+        change: &PrivilegedChange,
+        set: impl FnMut(libc::pid_t) -> bool,
+    ) -> Result<(), ActionError> {
+        let Err(errno) = self.each_task(set) else {
+            return Ok(());
+        };
+        if self.privileged(errno, change) {
+            return Ok(());
+        }
+        crate::diagnostics::warn(what, format!("errno={errno}; pid={}", self.pid));
         Err(linux_from_errno(errno))
     }
 
@@ -213,28 +233,6 @@ fn linux_get_nice(pid: u32) -> Result<libc::c_int, ActionError> {
     } else {
         Ok(nice)
     }
-}
-
-fn linux_set_nice(target: &Target, nice: libc::c_int) -> Result<(), ActionError> {
-    let pid = target.pid;
-    let Err(errno) = target
-        .each_task(|tid| unsafe { libc::setpriority(libc::PRIO_PROCESS, tid as _, nice) } == 0)
-    else {
-        return Ok(());
-    };
-    // A raised priority or another user's process: the helper, when
-    // installed, may set it.
-    if matches!(errno, libc::EPERM | libc::EACCES)
-        && let Some(set) = PRIVILEGE_SETPRIORITY.get()
-        && set(pid, i64::from(nice))
-    {
-        return Ok(());
-    }
-    crate::diagnostics::warn(
-        "process action setpriority",
-        format!("errno={errno}; pid={pid}; nice={nice}"),
-    );
-    Err(linux_from_errno(errno))
 }
 
 fn linux_image_name(pid: u32) -> Option<String> {
@@ -330,7 +328,12 @@ pub fn set_priority(
     priority: Priority,
 ) -> Result<Priority, ActionError> {
     let target = Target::open(pid, create_time)?;
-    linux_set_nice(&target, priority.nice())?;
+    let nice = priority.nice();
+    target.change_tasks(
+        "process action setpriority",
+        &PrivilegedChange::Nice(nice),
+        |tid| unsafe { libc::setpriority(libc::PRIO_PROCESS, tid as _, nice) == 0 },
+    )?;
     Ok(linux_get_nice(pid)
         .map(Priority::from_nice)
         .unwrap_or(priority))
@@ -381,11 +384,11 @@ pub fn set_io_priority(
 ) -> Result<IoPriority, ActionError> {
     let value = ioprio(priority).ok_or(ActionError::Refused)?;
     let target = Target::open(pid, create_time)?;
-    target
-        .each_task(|tid| unsafe {
-            libc::syscall(libc::SYS_ioprio_set, IOPRIO_WHO_PROCESS, tid, value) == 0
-        })
-        .map_err(linux_from_errno)?;
+    target.change_tasks(
+        "process action ioprio",
+        &PrivilegedChange::IoPriority(value),
+        |tid| unsafe { libc::syscall(libc::SYS_ioprio_set, IOPRIO_WHO_PROCESS, tid, value) == 0 },
+    )?;
     Ok(io_priority(pid).unwrap_or(priority))
 }
 
@@ -453,11 +456,13 @@ pub fn set_cores(
     }
     mask[..masks.len()].copy_from_slice(&masks);
     let target = Target::open(pid, create_time)?;
-    target
-        .each_task(|tid| unsafe {
+    target.change_tasks(
+        "process action affinity",
+        &PrivilegedChange::Cores(masks),
+        |tid| unsafe {
             libc::sched_setaffinity(tid, size_of::<CpuMask>(), mask.as_ptr().cast()) == 0
-        })
-        .map_err(linux_from_errno)?;
+        },
+    )?;
     affinity_mask(pid as libc::pid_t)
         .map(|mask| limits_of(&mask, &online))
         .ok_or(ActionError::NotFound)
